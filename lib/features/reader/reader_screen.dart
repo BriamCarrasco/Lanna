@@ -92,6 +92,8 @@ class ReaderScreen extends ConsumerStatefulWidget {
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const _appearanceBottom = 58.0;
+
   final _focusNode = FocusNode();
 
   late final PageCurlController _curl = PageCurlController(
@@ -994,7 +996,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               ReaderCornerPanel(
                 open: _showAppearance,
                 right: 26,
-                bottom: 58,
+                bottom: _appearanceBottom,
                 child: _showAppearance
                     ? _appearancePanel(settings)
                     : const SizedBox.shrink(),
@@ -1143,6 +1145,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       rtl: _rtl,
       onDirection: _caps.directional ? _setRtl : null,
       onPageNumbers: reflowable ? controller.setPageNumbers : null,
+      onPageAnimation: controller.setPageAnimation,
+      maxHeight:
+          MediaQuery.sizeOf(context).height -
+          MediaQuery.paddingOf(context).top -
+          _appearanceBottom -
+          LannaSpacing.s4,
     );
   }
 
