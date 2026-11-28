@@ -204,6 +204,33 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('en un teléfono alto el botón de la biblioteca va abajo', (
+    tester,
+  ) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final now = DateTime.now();
+    for (var i = 0; i < 12; i++) {
+      await db.upsertBook(
+        BooksCompanion.insert(
+          id: 'b$i',
+          title: 'Libro de prueba $i',
+          filePath: '/libros/$i.epub',
+          format: BookFormat.epub,
+          addedAt: Value(now.subtract(Duration(hours: i))),
+        ),
+      );
+    }
+    await pumpApp(tester, db, const Size(560, 1240));
+
+    final button = tester.getRect(find.text('Ver la biblioteca (12)'));
+    final lastBook = tester.getRect(find.text('Libro de prueba 11').last);
+    expect(button.top - lastBook.bottom, greaterThan(80));
+    expect(tester.takeException(), isNull);
+    await shot(tester, 'inicio-sin-leer-alto');
+    await unmount(tester);
+  });
+
   testWidgets(
     'en el teléfono, con lecturas en curso las secciones son listas',
     (tester) async {

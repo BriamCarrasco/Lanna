@@ -75,117 +75,146 @@ class HomeScreen extends ConsumerWidget {
         final phone = width < _phoneBelow;
         final shelf = phone && reading.isEmpty;
         final lists = phone && reading.isNotEmpty;
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            gutter,
-            wide ? 48 : LannaSpacing.s6,
-            gutter,
-            64,
+        final seeAll = OutlinedButton(
+          onPressed: () => context.go('/library'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(44),
           ),
-          child: FadeIn(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (reading.isEmpty)
-                  Text(
-                    context.l10n.pickBookToStart,
-                    style: TextStyle(
-                      fontFamily: AppFonts.serif,
-                      fontSize: wide ? 32 : 24,
-                      height: 1.2,
-                      color: LannaColors.textStrong,
-                    ),
-                  )
-                else if (side)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _Hero(
-                          item: reading.first,
-                          stats: stats,
-                          wide: wide,
-                        ),
-                      ),
-                      const SizedBox(width: 56),
-                      SizedBox(
-                        width: (width * 0.22).clamp(340.0, 440.0),
-                        child: _SideColumn(stats: stats, others: others),
-                      ),
-                    ],
-                  )
-                else
-                  _Hero(item: reading.first, stats: stats, wide: wide),
-                if (others.isNotEmpty && lists) ...[
-                  SizedBox(height: section),
-                  _SectionHeader(context.l10n.alsoReading),
-                  const SizedBox(height: LannaSpacing.s2),
-                  for (final item in others)
-                    _CompactBook(
-                      book: item.book,
-                      detail: _position(context, item),
-                      progress: item.progress.percent,
-                    ),
-                ] else if (others.isNotEmpty && !side) ...[
-                  SizedBox(height: section),
-                  _SectionHeader(context.l10n.alsoReading),
-                  const SizedBox(height: LannaSpacing.s4),
-                  grid.row([
-                    for (final item in others)
-                      _ShelfItem(
-                        book: item.book,
-                        detail: _position(context, item),
-                        progress: item.progress.percent,
-                      ),
-                  ]),
-                ],
-                SizedBox(height: section),
-                _SectionHeader(
-                  context.l10n.recentlyAdded,
-                  link: shelf ? null : context.l10n.seeLibrary(library.length),
-                  onLink: () => context.go('/library'),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  context.l10n.seeLibrary(library.length),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (lists) ...[
-                  const SizedBox(height: LannaSpacing.s2),
-                  for (final book in recent.take(_recentListLength))
-                    _CompactBook(book: book, detail: _added(context, book)),
-                ] else if (shelf) ...[
-                  const SizedBox(height: LannaSpacing.s4),
-                  grid.rows([
-                    for (final book in recent.take(grid.columns * _shelfRows))
-                      _ShelfItem(book: book, detail: book.author),
-                  ], gap: LannaSpacing.s5),
-                  const SizedBox(height: LannaSpacing.s6),
-                  OutlinedButton(
-                    onPressed: () => context.go('/library'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(44),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            context.l10n.seeLibrary(library.length),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(Icons.chevron_right, size: 18),
-                      ],
-                    ),
-                  ),
-                ] else ...[
-                  const SizedBox(height: LannaSpacing.s4),
-                  grid.row([
-                    for (final book in recent.take(grid.columns))
-                      _ShelfItem(book: book, detail: book.author),
-                  ]),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: 2),
+              const Icon(Icons.chevron_right, size: 18),
+            ],
           ),
+        );
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                gutter,
+                wide ? 48 : LannaSpacing.s6,
+                gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: FadeIn(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (reading.isEmpty)
+                        Text(
+                          context.l10n.pickBookToStart,
+                          style: TextStyle(
+                            fontFamily: AppFonts.serif,
+                            fontSize: wide ? 32 : 24,
+                            height: 1.2,
+                            color: LannaColors.textStrong,
+                          ),
+                        )
+                      else if (side)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _Hero(
+                                item: reading.first,
+                                stats: stats,
+                                wide: wide,
+                              ),
+                            ),
+                            const SizedBox(width: 56),
+                            SizedBox(
+                              width: (width * 0.22).clamp(340.0, 440.0),
+                              child: _SideColumn(stats: stats, others: others),
+                            ),
+                          ],
+                        )
+                      else
+                        _Hero(item: reading.first, stats: stats, wide: wide),
+                      if (others.isNotEmpty && lists) ...[
+                        SizedBox(height: section),
+                        _SectionHeader(context.l10n.alsoReading),
+                        const SizedBox(height: LannaSpacing.s2),
+                        for (final item in others)
+                          _CompactBook(
+                            book: item.book,
+                            detail: _position(context, item),
+                            progress: item.progress.percent,
+                          ),
+                      ] else if (others.isNotEmpty && !side) ...[
+                        SizedBox(height: section),
+                        _SectionHeader(context.l10n.alsoReading),
+                        const SizedBox(height: LannaSpacing.s4),
+                        grid.row([
+                          for (final item in others)
+                            _ShelfItem(
+                              book: item.book,
+                              detail: _position(context, item),
+                              progress: item.progress.percent,
+                            ),
+                        ]),
+                      ],
+                      SizedBox(height: section),
+                      _SectionHeader(
+                        context.l10n.recentlyAdded,
+                        link: shelf
+                            ? null
+                            : context.l10n.seeLibrary(library.length),
+                        onLink: () => context.go('/library'),
+                      ),
+                      if (lists) ...[
+                        const SizedBox(height: LannaSpacing.s2),
+                        for (final book in recent.take(_recentListLength))
+                          _CompactBook(
+                            book: book,
+                            detail: _added(context, book),
+                          ),
+                      ] else if (shelf) ...[
+                        const SizedBox(height: LannaSpacing.s4),
+                        grid.rows([
+                          for (final book in recent.take(
+                            grid.columns * _shelfRows,
+                          ))
+                            _ShelfItem(book: book, detail: book.author),
+                        ], gap: LannaSpacing.s5),
+                      ] else ...[
+                        const SizedBox(height: LannaSpacing.s4),
+                        grid.row([
+                          for (final book in recent.take(grid.columns))
+                            _ShelfItem(book: book, detail: book.author),
+                        ]),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: shelf
+                  ? Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        gutter,
+                        LannaSpacing.s6,
+                        gutter,
+                        LannaSpacing.s6,
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: FadeIn(child: seeAll),
+                      ),
+                    )
+                  : const SizedBox(height: 64),
+            ),
+          ],
         );
       },
     );
