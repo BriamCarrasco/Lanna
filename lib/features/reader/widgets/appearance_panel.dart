@@ -22,6 +22,7 @@ class AppearancePanel extends StatelessWidget {
     this.onPageNumbers,
     this.onPageAnimation,
     this.maxHeight = double.infinity,
+    this.width = 360,
   });
 
   final ReaderSettings settings;
@@ -37,6 +38,7 @@ class AppearancePanel extends StatelessWidget {
   final ValueChanged<bool>? onPageNumbers;
   final ValueChanged<String>? onPageAnimation;
   final double maxHeight;
+  final double width;
 
   bool get _typography =>
       onFontFamily != null && onFontScale != null && onLineHeight != null;
@@ -45,7 +47,7 @@ class AppearancePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final chrome = ReaderChrome.of(settings.preset);
     return Container(
-      width: 360,
+      width: width,
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
         color: chrome.panelBackground,

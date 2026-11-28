@@ -93,6 +93,15 @@ class ReaderScreen extends ConsumerStatefulWidget {
 class _ReaderScreenState extends ConsumerState<ReaderScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const _appearanceBottom = 58.0;
+  static const _appearanceRight = 26.0;
+  static const _appearanceWidth = 360.0;
+
+  double get _appearanceInset {
+    final screen = MediaQuery.sizeOf(context).width;
+    return screen < _appearanceWidth + _appearanceRight * 2
+        ? LannaSpacing.s3
+        : _appearanceRight;
+  }
 
   final _focusNode = FocusNode();
 
@@ -995,7 +1004,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               ),
               ReaderCornerPanel(
                 open: _showAppearance,
-                right: 26,
+                right: _appearanceInset,
                 bottom: _appearanceBottom,
                 child: _showAppearance
                     ? _appearancePanel(settings)
@@ -1151,6 +1160,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           MediaQuery.paddingOf(context).top -
           _appearanceBottom -
           LannaSpacing.s4,
+      width: math.min(
+        _appearanceWidth,
+        MediaQuery.sizeOf(context).width - _appearanceInset * 2,
+      ),
     );
   }
 

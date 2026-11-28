@@ -76,6 +76,55 @@ void main() {
     });
   });
 
+  testWidgets('angosto, el panel acomoda sus filas sin desbordar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          backgroundColor: ReaderThemePreset.dark.background,
+          body: Center(
+            child: RepaintBoundary(
+              key: boundary,
+              child: AppearancePanel(
+                settings: const ReaderSettings(),
+                width: 336,
+                onPreset: (_) {},
+                onColumns: (_) {},
+                onFontFamily: (_) {},
+                onFontScale: (_) {},
+                onLineHeight: (_) {},
+                onPageNumbers: (_) {},
+                onPageAnimation: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppearancePanel)).width, 336);
+
+    if (shotsDir == null) return;
+    await tester.runAsync(() async {
+      final render =
+          boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await render.toImage();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      await File('$shotsDir/appearance_panel_336.png')
+          .writeAsBytes(bytes!.buffer.asUint8List());
+    });
+  });
+
   testWidgets('con poco alto el panel se desplaza en vez de desbordar', (
     tester,
   ) async {

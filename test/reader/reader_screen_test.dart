@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lanna/features/reader/reader_screen.dart';
 import 'package:lanna/features/reader/reader_theme.dart';
+import 'package:lanna/features/reader/widgets/appearance_panel.dart';
 import 'package:lanna/features/reader/widgets/page_curl.dart';
 
 import '../support/reader_harness.dart';
@@ -203,4 +204,22 @@ void main() {
 
     expect(h.wakelock.on, isTrue, reason: 'no se activó al abrir');
   });
+
+  for (final width in const [360.0, 600.0]) {
+    readerTest('a ${width.toInt()}px el panel Aa cabe en la pantalla', (
+      tester,
+      h,
+    ) async {
+      await h.seedBook(chapters: ['<p>${h.words(40)}</p>']);
+      await h.pumpReader(tester, size: Size(width, 800));
+
+      await tester.tap(find.text('Aa'));
+      await settleReader(tester, rounds: 4);
+
+      final panel = tester.getRect(find.byType(AppearancePanel));
+      expect(panel.left, greaterThanOrEqualTo(0));
+      expect(panel.right, lessThanOrEqualTo(width));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
