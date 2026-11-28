@@ -149,6 +149,24 @@ class HomeScreen extends ConsumerWidget {
                             detail: _position(context, item),
                             progress: item.progress.percent,
                           ),
+                      ] else if (others.isNotEmpty &&
+                          wide &&
+                          !side &&
+                          stats != null) ...[
+                        SizedBox(height: section),
+                        _OpenWithWeek(
+                          grid: grid,
+                          width: width - gutter * 2,
+                          stats: stats,
+                          books: [
+                            for (final item in others)
+                              _ShelfItem(
+                                book: item.book,
+                                detail: _position(context, item),
+                                progress: item.progress.percent,
+                              ),
+                          ],
+                        ),
                       ] else if (others.isNotEmpty && !side) ...[
                         SizedBox(height: section),
                         _SectionHeader(context.l10n.alsoReading),
@@ -448,6 +466,52 @@ class _TodayLine extends StatelessWidget {
         color: LannaColors.textMuted,
         fontFeatures: LannaType.tabular,
       ),
+    );
+  }
+}
+
+class _OpenWithWeek extends StatelessWidget {
+  const _OpenWithWeek({
+    required this.grid,
+    required this.width,
+    required this.stats,
+    required this.books,
+  });
+
+  static const _weekMin = 300.0;
+  static const _split = 56.0;
+
+  final _ShelfGrid grid;
+  final double width;
+  final ReadingStats stats;
+  final List<Widget> books;
+
+  @override
+  Widget build(BuildContext context) {
+    final fit =
+        ((width - _weekMin - _split + grid.gap) / (grid.itemWidth + grid.gap))
+            .floor();
+    final count = math.max(1, math.min(books.length, fit));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: count * grid.itemWidth + (count - 1) * grid.gap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: kMinInteractiveDimension,
+                child: _SectionHeader(context.l10n.alsoReading),
+              ),
+              const SizedBox(height: LannaSpacing.s2),
+              grid.row(books.take(count).toList()),
+            ],
+          ),
+        ),
+        const SizedBox(width: _split),
+        Expanded(child: _WeekPanel(stats: stats)),
+      ],
     );
   }
 }

@@ -100,6 +100,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
+  testWidgets('en la tablet la semana va junto a los libros abiertos', (
+    tester,
+  ) async {
+    final db = await seeded();
+    addTearDown(db.close);
+    await pumpApp(tester, db, const Size(1275, 800));
+
+    final open = tester.getRect(find.text('También tienes abiertos'));
+    final week = tester.getRect(find.text('Esta semana'));
+    expect(week.left, greaterThan(open.right));
+    expect((week.top - open.top).abs(), lessThan(8));
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
   testWidgets('sin libros, el inicio invita a elegir la carpeta', (
     tester,
   ) async {
@@ -137,7 +152,7 @@ void main() {
         expect(find.text('Ver la biblioteca (9)'), findsOneWidget);
         expect(
           find.text('Ver tus estadísticas'),
-          size.width >= 1919 ? findsOneWidget : findsNothing,
+          size.width >= 1275 ? findsOneWidget : findsNothing,
         );
         expect(find.text('Leíste hace un momento'), findsOneWidget);
         expect(find.textContaining('dispositivo'), findsNothing);
