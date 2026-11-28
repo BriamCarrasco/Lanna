@@ -313,34 +313,36 @@ class _LibraryShellState extends ConsumerState<LibraryShell> {
           ],
         ),
       ),
-      bottomNavigationBar: LayoutBuilder(
-        builder: (context, constraints) {
-          final theme = NavigationBarTheme.of(context);
-          final label = _fittedLabelStyle(
-            context,
-            theme.labelTextStyle?.resolve({}) ?? const TextStyle(),
-            [for (final s in sections) s.$2],
-            constraints.maxWidth / sections.length,
-          );
-          return NavigationBarTheme(
-            data: theme.copyWith(
-              labelTextStyle: label == null
-                  ? null
-                  : WidgetStateProperty.all(label),
-            ),
-            child: NavigationBar(
-              selectedIndex: sections.indexWhere((e) => e.$3 == barSection),
-              onDestinationSelected: (i) => _select(sections[i].$3, section),
-              labelBehavior: label == null
-                  ? NavigationDestinationLabelBehavior.alwaysHide
-                  : NavigationDestinationLabelBehavior.alwaysShow,
-              destinations: [
-                for (final item in sections)
-                  NavigationDestination(icon: Icon(item.$1), label: item.$2),
-              ],
-            ),
-          );
-        },
+      bottomNavigationBar: _FloatingBar(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final theme = NavigationBarTheme.of(context);
+            final label = _fittedLabelStyle(
+              context,
+              theme.labelTextStyle?.resolve({}) ?? const TextStyle(),
+              [for (final s in sections) s.$2],
+              constraints.maxWidth / sections.length,
+            );
+            return NavigationBarTheme(
+              data: theme.copyWith(
+                labelTextStyle: label == null
+                    ? null
+                    : WidgetStateProperty.all(label),
+              ),
+              child: NavigationBar(
+                selectedIndex: sections.indexWhere((e) => e.$3 == barSection),
+                onDestinationSelected: (i) => _select(sections[i].$3, section),
+                labelBehavior: label == null
+                    ? NavigationDestinationLabelBehavior.alwaysHide
+                    : NavigationDestinationLabelBehavior.alwaysShow,
+                destinations: [
+                  for (final item in sections)
+                    NavigationDestination(icon: Icon(item.$1), label: item.$2),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -369,6 +371,38 @@ class _LibraryShellState extends ConsumerState<LibraryShell> {
     if (widest <= available) return style;
     final size = (style.fontSize ?? 12) * available / widest;
     return size < _minLabelSize ? null : style.copyWith(fontSize: size);
+  }
+}
+
+class _FloatingBar extends StatelessWidget {
+  const _FloatingBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          LannaSpacing.s3,
+          0,
+          LannaSpacing.s3,
+          LannaSpacing.s3,
+        ),
+        child: Container(
+          decoration: const BoxDecoration(
+            borderRadius: LannaRadii.brXl,
+            boxShadow: LannaElevation.e2,
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: LannaRadii.brXl,
+            border: Border.all(color: LannaColors.border),
+          ),
+          child: ClipRRect(borderRadius: LannaRadii.brXl, child: child),
+        ),
+      ),
+    );
   }
 }
 
