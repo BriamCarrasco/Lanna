@@ -69,8 +69,9 @@ class BookRepository {
     }
   }
 
-  Future<ScanReport> scan({void Function(int done, int total)? onProgress}) =>
-      _scanner.scanAll(onProgress: onProgress);
+  Future<ScanReport> scan({
+    void Function(int done, int total, String? current)? onProgress,
+  }) => _scanner.scanAll(onProgress: onProgress);
 
   Future<OpenedFile> openBookFile(Book book) => _access.open(book.filePath);
 

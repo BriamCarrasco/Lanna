@@ -452,6 +452,44 @@
       }
     }
   },
+  "addingBooks": "Añadiendo libros",
+  "addingFromFolder": "Carpeta «{name}»",
+  "@addingFromFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addingLooking": "Buscando libros…",
+  "addingProgress": "{total, plural, =1{{count} de 1 libro} other{{count} de {total} libros}}",
+  "@addingProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addingPercent": "{percent} %",
+  "@addingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "addingFile": "Leyendo «{name}»",
+  "@addingFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepInBackground": "Seguir en segundo plano",
   "errorDetail": "Error: {error}",
   "@errorDetail": {
     "placeholders": {

@@ -22,6 +22,7 @@ import 'widgets/book_grid.dart';
 import 'widgets/compact_book_tile.dart';
 import 'widgets/empty_library_view.dart';
 import 'widgets/filters_panel.dart';
+import 'widgets/scan_progress_dialog.dart';
 import 'widgets/section_scaffold.dart';
 import 'widgets/series_dialogs.dart';
 import 'widgets/series_sheet.dart';
@@ -68,13 +69,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     });
   }
 
-  Future<void> _addFolder() => reportScan(
-    ScaffoldMessenger.of(context),
-    context.l10n,
-    ref
-        .read(libraryScanProvider.notifier)
-        .addFolder(dialogTitle: context.l10n.chooseBooksFolder),
-  );
+  Future<void> _addFolder() => addFolderWithProgress(context, ref);
 
   Future<void> _rescan() => reportScan(
     ScaffoldMessenger.of(context),

@@ -1640,6 +1640,48 @@ abstract class AppLocalizations {
   /// **'Revisando tus carpetas… {count} de {total}'**
   String scanningProgress(int count, int total);
 
+  /// No description provided for @addingBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadiendo libros'**
+  String get addingBooks;
+
+  /// No description provided for @addingFromFolder.
+  ///
+  /// In es, this message translates to:
+  /// **'Carpeta «{name}»'**
+  String addingFromFolder(String name);
+
+  /// No description provided for @addingLooking.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando libros…'**
+  String get addingLooking;
+
+  /// No description provided for @addingProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{total, plural, =1{{count} de 1 libro} other{{count} de {total} libros}}'**
+  String addingProgress(int count, int total);
+
+  /// No description provided for @addingPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} %'**
+  String addingPercent(int percent);
+
+  /// No description provided for @addingFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo «{name}»'**
+  String addingFile(String name);
+
+  /// No description provided for @keepInBackground.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir en segundo plano'**
+  String get keepInBackground;
+
   /// No description provided for @errorDetail.
   ///
   /// In es, this message translates to:

@@ -986,6 +986,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get addingBooks => 'Adding books';
+
+  @override
+  String addingFromFolder(String name) {
+    return 'Folder “$name”';
+  }
+
+  @override
+  String get addingLooking => 'Looking for books…';
+
+  @override
+  String addingProgress(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count of $total books',
+      one: '$count of 1 book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String addingPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String addingFile(String name) {
+    return 'Reading “$name”';
+  }
+
+  @override
+  String get keepInBackground => 'Continue in background';
+
+  @override
   String errorDetail(String error) {
     return 'Error: $error';
   }

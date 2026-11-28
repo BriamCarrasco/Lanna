@@ -40,24 +40,26 @@ class LibraryScanner {
   final _uuid = const Uuid();
 
   Future<ScanReport> scanAll({
-    void Function(int done, int total)? onProgress,
+    void Function(int done, int total, String? current)? onProgress,
   }) async {
     final listed = await _listFolders();
     final tally = _Tally();
     final plan = await _plan(listed, tally);
     final total = plan.work.length;
     var done = 0;
-    onProgress?.call(done, total);
+    onProgress?.call(done, total, null);
 
     final seen = <String>{};
     for (final (folder, entry, book) in plan.work) {
+      onProgress?.call(done, total, p.posix.basename(entry.relativePath));
       try {
         tally.record(await _scanEntry(folder, entry, book, seen));
       } catch (_) {
         tally.failed++;
       }
-      onProgress?.call(++done, total);
+      done++;
     }
+    onProgress?.call(done, total, null);
     for (final folder in plan.reachable) {
       tally.missing += await _markMissing(folder.id, seen);
     }

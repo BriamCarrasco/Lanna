@@ -13,10 +13,10 @@ import '../../data/comic/comic_book.dart';
 import '../../data/local/app_database.dart';
 import '../../l10n/l10n.dart';
 import 'book_search.dart';
-import 'library_scan_controller.dart';
 import 'library_shell.dart';
 import 'widgets/book_actions.dart';
 import 'widgets/book_grid.dart';
+import 'widgets/scan_progress_dialog.dart';
 import 'widgets/section_scaffold.dart';
 
 class FolderLevel {
@@ -79,13 +79,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
     }
   });
 
-  Future<void> _addFolder() => reportScan(
-    ScaffoldMessenger.of(context),
-    context.l10n,
-    ref
-        .read(libraryScanProvider.notifier)
-        .addFolder(dialogTitle: context.l10n.chooseBooksFolder),
-  );
+  Future<void> _addFolder() => addFolderWithProgress(context, ref);
 
   @override
   Widget build(BuildContext context) {

@@ -12,17 +12,20 @@ class ScanState {
     this.running = false,
     this.done = 0,
     this.total = 0,
+    this.current,
     this.report,
   });
 
   final bool running;
   final int done;
   final int total;
+  final String? current;
   final ScanReport? report;
 }
 
 class LibraryScanController extends Notifier<ScanState> {
   bool _startedOnce = false;
+  Future<ScanReport?>? _running;
 
   @override
   ScanState build() => const ScanState();
@@ -35,16 +38,26 @@ class LibraryScanController extends Notifier<ScanState> {
     return report;
   }
 
-  Future<ScanReport?> scan() async {
-    if (state.running) return null;
+  Future<ScanReport?> scan() {
+    if (_running != null) return Future.value();
     _startedOnce = true;
+    final work = _run();
+    _running = work;
+    return work.whenComplete(() => _running = null);
+  }
+
+  Future<ScanReport?> _run() async {
     state = const ScanState(running: true);
     try {
       final report = await ref
           .read(bookRepositoryProvider)
           .scan(
-            onProgress: (done, total) =>
-                state = ScanState(running: true, done: done, total: total),
+            onProgress: (done, total, current) => state = ScanState(
+              running: true,
+              done: done,
+              total: total,
+              current: current,
+            ),
           );
       state = ScanState(report: report);
       return report;
@@ -54,11 +67,15 @@ class LibraryScanController extends Notifier<ScanState> {
     }
   }
 
-  Future<ScanReport?> addFolder({String? dialogTitle}) async {
-    final folder = await ref
-        .read(bookRepositoryProvider)
-        .pickFolder(dialogTitle: dialogTitle);
-    if (folder == null) return null;
+  Future<LibraryFolder?> pickFolder({String? dialogTitle}) =>
+      ref.read(bookRepositoryProvider).pickFolder(dialogTitle: dialogTitle);
+
+  Future<ScanReport?> scanAfterCurrent() async {
+    for (var current = _running; current != null; current = _running) {
+      try {
+        await current;
+      } catch (_) {}
+    }
     return scan();
   }
 

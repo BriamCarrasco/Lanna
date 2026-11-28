@@ -19,6 +19,7 @@ import '../library/library_scan_controller.dart';
 import '../library/widgets/book_actions.dart';
 import '../library/widgets/book_cover.dart';
 import '../library/widgets/empty_library_view.dart';
+import '../library/widgets/scan_progress_dialog.dart';
 import '../stats/reading_stats.dart';
 import '../stats/stats_providers.dart';
 import '../stats/week_bars.dart';
@@ -44,13 +45,7 @@ class HomeScreen extends ConsumerWidget {
         child: EmptyLibraryView(
           welcome: true,
           hasFolders: hasFolders,
-          onAddFolder: () => unawaited(
-            reportScan(
-              ScaffoldMessenger.of(context),
-              context.l10n,
-              scan.addFolder(dialogTitle: context.l10n.chooseBooksFolder),
-            ),
-          ),
+          onAddFolder: () => unawaited(addFolderWithProgress(context, ref)),
           onRescan: () => reportScan(
             ScaffoldMessenger.of(context),
             context.l10n,

@@ -11,6 +11,7 @@ import '../../data/book_repository.dart';
 import '../../data/local/app_database.dart';
 import '../../l10n/l10n.dart';
 import '../library/library_scan_controller.dart';
+import '../library/widgets/scan_progress_dialog.dart';
 import '../library/widgets/section_scaffold.dart';
 import '../reader/reader_settings_provider.dart';
 import '../reader/reader_theme.dart';
@@ -202,13 +203,8 @@ class SettingsScreen extends ConsumerWidget {
 class _Folders extends ConsumerWidget {
   const _Folders();
 
-  Future<void> _add(BuildContext context, WidgetRef ref) => reportScan(
-    ScaffoldMessenger.of(context),
-    context.l10n,
-    ref
-        .read(libraryScanProvider.notifier)
-        .addFolder(dialogTitle: context.l10n.chooseBooksFolder),
-  );
+  Future<void> _add(BuildContext context, WidgetRef ref) =>
+      addFolderWithProgress(context, ref);
 
   Future<void> _remove(
     BuildContext context,
