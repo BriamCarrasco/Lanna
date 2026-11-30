@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Lanna
+GenericName=Book reader
+GenericName[es]=Lector de libros
+Comment=Read EPUB, PDF and comics
+Comment[es]=Lee EPUB, PDF y cómics
+Exec=lanna
+Icon=com.lanna.reader
+Terminal=false
+Categories=Office;Viewer;
+Keywords=ebook;epub;pdf;comic;cbz;cbr;
+Keywords[es]=libro;ebook;epub;pdf;cómic;cbz;cbr;
+StartupWMClass=com.lanna.reader
