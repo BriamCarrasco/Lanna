@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
+import '../read_limits.dart';
 import '../storage/random_source.dart';
 
 typedef _NewC = Pointer<Void> Function();
@@ -124,7 +125,7 @@ class LibArchiveException implements Exception {
 }
 
 class RarReader {
-  RarReader(this.source, [LibArchive? api])
+  RarReader(this.source, {LibArchive? api, this.limits = ReadLimits.standard})
     : _api = api ?? LibArchive.instance! {
     _readCallback = NativeCallable<_ReadCallback>.isolateLocal(
       _onRead,
@@ -143,6 +144,7 @@ class RarReader {
       final names = <String>[];
       while (_advance()) {
         names.add(_entryName());
+        limits.checkEntries(names.length);
       }
       this.names = names;
     } catch (_) {
@@ -152,6 +154,7 @@ class RarReader {
   }
 
   final RandomSource source;
+  final ReadLimits limits;
   final LibArchive _api;
   late final List<String> names;
 
@@ -245,6 +248,7 @@ class RarReader {
       }
     }
     final expected = _api._entrySize(_entry.value);
+    limits.checkEntrySize(expected, names[index]);
     final out = BytesBuilder(copy: false);
     const chunk = 1 << 18;
     final buffer = malloc<Uint8>(chunk);
@@ -253,6 +257,7 @@ class RarReader {
         final read = _api._readData(_archive, buffer, chunk);
         if (read < 0) throw _failure();
         if (read == 0) break;
+        limits.checkEntrySize(out.length + read, names[index]);
         out.add(Uint8List.fromList(buffer.asTypedList(read)));
       }
     } finally {

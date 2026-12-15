@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
+import '../read_limits.dart';
+
 abstract final class Woff {
   static const _signature = 0x774F4646;
 
@@ -10,16 +12,19 @@ abstract final class Woff {
       bytes.length >= 44 &&
       ByteData.sublistView(bytes).getUint32(0) == _signature;
 
-  static Uint8List? toSfnt(Uint8List woff) {
+  static Uint8List? toSfnt(
+    Uint8List woff, {
+    ReadLimits limits = ReadLimits.standard,
+  }) {
     if (!isWoff(woff)) return null;
     try {
-      return _convert(woff);
+      return _convert(woff, limits);
     } catch (_) {
       return null;
     }
   }
 
-  static Uint8List _convert(Uint8List woff) {
+  static Uint8List _convert(Uint8List woff, ReadLimits limits) {
     final head = ByteData.sublistView(woff);
     final flavor = head.getUint32(4);
     final tables = head.getUint16(12);
@@ -39,6 +44,10 @@ abstract final class Woff {
       );
     }
     entries.sort((a, b) => a.tag.compareTo(b.tag));
+    limits.checkEntrySize(
+      entries.fold(0, (sum, entry) => sum + entry.origLength),
+      'WOFF font',
+    );
 
     var cursor = 12 + entries.length * 16;
     final bodies = <Uint8List>[];
@@ -49,7 +58,11 @@ abstract final class Woff {
         entry.offset + entry.compLength,
       );
       final body = entry.compLength < entry.origLength
-          ? Uint8List.fromList(const ZLibDecoder().decodeBytes(raw))
+          ? inflate(
+              InputMemoryStream(raw),
+              entry.origLength,
+              name: 'WOFF table',
+            )
           : raw;
       if (body.length != entry.origLength) {
         throw const FormatException('tabla WOFF con longitud inesperada');

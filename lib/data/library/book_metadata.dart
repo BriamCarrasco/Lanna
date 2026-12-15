@@ -11,6 +11,7 @@ import '../comic/comic_archive.dart';
 import '../epub/epub_book.dart';
 import '../epub/epub_package.dart';
 import '../models/book_format.dart';
+import '../read_limits.dart';
 import '../storage/random_source.dart';
 
 const coverWidth = 450;
@@ -79,6 +80,7 @@ Future<BookMeta> readBookMeta({
       if (meta.coverBytes case final bytes?) {
         try {
           coverPath = await _renderImageCover(bytes, id, coversDir);
+        } on InputLimitException catch (_) {
         } catch (_) {
           final ext = p.extension(meta.coverFileName ?? 'cover.jpg');
           final dest = File(p.join(coversDir, '$id$ext'));
@@ -163,6 +165,11 @@ Future<String?> _renderImageCover(
   final buffer = await ui.ImmutableBuffer.fromUint8List(image);
   final descriptor = await ui.ImageDescriptor.encoded(buffer);
   try {
+    if (!ReadLimits.standard.fitsImage(descriptor.width, descriptor.height)) {
+      throw InputLimitException(
+        'The cover measures ${descriptor.width}×${descriptor.height} pixels',
+      );
+    }
     final codec = await descriptor.instantiateCodec(
       targetWidth: math.min(descriptor.width, coverWidth),
     );

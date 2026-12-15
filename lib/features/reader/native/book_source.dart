@@ -11,6 +11,7 @@ import '../../../data/epub/epub_fonts.dart';
 import '../../../data/epub/epub_paths.dart';
 import '../../../data/epub/epub_styles.dart';
 import '../../../data/epub/woff.dart';
+import '../../../data/read_limits.dart';
 
 class NativeBookSource {
   NativeBookSource({required this.root, required this.book});
@@ -157,6 +158,12 @@ class NativeBookSource {
           descriptor.width.toDouble(),
           descriptor.height.toDouble(),
         );
+        if (!ReadLimits.standard.fitsImage(
+          descriptor.width,
+          descriptor.height,
+        )) {
+          _present[src] = false;
+        }
         descriptor.dispose();
       } catch (_) {}
     }

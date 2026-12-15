@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lanna/data/epub/woff.dart';
+import 'package:lanna/data/read_limits.dart';
 
 int tag(String s) =>
     (s.codeUnitAt(0) << 24) |
@@ -132,5 +133,13 @@ void main() {
   test('un WOFF truncado devuelve null en vez de reventar', () {
     final woff = buildWoff(tables);
     expect(Woff.toSfnt(Uint8List.sublistView(woff, 0, 80)), isNull);
+  });
+
+  test('una fuente cuyas tablas pasan del límite se rechaza', () {
+    final woff = buildWoff({'glyf': Uint8List(1024 * 1024)});
+    const limits = ReadLimits(entryBytes: 64 * 1024);
+
+    expect(Woff.toSfnt(woff), isNotNull);
+    expect(Woff.toSfnt(woff, limits: limits), isNull);
   });
 }

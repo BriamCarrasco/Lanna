@@ -6,6 +6,7 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as p;
 
+import '../read_limits.dart';
 import 'epub_paths.dart';
 import 'epub_styles.dart';
 
@@ -151,6 +152,7 @@ abstract final class EpubDocumentParser {
     EpubStyles styles = EpubStyles.empty,
   }) {
     final document = html_parser.parse(source);
+    _checkNesting(document);
     final root = document.documentElement;
     final body = document.body ?? root;
     final declared = _dirOf(root) ?? _dirOf(document.body);
@@ -165,6 +167,17 @@ abstract final class EpubDocumentParser {
       length: builder.offset,
       rtl: declared ?? rtl,
     );
+  }
+
+  static void _checkNesting(dom.Document document) {
+    final pending = [for (final child in document.children) (child, 1)];
+    while (pending.isNotEmpty) {
+      final (element, depth) = pending.removeLast();
+      ReadLimits.standard.checkNesting(depth);
+      for (final child in element.children) {
+        pending.add((child, depth + 1));
+      }
+    }
   }
 
   static bool? _dirOf(dom.Element? node) =>

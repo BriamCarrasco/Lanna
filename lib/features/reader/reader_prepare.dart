@@ -8,6 +8,7 @@ import '../../data/epub/epub_archive.dart';
 import '../../data/epub/epub_book.dart';
 import '../../data/epub/epub_extractor.dart';
 import '../../data/epub/epub_package.dart';
+import '../../data/read_limits.dart';
 import '../../data/storage/random_source.dart';
 
 typedef PrepareArgs = ({SourceSpec spec, String extractDir});
@@ -20,7 +21,7 @@ Future<EpubBook> prepareEpub(PrepareArgs args) async {
   } finally {
     source.close();
   }
-  final archive = ZipDecoder().decodeBytes(bytes);
+  final archive = decodeZip(InputMemoryStream(bytes));
   EpubExtractor.extract(archive, Directory(args.extractDir));
   return EpubPackage.parseArchive(EpubArchive.fromDecoded(archive));
 }

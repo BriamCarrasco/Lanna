@@ -9,6 +9,7 @@ import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
 import 'package:rar/rar.dart';
 
+import '../read_limits.dart';
 import '../storage/random_source.dart';
 import 'comic_book.dart';
 import 'image_dimensions.dart';
@@ -320,7 +321,10 @@ class _ZipReader implements _EntryReader {
   _ZipReader(RandomSource source)
     : _input = InputFileStream.withFileHandle(_SourceHandle(source)) {
     try {
-      _files = ZipDecoder().decodeStream(_input).files;
+      _files = decodeZip(_input).files;
+    } on InputLimitException {
+      _input.closeSync();
+      rethrow;
     } catch (_) {
       _input.closeSync();
       throw const ComicFormatException(ComicError.damaged);
@@ -335,8 +339,7 @@ class _ZipReader implements _EntryReader {
   late final List<String> names;
 
   @override
-  Uint8List read(int index) =>
-      _files[index].rawContent?.getStream().toUint8List() ?? Uint8List(0);
+  Uint8List read(int index) => readEntry(_files[index]);
 
   @override
   void close() => _input.closeSync();
@@ -364,7 +367,9 @@ class _DirectoryReader implements _EntryReader {
           root,
         ).listSync(recursive: true, followLinks: false))
           if (entity is File) p.relative(entity.path, from: root),
-      ];
+      ] {
+    ReadLimits.standard.checkEntries(names.length);
+  }
 
   final String root;
 
@@ -372,15 +377,29 @@ class _DirectoryReader implements _EntryReader {
   final List<String> names;
 
   @override
-  Uint8List read(int index) =>
-      File(p.join(root, names[index])).readAsBytesSync();
+  Uint8List read(int index) {
+    final file = File(p.join(root, names[index]));
+    ReadLimits.standard.checkEntrySize(file.lengthSync(), names[index]);
+    return file.readAsBytesSync();
+  }
 
   @override
   void close() {}
 }
 
+Uint8List _checkedPage(Uint8List bytes) {
+  final size = imageDimensions(bytes);
+  if (size != null && !ReadLimits.standard.fitsImage(size.width, size.height)) {
+    throw InputLimitException(
+      'The page measures ${size.width}×${size.height} pixels',
+    );
+  }
+  return bytes;
+}
+
 String _describe(Object error) => switch (error) {
   LibArchiveException(:final message) => message,
+  InputLimitException(:final message) => message,
   _ => '$error',
 };
 
@@ -418,7 +437,7 @@ void _worker((SendPort, SourceSpec, _Source, String?) args) {
   inbox.listen((message) {
     if (message case (final int id, final int page)) {
       try {
-        final bytes = reader.read(pages[page]);
+        final bytes = _checkedPage(reader.read(pages[page]));
         reply.send((id, TransferableTypedData.fromList([bytes])));
       } catch (error) {
         reply.send((id, _describe(error)));

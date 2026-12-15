@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:xml/xml.dart';
 
+import '../read_limits.dart';
+
 class ComicBook {
   const ComicBook({
     required this.pages,
@@ -28,7 +30,7 @@ class ComicInfo {
   static ComicInfo parse(String source) {
     final XmlDocument doc;
     try {
-      doc = XmlDocument.parse(source);
+      doc = parseXml(source);
     } catch (_) {
       return const ComicInfo();
     }
