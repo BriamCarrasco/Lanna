@@ -4,10 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/tokens.dart';
 import '../../../data/epub/epub_book.dart';
 import '../../../l10n/l10n.dart';
 import '../engine_support.dart';
 import '../reader_engine.dart';
+import '../reader_theme.dart';
 
 const fixedSpreadMinWidth = 820.0;
 
@@ -37,7 +39,7 @@ abstract class FixedLayoutEngineState<W extends FixedLayoutEngine>
   int _first = 1;
   int _spreadSize = 1;
   String _columnMode = 'auto';
-  Color _background = const Color(0xFF121116);
+  Color _background = ReaderThemePreset.dark.background;
   double _insetTop = 0;
   double _insetBottom = 0;
   Size _viewport = Size.zero;
@@ -312,7 +314,12 @@ abstract class FixedLayoutEngineState<W extends FixedLayoutEngine>
   Future<ui.Image?> snapshot() => captureBoundary(_boundary, context);
 
   EdgeInsets get _padding => fitsInsets
-      ? EdgeInsets.fromLTRB(20, _insetTop + 8, 20, _insetBottom + 8)
+      ? EdgeInsets.fromLTRB(
+          LannaSpacing.s5,
+          _insetTop + LannaSpacing.s2,
+          LannaSpacing.s5,
+          _insetBottom + LannaSpacing.s2,
+        )
       : EdgeInsets.zero;
 
   Widget _spread(BuildContext context, int spread) {

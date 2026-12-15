@@ -422,11 +422,8 @@ class _Section extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontFamily: AppFonts.serif,
-              fontSize: 20,
+            style: LannaType.subtitle.copyWith(
               fontWeight: FontWeight.w500,
-              height: 1.3,
               color: LannaColors.textStrong,
             ),
           ),
@@ -518,9 +515,9 @@ class _Toggle extends StatelessWidget {
     return Switch(
       value: value,
       onChanged: onChanged,
-      activeThumbColor: Colors.white,
+      activeThumbColor: LannaColors.switchThumbOn,
       activeTrackColor: LannaColors.accent,
-      inactiveThumbColor: const Color(0xFF6D6A63),
+      inactiveThumbColor: LannaColors.switchThumbOff,
       inactiveTrackColor: LannaColors.border,
     );
   }
@@ -542,7 +539,7 @@ class _Segmented extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Container(
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.all(LannaSpacing.inset),
         decoration: BoxDecoration(
           color: LannaColors.bg,
           borderRadius: LannaRadii.brMd,

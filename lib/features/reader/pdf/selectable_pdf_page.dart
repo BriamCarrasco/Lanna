@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../reader_engine.dart';
 import '../reader_theme.dart';
 
@@ -270,8 +271,7 @@ class _HighlightPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final h in highlights) {
-      final color = (readerHighlightColors[h.color] ?? const Color(0xFFFFE14D))
-          .withValues(alpha: 0.34);
+      final color = highlightTint(h.color).withValues(alpha: 0.34);
       final paint = Paint()..color = color;
       for (final r in decodeHighlightRects(h.cfi)) {
         canvas.drawRRect(
@@ -282,7 +282,7 @@ class _HighlightPainter extends CustomPainter {
     }
     final sel = selection;
     if (sel != null) {
-      final paint = Paint()..color = const Color(0x552F6FE0);
+      final paint = Paint()..color = LannaColors.pdfSelection;
       for (final r in sel) {
         canvas.drawRect(_scale(r, size), paint);
       }

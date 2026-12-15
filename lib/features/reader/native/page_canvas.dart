@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../../data/epub/epub_document.dart';
+import '../reader_theme.dart';
 import 'book_source.dart';
 import 'paginator.dart';
 
@@ -37,17 +38,7 @@ class PageHighlight {
   final String color;
 }
 
-const highlightColors = <String, Color>{
-  'yellow': Color(0xFFFFE14D),
-  'green': Color(0xFF8FE08A),
-  'blue': Color(0xFF7FC0FF),
-  'pink': Color(0xFFFF9EC9),
-};
-
 const highlightInk = Color(0xFF14121A);
-
-Color highlightTint(String name) =>
-    highlightColors[name] ?? highlightColors['yellow']!;
 
 class NativePage extends StatefulWidget {
   const NativePage({

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/lanna_menu.dart';
+import 'tokens.dart';
 
 abstract final class LannaColors {
   static const Color bg = Color(0xFF0D0D10);
@@ -22,6 +23,17 @@ abstract final class LannaColors {
   static const Color success = Color(0xFF6FAE86);
   static const Color warning = Color(0xFFD9A441);
   static const Color danger = Color(0xFFE5686B);
+
+  static const Color shadow = Color(0xFF000000);
+  static const Color onCover = Color(0xFFF0E6DF);
+  static const Color coverEdge = Color(0x14FFFFFF);
+  static const Color switchThumbOn = Color(0xFFFFFFFF);
+  static const Color switchThumbOff = Color(0xFF6D6A63);
+  static const Color calendarEmpty = Color(0xFF222027);
+  static const Color chartRest = Color(0xFF34313B);
+  static const Color chartMet = Color(0xFF8B8579);
+  static const Color brokenImage = Color(0x61FFFFFF);
+  static const Color pdfSelection = Color(0x552F6FE0);
 }
 
 abstract final class AppFonts {
@@ -104,9 +116,7 @@ abstract final class AppTheme {
           ),
         ),
         labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(
-            fontFamily: AppFonts.ui,
-            fontSize: 11.5,
+          LannaType.caption.copyWith(
             fontWeight: FontWeight.w600,
             color: LannaColors.text,
           ),

@@ -13,6 +13,9 @@ const readerHighlightColors = <String, Color>{
   'pink': Color(0xFFFF9EC9),
 };
 
+Color highlightTint(String name) =>
+    readerHighlightColors[name] ?? readerHighlightColors['yellow']!;
+
 enum ReaderThemePreset {
   light(
     'light',

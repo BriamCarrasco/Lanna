@@ -773,7 +773,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 highlight.content,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: AppTheme.reading(fontSize: 14, color: LannaColors.text),
+                style: AppTheme.reading(
+                  fontSize: LannaType.base.fontSize,
+                  color: LannaColors.text,
+                ),
               ),
             ),
             Padding(
@@ -1319,7 +1322,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                     focusColor: chrome.onBar,
                     borderRadius: LannaRadii.brPill,
                     child: Padding(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(LannaSpacing.tight),
                       child: Container(
                         width: 22,
                         height: 22,
@@ -1334,7 +1337,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   width: 1,
                   height: 22,
                   color: chrome.panelBorder,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: LannaSpacing.s1,
+                  ),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
@@ -1387,7 +1392,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTheme.reading(fontSize: 13, color: chrome.onBarMuted),
+                style: AppTheme.reading(
+                  fontSize: LannaType.md.fontSize,
+                  color: chrome.onBarMuted,
+                ),
               ),
             ),
             ReaderBarButton(

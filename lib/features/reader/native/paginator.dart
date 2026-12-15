@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
+import '../../../core/theme/tokens.dart';
 import '../../../data/epub/epub_document.dart';
 import '../../../data/epub/epub_styles.dart';
 
@@ -153,7 +154,7 @@ class PaginationStyle {
 class PaginationMetrics {
   const PaginationMetrics({
     required this.size,
-    this.padding = const EdgeInsets.all(24),
+    this.padding = const EdgeInsets.all(LannaSpacing.s6),
     this.columns = 1,
     this.columnGap = 40,
   });

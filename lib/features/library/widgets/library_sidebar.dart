@@ -215,7 +215,7 @@ class LibrarySearchField extends StatelessWidget {
               _desktop,
             )) {
               (true, true) => Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: LannaSpacing.tight),
                 child: Text(
                   Platform.isMacOS ? '⌘F' : 'Ctrl F',
                   style: LannaType.micro.copyWith(color: LannaColors.textMuted),

@@ -9,11 +9,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../data/epub/epub_book.dart';
 import '../../../data/epub/epub_document.dart';
 import '../../../l10n/l10n.dart';
 import '../engine_support.dart';
 import '../reader_engine.dart';
+import '../reader_theme.dart';
 import 'book_source.dart';
 import 'page_canvas.dart';
 import 'page_counts.dart';
@@ -57,10 +59,10 @@ class _NativeEpubViewState extends State<NativeEpubView>
   PaginationStyle _style = const PaginationStyle();
   PaginationMetrics _metrics = const PaginationMetrics(size: Size.zero);
 
-  Color _background = const Color(0xFF121116);
-  Color _foreground = const Color(0xFFE8E4E9);
-  Color _muted = const Color(0xFF88847E);
-  Color _link = const Color(0xFFF0876F);
+  Color _background = ReaderThemePreset.dark.background;
+  Color _foreground = ReaderThemePreset.dark.foreground;
+  Color _muted = ReaderThemePreset.dark.muted;
+  Color _link = ReaderThemePreset.dark.link;
 
   int _chapter = 0;
   int _page = 0;
@@ -179,7 +181,12 @@ class _NativeEpubViewState extends State<NativeEpubView>
     };
     _metrics = PaginationMetrics(
       size: size,
-      padding: EdgeInsets.fromLTRB(24, _insetTop + 16, 24, _insetBottom + 16),
+      padding: EdgeInsets.fromLTRB(
+        LannaSpacing.s6,
+        _insetTop + LannaSpacing.s4,
+        LannaSpacing.s6,
+        _insetBottom + LannaSpacing.s4,
+      ),
       columns: columns,
     );
   }
@@ -852,8 +859,8 @@ class _NativeEpubViewState extends State<NativeEpubView>
     if (number == null) return const [];
 
     final style = TextStyle(
-      fontFamily: AppFonts.ui,
-      fontSize: 11.5,
+      fontFamily: LannaType.caption.fontFamily,
+      fontSize: LannaType.caption.fontSize,
       height: 1,
       color: _muted,
       fontFeatures: const [FontFeature.tabularFigures()],

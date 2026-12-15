@@ -129,7 +129,7 @@ class StatsViewToggle extends ConsumerWidget {
       label: context.l10n.statsView,
       container: true,
       child: Container(
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.all(LannaSpacing.inset),
         decoration: BoxDecoration(
           borderRadius: LannaRadii.brMd,
           border: Border.all(color: LannaColors.border),
@@ -451,7 +451,7 @@ class _RingPainter extends CustomPainter {
 }
 
 Color _levelColor(int level) => switch (level) {
-  0 => const Color(0xFF222027),
+  0 => LannaColors.calendarEmpty,
   1 => LannaColors.accent.withValues(alpha: 0.3),
   2 => LannaColors.accent.withValues(alpha: 0.55),
   3 => LannaColors.accent.withValues(alpha: 0.8),
@@ -664,7 +664,7 @@ class _MonthBars extends StatelessWidget {
         const SizedBox(height: LannaSpacing.s2),
         for (final t in totals)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: LannaSpacing.hair),
             child: Row(
               children: [
                 SizedBox(
@@ -723,7 +723,9 @@ class _Legend extends StatelessWidget {
           Container(
             width: 10,
             height: 10,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
+            margin: const EdgeInsets.symmetric(
+              horizontal: LannaSpacing.legendGap,
+            ),
             decoration: BoxDecoration(
               color: _levelColor(level),
               borderRadius: const BorderRadius.all(Radius.circular(2)),

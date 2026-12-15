@@ -4,10 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
 import 'reading_stats.dart';
 
-const barRest = Color(0xFF34313B);
-const barMet = Color(0xFF8B8579);
+const barRest = LannaColors.chartRest;
+const barMet = LannaColors.chartMet;
 
 Color barColor({
   required int seconds,
@@ -124,7 +125,7 @@ class _DottedLine extends StatelessWidget {
               Container(
                 width: 2,
                 height: 1,
-                margin: const EdgeInsets.only(right: 4),
+                margin: const EdgeInsets.only(right: LannaSpacing.s1),
                 color: LannaColors.textMuted.withValues(alpha: 0.45),
               ),
           ],

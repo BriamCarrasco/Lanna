@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/comic/comic_archive.dart';
 import '../../../data/comic/comic_book.dart';
 import '../fixed/fixed_layout_engine.dart';
@@ -89,7 +90,10 @@ class _ComicEngineViewState extends FixedLayoutEngineState<ComicEngineView> {
           alignment: alignment,
           gaplessPlayback: true,
           errorBuilder: (context, _, _) => const Center(
-            child: Icon(Icons.broken_image_outlined, color: Colors.white38),
+            child: Icon(
+              Icons.broken_image_outlined,
+              color: LannaColors.brokenImage,
+            ),
           ),
         );
       },

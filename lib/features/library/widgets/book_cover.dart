@@ -38,13 +38,7 @@ class BookCover extends StatelessWidget {
       child: DecoratedBox(
         decoration: const BoxDecoration(
           borderRadius: LannaRadii.brSm,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x66000000),
-              blurRadius: 10,
-              offset: Offset(0, 3),
-            ),
-          ],
+          boxShadow: LannaElevation.cover,
         ),
         child: ClipRRect(
           borderRadius: LannaRadii.brSm,
@@ -75,7 +69,7 @@ class BookCover extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: LannaRadii.brSm,
                     border: Border.fromBorderSide(
-                      BorderSide(color: Color(0x14FFFFFF)),
+                      BorderSide(color: LannaColors.coverEdge),
                     ),
                   ),
                 ),
@@ -102,20 +96,17 @@ class _FormatBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.62),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LannaSpacing.badgeX,
+        vertical: LannaSpacing.hair,
+      ),
+      decoration: const BoxDecoration(
+        color: LannaScrim.badge,
         borderRadius: LannaRadii.brXs,
       ),
       child: Text(
         label,
-        style: LannaType.micro.copyWith(
-          fontSize: 9.5,
-          height: 1.1,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.6,
-          color: const Color(0xFFF0E6DF),
-        ),
+        style: LannaType.badge.copyWith(color: LannaColors.onCover),
       ),
     );
   }

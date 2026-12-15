@@ -231,11 +231,7 @@ class EmptyIntro extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.serif,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w500,
-                    height: 1.2,
+                  style: LannaType.headline.copyWith(
                     color: LannaColors.textStrong,
                   ),
                 ),
@@ -243,9 +239,7 @@ class EmptyIntro extends StatelessWidget {
                   const SizedBox(height: LannaSpacing.s3),
                   Text(
                     message!,
-                    style: LannaType.base.copyWith(
-                      fontSize: 15,
-                      height: 1.6,
+                    style: LannaType.lead.copyWith(
                       color: LannaColors.textMuted,
                     ),
                   ),

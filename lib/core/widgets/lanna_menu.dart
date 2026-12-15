@@ -63,7 +63,7 @@ const lannaPopupMenuTheme = PopupMenuThemeData(
   color: LannaColors.surfaceHigh,
   surfaceTintColor: Colors.transparent,
   elevation: 12,
-  shadowColor: Colors.black,
+  shadowColor: LannaColors.shadow,
   menuPadding: EdgeInsets.symmetric(vertical: LannaSpacing.s1 + 2),
   shape: RoundedRectangleBorder(
     borderRadius: LannaRadii.brLg,

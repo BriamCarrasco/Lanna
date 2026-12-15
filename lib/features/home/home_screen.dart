@@ -554,10 +554,7 @@ class _WeekPanel extends StatelessWidget {
         const SizedBox(height: LannaSpacing.s1),
         Text(
           l10n.weekSummary(formatReadingTime(stats.weekSeconds), read.length),
-          style: const TextStyle(
-            fontFamily: AppFonts.serif,
-            fontSize: 20,
-            height: 1.3,
+          style: LannaType.subtitle.copyWith(
             color: LannaColors.textStrong,
             fontFeatures: LannaType.tabular,
           ),

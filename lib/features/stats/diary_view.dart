@@ -113,7 +113,12 @@ class DiaryView extends ConsumerWidget {
         );
         if (fixed) {
           return Padding(
-            padding: EdgeInsets.fromLTRB(gutter, gutter + 8, gutter, 40),
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              gutter + LannaSpacing.s2,
+              gutter,
+              LannaSpacing.s10,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -145,7 +150,12 @@ class DiaryView extends ConsumerWidget {
           );
         }
         return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(gutter, gutter + 8, gutter, 56),
+          padding: EdgeInsets.fromLTRB(
+            gutter,
+            gutter + LannaSpacing.s2,
+            gutter,
+            56,
+          ),
           child: wide
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,10 +214,7 @@ class _Heading extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: LannaType.lg.copyWith(
-              fontSize: 15,
-              color: LannaColors.textStrong,
-            ),
+            style: LannaType.heading.copyWith(color: LannaColors.textStrong),
           ),
         ),
         if (trailing != null)
@@ -612,10 +619,7 @@ class _EntryTile extends ConsumerWidget {
                     book.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.serif,
-                      fontSize: 16,
-                      height: 1.3,
+                    style: LannaType.bookTitle.copyWith(
                       color: LannaColors.textStrong,
                     ),
                   ),
@@ -661,14 +665,7 @@ class _Year extends StatelessWidget {
       children: [
         _Heading(l10n.inYear(year)),
         const SizedBox(height: LannaSpacing.s2),
-        Text(
-          sentence,
-          style: LannaType.base.copyWith(
-            fontSize: 15,
-            height: 1.6,
-            color: LannaColors.text,
-          ),
-        ),
+        Text(sentence, style: LannaType.lead.copyWith(color: LannaColors.text)),
         if (books.isNotEmpty) ...[
           const SizedBox(height: LannaSpacing.s6),
           _Heading(l10n.finishedIn(year)),

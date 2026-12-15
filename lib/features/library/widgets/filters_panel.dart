@@ -21,7 +21,7 @@ Future<void> showFiltersPanel(
     context: anchor,
     barrierDismissible: true,
     barrierLabel: anchor.l10n.closeFilters,
-    barrierColor: Colors.black.withValues(alpha: 0.35),
+    barrierColor: LannaScrim.barrier,
     transitionDuration: LannaMotion.fast,
     pageBuilder: (context, _, _) => _AdaptivePanel(
       anchor: anchor,
@@ -154,7 +154,7 @@ class _AdaptivePanelState extends State<_AdaptivePanel> {
               side: BorderSide(color: LannaColors.border),
             ),
             elevation: 12,
-            shadowColor: Colors.black,
+            shadowColor: LannaColors.shadow,
             clipBehavior: Clip.antiAlias,
             child: _scrollable(maxHeight),
           ),

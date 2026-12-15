@@ -46,7 +46,12 @@ class OriginScreen extends StatelessWidget {
 
           if (width < _wideFrom) {
             return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(gutter, gutter, gutter, 56),
+              padding: EdgeInsets.fromLTRB(
+                gutter,
+                gutter,
+                gutter,
+                LannaSpacing.scrollEnd,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -69,7 +74,12 @@ class OriginScreen extends StatelessWidget {
             constraints.maxHeight * 0.7 * 3 / 2,
           );
           return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(gutter, gutter, gutter, 72),
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              gutter,
+              gutter,
+              LannaSpacing.scrollEndWide,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

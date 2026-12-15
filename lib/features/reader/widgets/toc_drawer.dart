@@ -281,7 +281,7 @@ class _TocDrawerState extends State<TocDrawer> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  margin: const EdgeInsets.only(top: 3),
+                  margin: const EdgeInsets.only(top: LannaSpacing.inset),
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
@@ -385,7 +385,7 @@ class _TabToggle extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(2),
+      padding: const EdgeInsets.all(LannaSpacing.hair),
       decoration: BoxDecoration(
         color: chrome.fieldBackground,
         borderRadius: LannaRadii.brSm,

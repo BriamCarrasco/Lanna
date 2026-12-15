@@ -191,7 +191,7 @@ class SelectionMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: selected
             ? LannaColors.accent.withValues(alpha: 0.16)
-            : Colors.black.withValues(alpha: 0.12),
+            : LannaScrim.selectionTint,
         borderRadius: LannaRadii.brSm,
         border: Border.all(
           color: selected ? LannaColors.accent : Colors.transparent,
@@ -218,14 +218,14 @@ class SelectionIcon extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: onCover ? Colors.black.withValues(alpha: 0.45) : null,
+        color: onCover ? LannaScrim.selectionIcon : null,
       ),
       child: Icon(
         selected ? Icons.check_circle : Icons.radio_button_unchecked,
         size: 22,
         color: switch ((selected, onCover)) {
           (true, _) => LannaColors.accent,
-          (_, true) => const Color(0xFFF0E6DF),
+          (_, true) => LannaColors.onCover,
           _ => LannaColors.textMuted,
         },
       ),
@@ -254,7 +254,10 @@ class SeriesGridTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 8, top: 8),
+            padding: const EdgeInsets.only(
+              right: LannaSpacing.s2,
+              top: LannaSpacing.s2,
+            ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -311,24 +314,26 @@ class _CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.62),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LannaSpacing.tight,
+        vertical: LannaSpacing.hair,
+      ),
+      decoration: const BoxDecoration(
+        color: LannaScrim.badge,
         borderRadius: LannaRadii.brXs,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.layers_outlined, size: 11, color: Color(0xFFF0E6DF)),
+          const Icon(
+            Icons.layers_outlined,
+            size: 11,
+            color: LannaColors.onCover,
+          ),
           const SizedBox(width: 3),
           Text(
             '$count',
-            style: LannaType.micro.copyWith(
-              fontSize: 10,
-              height: 1.1,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFFF0E6DF),
-            ),
+            style: LannaType.count.copyWith(color: LannaColors.onCover),
           ),
         ],
       ),
@@ -433,7 +438,7 @@ class _FavoriteBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LannaSpacing.s1),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.55),
+        color: LannaScrim.favorite,
         shape: BoxShape.circle,
       ),
       child: const Icon(Icons.favorite, size: 13, color: LannaColors.accent),

@@ -385,18 +385,13 @@ class _MiniPage extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: paper,
-        boxShadow: shadow
-            ? const [
-                BoxShadow(
-                  color: Color(0x73000000),
-                  blurRadius: 6,
-                  offset: Offset(2, 0),
-                ),
-              ]
-            : null,
+        boxShadow: shadow ? LannaElevation.pageEdge : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: LannaSpacing.paperX,
+          vertical: LannaSpacing.s2,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -526,7 +521,7 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(LannaSpacing.inset),
       decoration: BoxDecoration(
         color: chrome.fieldBackground,
         borderRadius: LannaRadii.brMd,
