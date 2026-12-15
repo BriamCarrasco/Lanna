@@ -35,8 +35,10 @@ Lanna es **GPL-3.0-or-later**. Todo lo que entra tiene que poder distribuirse co
    "solo uso no comercial" y las propietarias) necesita la aprobación del mantenedor antes de entrar.
    Revisa también lo que la dependencia trae dentro: código nativo, binarios y lo que usa en cada
    plataforma.
-7. Se puede aprender de lectores libres y reutilizar código con licencia compatible, conservando su
-   aviso de copyright y su licencia, y citando el origen en el commit.
+7. Lanna tiene su propio motor y su propio código: NO DEBE copiarse, adaptarse ni traducirse
+   código de otros proyectos, aunque sean libres y su licencia sea compatible. Se puede estudiar
+   cómo resuelven algo, pero Lanna escribe su propia solución desde cero y cita en el commit de
+   dónde viene la idea. Las dependencias que llegan como paquete no cuentan: siguen la regla 6.
 8. NO DEBE copiarse nada de lectores propietarios (Kindle, Apple Books, Kobo, Google Play Libros…):
    ni código, ni iconos, ni capturas, ni textos de la interfaz, ni sus nombres de funciones.
    Describe la función con tus propias palabras ("resumen de personajes", no el nombre de marca).
