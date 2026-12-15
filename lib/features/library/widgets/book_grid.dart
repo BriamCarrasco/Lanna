@@ -23,10 +23,7 @@ final _tileTitleStyle = LannaType.sm.copyWith(
 double tileTextExtent(TextScaler scaler) {
   double measure(TextStyle style, int lines) {
     final painter = TextPainter(
-      text: TextSpan(
-        text: List.filled(lines, 'Ág').join('\n'),
-        style: style,
-      ),
+      text: TextSpan(text: List.filled(lines, 'Ág').join('\n'), style: style),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
       maxLines: lines,
