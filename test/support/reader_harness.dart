@@ -295,6 +295,7 @@ extension ReaderHarnessX on ReaderHarness {
     WidgetTester tester, {
     String id = 'libro',
     Size size = const Size(600, 800),
+    bool fromLibrary = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -308,10 +309,25 @@ extension ReaderHarnessX on ReaderHarness {
           locale: const Locale('es'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: ReaderScreen(bookId: id),
+          home: fromLibrary
+              ? Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ReaderScreen(bookId: id),
+                      ),
+                    ),
+                    child: const Text('Biblioteca'),
+                  ),
+                )
+              : ReaderScreen(bookId: id),
         ),
       ),
     );
+    if (fromLibrary) {
+      await tester.tap(find.text('Biblioteca'));
+      await tester.pump();
+    }
     await settleReader(tester);
   }
 }

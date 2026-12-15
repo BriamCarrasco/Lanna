@@ -334,4 +334,25 @@ void main() {
     await settleReader(tester, rounds: 4);
     expect(barsShown(), isTrue, reason: 'Enter no vuelve a mostrarlos');
   });
+
+  readerTest('Esc cierra primero el panel y después vuelve a la biblioteca', (
+    tester,
+    h,
+  ) async {
+    await h.seedBook(chapters: ['<p>${h.words(60)}</p>']);
+    await h.pumpReader(tester, fromLibrary: true);
+    expect(find.byType(ReaderScreen), findsOneWidget);
+
+    await tester.tap(find.text('Aa'));
+    await settleReader(tester, rounds: 4);
+    await press(tester, LogicalKeyboardKey.escape);
+    await settleReader(tester, rounds: 4);
+    expect(find.byType(AppearancePanel), findsNothing);
+    expect(find.byType(ReaderScreen), findsOneWidget, reason: 'salió de golpe');
+
+    await press(tester, LogicalKeyboardKey.escape);
+    await settleReader(tester, rounds: 4);
+    expect(find.byType(ReaderScreen), findsNothing);
+    expect(find.text('Biblioteca'), findsOneWidget);
+  });
 }

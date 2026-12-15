@@ -1021,7 +1021,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     } else if (!node.hasPrimaryFocus) {
       node.requestFocus();
     } else {
-      return KeyEventResult.ignored;
+      unawaited(Navigator.of(context).maybePop());
     }
     return KeyEventResult.handled;
   }
