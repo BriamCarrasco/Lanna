@@ -11,7 +11,7 @@ Las entradas marcadas **(por confirmar)** necesitan que el mantenedor confirme s
 | Archivo | Origen | Licencia | Notas |
 |---|---|---|---|
 | `assets/logo/lanna.svg`, `assets/logo/lanna.png`, `assets/logo/lanna_adaptive.png` | Logo de Lanna, diseñado por Briam Carrasco | Marca del proyecto, fuera de la GPL: todos los derechos reservados | Fuente del icono de la app y del splash (`pubspec.yaml`). Se distribuye con la app, pero una versión modificada no puede usar el nombre ni el logo de Lanna sin permiso. |
-| `shaders/page_curl.frag` | Escrito para Lanna (commit `cc40f4a`, 2026-09-22) **(por confirmar)** | GPL-3.0-or-later (cabecera SPDX) | Paso de página con curl. |
+| `shaders/page_curl.frag` | Escrito para Lanna con ayuda de Claude (Anthropic), en el laboratorio de curl del proyecto (commit `cc40f4a`, 2026-09-22). No contiene código de otros proyectos; la curvatura es la proyección estándar sobre un cilindro | GPL-3.0-or-later (cabecera SPDX) | Paso de página con curl. |
 | `assets/fonts/Manrope.ttf` | Manrope, The Manrope Project Authors, https://github.com/sharanda/manrope | SIL OFL 1.1 | Texto en `assets/licenses/Manrope/OFL.txt`. |
 | `assets/fonts/Newsreader.ttf`, `assets/fonts/Newsreader-Italic.ttf` | Newsreader, The Newsreader Project Authors, https://github.com/productiontype/Newsreader | SIL OFL 1.1 | Texto en `assets/licenses/Newsreader/OFL.txt`. |
 
