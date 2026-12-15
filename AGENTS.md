@@ -84,8 +84,8 @@ Lanna es **GPL-3.0-or-later**. Todo lo que entra tiene que poder distribuirse co
 
 ## Accesibilidad
 
-Estas reglas son obligatorias para toda pantalla o control nuevo o que se modifique. Lo que ya
-existía y no las cumple se pone al día en cambios propios, no de paso.
+Estas reglas son obligatorias en toda la app, también en lo que ya existía. Lo existente que no las
+cumple es un bug y se arregla en cambios propios, no de paso.
 
 20. Cada control DEBE tener una etiqueta para el lector de pantalla (`Semantics`, `tooltip` o
     `semanticLabel`), traducida y que empiece por su texto visible.
