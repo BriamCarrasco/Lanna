@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/tap_semantics.dart';
+import '../../../core/widgets/focus_tap.dart';
 import '../../../data/epub/epub_book.dart';
 import '../../../data/local/app_database.dart';
 import '../../../l10n/l10n.dart';
@@ -364,25 +364,23 @@ class _TabToggle extends StatelessWidget {
     Widget cell(String label, _Tab value) {
       final selected = tab == value;
       return Expanded(
-        child: TapSemantics(
+        child: FocusTap(
+          onTap: () => onChanged(value),
           selected: selected,
-          child: GestureDetector(
-            onTap: () => onChanged(value),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(
-                vertical: LannaSpacing.s1 + 1,
-              ),
-              decoration: BoxDecoration(
-                color: selected ? chrome.fieldActive : Colors.transparent,
-                borderRadius: LannaRadii.brXs,
-              ),
-              child: Text(
-                label,
-                style: LannaType.micro.copyWith(
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? chrome.onBar : chrome.onBarMuted,
-                ),
+          focusColor: chrome.onBar,
+          borderRadius: LannaRadii.brXs,
+          child: Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: LannaSpacing.s1 + 1),
+            decoration: BoxDecoration(
+              color: selected ? chrome.fieldActive : Colors.transparent,
+              borderRadius: LannaRadii.brXs,
+            ),
+            child: Text(
+              label,
+              style: LannaType.micro.copyWith(
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected ? chrome.onBar : chrome.onBarMuted,
               ),
             ),
           ),

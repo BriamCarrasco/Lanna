@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'focus_tap.dart';
 import 'tap_semantics.dart';
 
 class Pressable extends StatefulWidget {
@@ -13,6 +14,7 @@ class Pressable extends StatefulWidget {
     this.onSecondaryTapUp,
     this.scale = 0.97,
     this.semanticLabel,
+    this.focusRadius = LannaRadii.brMd,
   });
 
   final Widget child;
@@ -21,6 +23,7 @@ class Pressable extends StatefulWidget {
   final GestureTapUpCallback? onSecondaryTapUp;
   final double scale;
   final String? semanticLabel;
+  final BorderRadius focusRadius;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -29,6 +32,16 @@ class Pressable extends StatefulWidget {
 class _PressableState extends State<Pressable> {
   bool _down = false;
   bool _hover = false;
+  bool _focused = false;
+
+  late final Map<Type, Action<Intent>> _actions = {
+    ActivateIntent: CallbackAction<ActivateIntent>(
+      onInvoke: (_) {
+        widget.onTap?.call();
+        return null;
+      },
+    ),
+  };
 
   void _setDown(bool value) {
     if (_down != value && mounted) setState(() => _down = value);
@@ -49,10 +62,12 @@ class _PressableState extends State<Pressable> {
     };
     final label = widget.semanticLabel;
     return TapSemantics(
-      child: MouseRegion(
-        onEnter: (_) => _setHover(true),
-        onExit: (_) => _setHover(false),
-        cursor: SystemMouseCursors.click,
+      child: FocusableActionDetector(
+        enabled: widget.onTap != null,
+        actions: _actions,
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: _setHover,
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (_) => _setDown(true),
@@ -70,13 +85,17 @@ class _PressableState extends State<Pressable> {
             scale: scale,
             duration: LannaMotion.fast,
             curve: LannaMotion.ease,
-            child: label == null
-                ? widget.child
-                : Semantics(
-                    label: label,
-                    excludeSemantics: true,
-                    child: widget.child,
-                  ),
+            child: FocusOutline(
+              visible: _focused,
+              borderRadius: widget.focusRadius,
+              child: label == null
+                  ? widget.child
+                  : Semantics(
+                      label: label,
+                      excludeSemantics: true,
+                      child: widget.child,
+                    ),
+            ),
           ),
         ),
       ),

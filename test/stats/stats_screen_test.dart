@@ -4,6 +4,7 @@ import 'dart:ui' show Tristate;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,7 @@ import 'package:lanna/features/reader/reader_theme.dart';
 import 'package:lanna/features/stats/stats_screen.dart';
 import 'package:lanna/l10n/app_localizations.dart';
 
+import '../support/keyboard.dart';
 import '../support/semantics.dart';
 
 void main() {
@@ -171,4 +173,44 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets('con el teclado se recorren los días del calendario', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final db = await seeded();
+    addTearDown(db.close);
+    await addMinutes(db, 1, 30);
+    await pump(tester, db);
+
+    final now = DateTime.now();
+    String label(int daysAgo) =>
+        DateFormat.yMMMMEEEEd('es')
+            .format(DateTime(now.year, now.month, now.day - daysAgo));
+    bool selected(int daysAgo) =>
+        tappableNodes(tester)
+            .firstWhere((n) => n.label == label(daysAgo))
+            .getSemanticsData()
+            .flagsCollection
+            .isSelected ==
+        Tristate.isTrue;
+
+    var reached = false;
+    for (var i = 0; i < 40 && !reached; i++) {
+      await press(tester, LogicalKeyboardKey.tab);
+      reached = selected(0);
+    }
+    expect(reached, isTrue, reason: 'Tab no llega al calendario');
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(selected(1), isTrue, reason: 'la flecha no elige el día anterior');
+    expect(selected(0), isFalse);
+
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(selected(1), isTrue, reason: 'pasó a un día futuro');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+    semantics.dispose();
+  });
 }

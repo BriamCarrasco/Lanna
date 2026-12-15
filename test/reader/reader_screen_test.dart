@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lanna/core/widgets/tap_semantics.dart';
 import 'package:lanna/features/reader/reader_screen.dart';
 import 'package:lanna/features/reader/reader_theme.dart';
 import 'package:lanna/features/reader/widgets/appearance_panel.dart';
 import 'package:lanna/features/reader/widgets/page_curl.dart';
+import 'package:lanna/features/reader/widgets/reader_bar_button.dart';
+import 'package:lanna/features/reader/widgets/reader_transitions.dart';
 import 'package:lanna/features/reader/widgets/toc_drawer.dart';
 
+import '../support/keyboard.dart';
 import '../support/reader_harness.dart';
 import '../support/semantics.dart';
 
@@ -244,5 +249,89 @@ void main() {
     } finally {
       semantics.dispose();
     }
+  });
+
+  readerTest('con teclado se abre el panel Aa, se elige un tema y Esc vuelve '
+      'al lector', (tester, h) async {
+    await h.seedBook(chapters: ['<p>${h.words(900)}</p>']);
+    await h.pumpReader(tester);
+    await h.setAnimation('none');
+    await settleReader(tester, rounds: 4);
+    Color background() => tester
+        .widget<Scaffold>(
+          find
+              .descendant(
+                of: find.byType(ReaderScreen),
+                matching: find.byType(Scaffold),
+              )
+              .first,
+        )
+        .backgroundColor!;
+    final before = background();
+
+    final aa = find.widgetWithText(ReaderBarButton, 'Aa');
+    expect(await tabTo(tester, aa), isTrue, reason: 'Tab no llega a Aa');
+    await press(tester, LogicalKeyboardKey.enter);
+    await settleReader(tester, rounds: 4);
+    expect(find.byType(AppearancePanel), findsOneWidget);
+    expect(
+      focusIsIn(find.byType(AppearancePanel)),
+      isTrue,
+      reason: 'el foco no entra en el panel al abrirlo',
+    );
+
+    final sepia = find.byWidgetPredicate(
+      (w) => w is TapSemantics && w.label == 'Sepia',
+    );
+    expect(await tabTo(tester, sepia), isTrue, reason: 'Tab no llega a Sepia');
+    await press(tester, LogicalKeyboardKey.space);
+    await settleReader(tester, rounds: 4);
+    expect(background(), isNot(before), reason: 'Espacio no elige el tema');
+
+    await press(tester, LogicalKeyboardKey.escape);
+    await settleReader(tester, rounds: 4);
+    expect(find.byType(AppearancePanel), findsNothing);
+    Future<double> percent() async =>
+        (await h.db.readProgress('libro'))?.percent ?? 0;
+    final start = await percent();
+
+    await h.turnForward(tester);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 900)),
+    );
+    await settleReader(tester, rounds: 4);
+    expect(
+      await percent(),
+      greaterThan(start),
+      reason: 'tras Esc las flechas no pasan página',
+    );
+  });
+
+  readerTest('Enter oculta y muestra los controles, y ocultos no reciben '
+      'foco', (tester, h) async {
+    await h.seedBook(chapters: ['<p>${h.words(60)}</p>']);
+    await h.pumpReader(tester);
+    final bars = find.byType(ReaderBar);
+    bool barsShown() =>
+        tester.widgetList<ReaderBar>(bars).every((bar) => bar.visible);
+    expect(barsShown(), isTrue);
+
+    await press(tester, LogicalKeyboardKey.enter);
+    await settleReader(tester, rounds: 4);
+    expect(barsShown(), isFalse, reason: 'Enter no oculta los controles');
+
+    for (var i = 0; i < 6; i++) {
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(
+        focusIsIn(bars),
+        isFalse,
+        reason: 'el foco entra en la barra oculta',
+      );
+    }
+
+    await press(tester, LogicalKeyboardKey.escape);
+    await press(tester, LogicalKeyboardKey.enter);
+    await settleReader(tester, rounds: 4);
+    expect(barsShown(), isTrue, reason: 'Enter no vuelve a mostrarlos');
   });
 }

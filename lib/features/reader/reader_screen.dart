@@ -15,7 +15,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/tap_semantics.dart';
+import '../../core/widgets/focus_tap.dart';
 import '../../data/book_repository.dart';
 import '../../data/comic/comic_archive.dart';
 import '../../data/epub/epub_book.dart';
@@ -112,6 +112,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   final _focusNode = FocusNode();
+  final _panelFocus = FocusScopeNode(debugLabel: 'panel');
 
   late final PageCurlController _curl = PageCurlController(
     vsync: this,
@@ -395,8 +396,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (tap == null || _curl.dragging || _curl.busy || !mounted) return;
     if (!_isTap(tap.down, up, tap.elapsed)) return;
 
-    if (_showToc || _showAppearance || _showSearch) {
-      setState(() => _showToc = _showAppearance = _showSearch = false);
+    if (_panelOpen) {
+      _closePanels();
       return;
     }
     if (_onChromeBars(tap.down)) return;
@@ -406,8 +407,34 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       _turn(turn);
       return;
     }
+    _toggleChrome();
+  }
+
+  void _toggleChrome() {
     setState(() => _chromeVisible = !_chromeVisible);
     _syncSystemUi();
+    if (!_chromeVisible) _focusNode.requestFocus();
+  }
+
+  bool get _panelOpen => _showToc || _showAppearance || _showSearch;
+
+  void _closePanels() =>
+      _updatePanels(() => _showToc = _showAppearance = _showSearch = false);
+
+  void _updatePanels(VoidCallback change) {
+    final before = (_showToc, _showAppearance, _showSearch);
+    setState(change);
+    if ((_showToc, _showAppearance, _showSearch) == before) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_panelOpen) {
+        _panelFocus
+          ..requestFocus()
+          ..nextFocus();
+      } else {
+        _focusNode.requestFocus();
+      }
+    });
   }
 
   (double, double)? _lastInsets;
@@ -756,27 +783,26 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   for (final c in _highlightColors.keys)
                     Padding(
                       padding: const EdgeInsets.all(LannaSpacing.s1 + 2),
-                      child: TapSemantics(
+                      child: FocusTap(
+                        onTap: () {
+                          unawaited(repo.setHighlightColor(highlight.id, c));
+                          unawaited(_controller?.addHighlight(cfi, c));
+                          Navigator.of(context).pop();
+                        },
                         label: _highlightLabel(context, c),
                         selected: c == highlight.color,
-                        child: GestureDetector(
-                          onTap: () {
-                            unawaited(repo.setHighlightColor(highlight.id, c));
-                            unawaited(_controller?.addHighlight(cfi, c));
-                            Navigator.of(context).pop();
-                          },
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: _highlightColors[c],
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: c == highlight.color
-                                    ? LannaColors.textStrong
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
+                        borderRadius: LannaRadii.brPill,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: _highlightColors[c],
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: c == highlight.color
+                                  ? LannaColors.textStrong
+                                  : Colors.transparent,
+                              width: 2,
                             ),
                           ),
                         ),
@@ -959,32 +985,45 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _saveProgressNow();
     _tracker.pause();
     _focusNode.dispose();
+    _panelFocus.dispose();
     super.dispose();
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    switch (event.logicalKey) {
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) return _onEscape(node);
+    if (_panelOpen) return KeyEventResult.ignored;
+    final onPage = node.hasPrimaryFocus;
+    switch (key) {
       case LogicalKeyboardKey.arrowRight:
         _turn(turnForEdge(leading: false, rtl: _rtl));
-        return KeyEventResult.handled;
       case LogicalKeyboardKey.arrowLeft:
         _turn(turnForEdge(leading: true, rtl: _rtl));
-        return KeyEventResult.handled;
       case LogicalKeyboardKey.pageDown:
-      case LogicalKeyboardKey.space:
         _turn(1);
-        return KeyEventResult.handled;
       case LogicalKeyboardKey.pageUp:
         _turn(-1);
-        return KeyEventResult.handled;
-      case LogicalKeyboardKey.escape:
-        if (_showToc || _showAppearance || _showSearch) {
-          setState(() => _showToc = _showAppearance = _showSearch = false);
-          return KeyEventResult.handled;
-        }
+      case LogicalKeyboardKey.space when onPage:
+        _turn(1);
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter
+          when onPage:
+        _toggleChrome();
+      default:
+        return KeyEventResult.ignored;
     }
-    return KeyEventResult.ignored;
+    return KeyEventResult.handled;
+  }
+
+  KeyEventResult _onEscape(FocusNode node) {
+    if (_panelOpen) {
+      _closePanels();
+    } else if (!node.hasPrimaryFocus) {
+      node.requestFocus();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   @override
@@ -1019,16 +1058,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 right: _appearanceInset,
                 bottom: _appearanceBottom,
                 child: _showAppearance
-                    ? _appearancePanel(settings)
+                    ? FocusScope(
+                        node: _panelFocus,
+                        child: _appearancePanel(settings),
+                      )
                     : const SizedBox.shrink(),
               ),
               ReaderSidePanel(
                 open: _showToc,
-                child: _showToc ? _tocPanel() : const SizedBox.shrink(),
+                child: _showToc
+                    ? FocusScope(node: _panelFocus, child: _tocPanel())
+                    : const SizedBox.shrink(),
               ),
               ReaderSidePanel(
                 open: _showSearch,
-                child: _showSearch ? _searchPanel() : const SizedBox.shrink(),
+                child: _showSearch
+                    ? FocusScope(node: _panelFocus, child: _searchPanel())
+                    : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -1039,7 +1085,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   void _jumpTo(String cfi) {
     unawaited(_controller?.goToCfi(cfi));
-    setState(() {
+    _updatePanels(() {
       _showToc = false;
       _showSearch = false;
     });
@@ -1194,7 +1240,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         if (entry.href.isNotEmpty) {
           _jumpTo(entry.href);
         } else {
-          setState(() => _showToc = false);
+          _updatePanels(() => _showToc = false);
         }
       },
       onBookmarkSelect: (bookmark) => _jumpTo(bookmark.cfi),
@@ -1206,7 +1252,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         unawaited(repo.deleteHighlight(h.id));
         unawaited(_controller?.removeHighlight(h.cfi));
       },
-      onClose: () => setState(() => _showToc = false),
+      onClose: () => _updatePanels(() => _showToc = false),
     );
   }
 
@@ -1218,7 +1264,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       query: _searchQuery,
       onSubmit: _runSearch,
       onSelect: (hit) => _jumpTo(hit.cfi),
-      onClose: () => setState(() => _showSearch = false),
+      onClose: () => _updatePanels(() => _showSearch = false),
     );
   }
 
@@ -1267,19 +1313,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final c in _highlightColors.keys)
-                  TapSemantics(
+                  FocusTap(
+                    onTap: () => _addHighlight(c),
                     label: _highlightLabel(context, c),
-                    child: GestureDetector(
-                      onTap: () => _addHighlight(c),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            color: _highlightColors[c],
-                            shape: BoxShape.circle,
-                          ),
+                    focusColor: chrome.onBar,
+                    borderRadius: LannaRadii.brPill,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: _highlightColors[c],
+                          shape: BoxShape.circle,
                         ),
                       ),
                     ),
@@ -1348,7 +1394,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               active: _showToc,
               tooltip: context.l10n.tableOfContents,
               color: chrome.onBarMuted,
-              onTap: () => setState(() {
+              onTap: () => _updatePanels(() {
                 _showToc = !_showToc;
                 _showAppearance = false;
               }),
@@ -1358,7 +1404,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               active: _showAppearance,
               tooltip: context.l10n.appearance,
               color: chrome.onBarMuted,
-              onTap: () => setState(() {
+              onTap: () => _updatePanels(() {
                 _showAppearance = !_showAppearance;
                 _showToc = false;
               }),
@@ -1378,7 +1424,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 active: _showSearch,
                 tooltip: context.l10n.search,
                 color: chrome.onBarMuted,
-                onTap: () => setState(() {
+                onTap: () => _updatePanels(() {
                   _showSearch = !_showSearch;
                   _showToc = false;
                   _showAppearance = false;

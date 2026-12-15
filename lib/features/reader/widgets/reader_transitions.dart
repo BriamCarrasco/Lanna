@@ -24,15 +24,18 @@ class ReaderBar extends StatelessWidget {
       right: 0,
       child: IgnorePointer(
         ignoring: !visible,
-        child: AnimatedSlide(
-          offset: visible ? Offset.zero : Offset(0, fromTop ? -1 : 1),
-          duration: LannaMotion.base,
-          curve: LannaMotion.ease,
-          child: AnimatedOpacity(
-            opacity: visible ? 1 : 0,
-            duration: LannaMotion.fast,
+        child: ExcludeFocus(
+          excluding: !visible,
+          child: AnimatedSlide(
+            offset: visible ? Offset.zero : Offset(0, fromTop ? -1 : 1),
+            duration: LannaMotion.base,
             curve: LannaMotion.ease,
-            child: child,
+            child: AnimatedOpacity(
+              opacity: visible ? 1 : 0,
+              duration: LannaMotion.fast,
+              curve: LannaMotion.ease,
+              child: child,
+            ),
           ),
         ),
       ),

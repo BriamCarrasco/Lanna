@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/tap_semantics.dart';
+import '../../../core/widgets/focus_tap.dart';
 import '../../../l10n/l10n.dart';
 import '../reader_theme.dart';
 
@@ -92,6 +92,7 @@ class AppearancePanel extends StatelessWidget {
                     preset: preset,
                     selected: preset == settings.preset,
                     borderColor: chrome.panelBorder,
+                    focusColor: chrome.onBar,
                     onTap: () => onPreset(preset),
                   ),
                 ),
@@ -247,43 +248,42 @@ class _AnimationChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TapSemantics(
+    return FocusTap(
+      onTap: onTap,
       selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(LannaSpacing.s1),
-          decoration: BoxDecoration(
-            color: selected ? chrome.fieldBackground : Colors.transparent,
-            borderRadius: LannaRadii.brMd,
-            border: Border.all(
-              color: selected ? ReaderChrome.accent : Colors.transparent,
-              width: 2,
+      focusColor: chrome.onBar,
+      child: Container(
+        padding: const EdgeInsets.all(LannaSpacing.s1),
+        decoration: BoxDecoration(
+          color: selected ? chrome.fieldBackground : Colors.transparent,
+          borderRadius: LannaRadii.brMd,
+          border: Border.all(
+            color: selected ? ReaderChrome.accent : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: LannaRadii.brSm,
+              child: SizedBox(
+                height: 52,
+                child: _TransitionPreview(mode: mode, chrome: chrome),
+              ),
             ),
-          ),
-          child: Column(
-            children: [
-              ClipRRect(
-                borderRadius: LannaRadii.brSm,
-                child: SizedBox(
-                  height: 52,
-                  child: _TransitionPreview(mode: mode, chrome: chrome),
+            const SizedBox(height: LannaSpacing.s2 - 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: LannaType.micro.copyWith(
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? chrome.onBar : chrome.onBarMuted,
                 ),
               ),
-              const SizedBox(height: LannaSpacing.s2 - 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: LannaType.micro.copyWith(
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? chrome.onBar : chrome.onBarMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -478,29 +478,30 @@ class _Swatch extends StatelessWidget {
     required this.preset,
     required this.selected,
     required this.borderColor,
+    required this.focusColor,
     required this.onTap,
   });
   final ReaderThemePreset preset;
   final bool selected;
   final Color borderColor;
+  final Color focusColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return TapSemantics(
+    return FocusTap(
+      onTap: onTap,
       label: _themeName(context, preset),
       selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 34,
-          decoration: BoxDecoration(
-            color: preset.background,
-            borderRadius: LannaRadii.brMd,
-            border: Border.all(
-              color: selected ? ReaderChrome.accent : borderColor,
-              width: 2,
-            ),
+      focusColor: focusColor,
+      child: Container(
+        height: 34,
+        decoration: BoxDecoration(
+          color: preset.background,
+          borderRadius: LannaRadii.brMd,
+          border: Border.all(
+            color: selected ? ReaderChrome.accent : borderColor,
+            width: 2,
           ),
         ),
       ),
@@ -535,31 +536,31 @@ class _Segmented extends StatelessWidget {
         children: [
           for (final entry in options.entries)
             Expanded(
-              child: TapSemantics(
+              child: FocusTap(
+                onTap: () => onChanged(entry.key),
                 selected: entry.key == value,
-                child: GestureDetector(
-                  onTap: () => onChanged(entry.key),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: LannaSpacing.s2 - 1,
-                    ),
-                    decoration: BoxDecoration(
+                focusColor: chrome.onBar,
+                borderRadius: LannaRadii.brSm,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: LannaSpacing.s2 - 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: entry.key == value
+                        ? chrome.fieldActive
+                        : Colors.transparent,
+                    borderRadius: LannaRadii.brSm,
+                  ),
+                  child: Text(
+                    entry.value,
+                    textAlign: TextAlign.center,
+                    style: LannaType.sm.copyWith(
+                      fontFamily: entry.key == serifKey
+                          ? AppFonts.serif
+                          : AppFonts.ui,
                       color: entry.key == value
-                          ? chrome.fieldActive
-                          : Colors.transparent,
-                      borderRadius: LannaRadii.brSm,
-                    ),
-                    child: Text(
-                      entry.value,
-                      textAlign: TextAlign.center,
-                      style: LannaType.sm.copyWith(
-                        fontFamily: entry.key == serifKey
-                            ? AppFonts.serif
-                            : AppFonts.ui,
-                        color: entry.key == value
-                            ? chrome.onBar
-                            : chrome.onBarMuted,
-                      ),
+                          ? chrome.onBar
+                          : chrome.onBarMuted,
                     ),
                   ),
                 ),
@@ -669,29 +670,28 @@ class _LineHeightSegmented extends StatelessWidget {
         for (var i = 0; i < ReaderSettings.lineHeights.length; i++) ...[
           if (i > 0) const SizedBox(width: LannaSpacing.s2),
           Expanded(
-            child: TapSemantics(
+            child: FocusTap(
+              onTap: () => onChanged(ReaderSettings.lineHeights[i]),
               label: _labels(context)[i],
               selected: i == nearest,
-              child: GestureDetector(
-                onTap: () => onChanged(ReaderSettings.lineHeights[i]),
-                child: Container(
-                  height: 32,
-                  decoration: BoxDecoration(
+              focusColor: chrome.onBar,
+              child: Container(
+                height: 32,
+                decoration: BoxDecoration(
+                  color: i == nearest
+                      ? chrome.fieldActive
+                      : chrome.fieldBackground,
+                  borderRadius: LannaRadii.brMd,
+                  border: Border.all(
                     color: i == nearest
-                        ? chrome.fieldActive
-                        : chrome.fieldBackground,
-                    borderRadius: LannaRadii.brMd,
-                    border: Border.all(
-                      color: i == nearest
-                          ? ReaderChrome.accent
-                          : chrome.panelBorder,
-                    ),
+                        ? ReaderChrome.accent
+                        : chrome.panelBorder,
                   ),
-                  child: Icon(
-                    _icons[i],
-                    size: 16,
-                    color: i == nearest ? chrome.onBar : chrome.onBarMuted,
-                  ),
+                ),
+                child: Icon(
+                  _icons[i],
+                  size: 16,
+                  color: i == nearest ? chrome.onBar : chrome.onBarMuted,
                 ),
               ),
             ),

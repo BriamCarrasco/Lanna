@@ -3,11 +3,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/focus_tap.dart';
 import '../../core/widgets/lanna_menu.dart';
 import '../../l10n/l10n.dart';
 import '../library/widgets/section_scaffold.dart';
@@ -815,7 +817,15 @@ class _YearCalendar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _WeekdayLabels(layout: layout, width: _labelWidth),
-            Flexible(child: grid),
+            Flexible(
+              child: _CalendarKeys(
+                first: weeks.first,
+                today: stats.today,
+                selected: selected,
+                onSelect: onSelect,
+                child: grid,
+              ),
+            ),
           ],
         );
       },
@@ -826,6 +836,76 @@ class _YearCalendar extends StatelessWidget {
     final day = layout.dayAt(position);
     if (day == null || day.isAfter(stats.today)) return;
     if (day != selected) onSelect(day);
+  }
+}
+
+class _MoveDayIntent extends Intent {
+  const _MoveDayIntent(this.days);
+  final int days;
+}
+
+class _CalendarKeys extends StatefulWidget {
+  const _CalendarKeys({
+    required this.first,
+    required this.today,
+    required this.selected,
+    required this.onSelect,
+    required this.child,
+  });
+
+  final DateTime first;
+  final DateTime today;
+  final DateTime? selected;
+  final ValueChanged<DateTime?> onSelect;
+  final Widget child;
+
+  @override
+  State<_CalendarKeys> createState() => _CalendarKeysState();
+}
+
+class _CalendarKeysState extends State<_CalendarKeys> {
+  static const _shortcuts = <ShortcutActivator, Intent>{
+    SingleActivator(LogicalKeyboardKey.arrowUp): _MoveDayIntent(-1),
+    SingleActivator(LogicalKeyboardKey.arrowDown): _MoveDayIntent(1),
+    SingleActivator(LogicalKeyboardKey.arrowLeft): _MoveDayIntent(-7),
+    SingleActivator(LogicalKeyboardKey.arrowRight): _MoveDayIntent(7),
+  };
+
+  bool _focused = false;
+
+  late final Map<Type, Action<Intent>> _actions = {
+    _MoveDayIntent: CallbackAction<_MoveDayIntent>(
+      onInvoke: (intent) {
+        _move(intent.days);
+        return null;
+      },
+    ),
+  };
+
+  void _move(int days) {
+    final from = widget.selected ?? widget.today;
+    final day = DateTime(from.year, from.month, from.day + days);
+    if (day.isBefore(widget.first) || day.isAfter(widget.today)) return;
+    widget.onSelect(day);
+  }
+
+  void _onFocus(bool focused) {
+    if (focused && widget.selected == null) widget.onSelect(widget.today);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusableActionDetector(
+      shortcuts: _shortcuts,
+      actions: _actions,
+      onFocusChange: _onFocus,
+      onShowFocusHighlight: (value) => setState(() => _focused = value),
+      child: FocusOutline(
+        visible: _focused,
+        borderRadius: LannaRadii.brSm,
+        child: widget.child,
+      ),
+    );
   }
 }
 
