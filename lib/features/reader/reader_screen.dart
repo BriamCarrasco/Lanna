@@ -1377,6 +1377,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               icon: Icons.chevron_left,
               size: 22,
               color: chrome.onBarMuted,
+              activeColor: chrome.accent,
               tooltip: context.l10n.back,
               onTap: () => Navigator.of(context).maybePop(),
             ),
@@ -1394,6 +1395,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               active: _showToc,
               tooltip: context.l10n.tableOfContents,
               color: chrome.onBarMuted,
+              activeColor: chrome.accent,
               onTap: () => _updatePanels(() {
                 _showToc = !_showToc;
                 _showAppearance = false;
@@ -1404,6 +1406,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               active: _showAppearance,
               tooltip: context.l10n.appearance,
               color: chrome.onBarMuted,
+              activeColor: chrome.accent,
               onTap: () => _updatePanels(() {
                 _showAppearance = !_showAppearance;
                 _showToc = false;
@@ -1416,6 +1419,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               active: _currentBookmark != null,
               tooltip: context.l10n.bookmark,
               color: chrome.onBarMuted,
+              activeColor: chrome.accent,
               onTap: _location == null ? null : _toggleBookmark,
             ),
             if (_caps.searchable)
@@ -1424,6 +1428,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 active: _showSearch,
                 tooltip: context.l10n.search,
                 color: chrome.onBarMuted,
+                activeColor: chrome.accent,
                 onTap: () => _updatePanels(() {
                   _showSearch = !_showSearch;
                   _showToc = false;

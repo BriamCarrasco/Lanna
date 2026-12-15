@@ -59,6 +59,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
 
   Color _background = const Color(0xFF121116);
   Color _foreground = const Color(0xFFE8E4E9);
+  Color _muted = const Color(0xFF88847E);
   Color _link = const Color(0xFFF0876F);
 
   int _chapter = 0;
@@ -646,6 +647,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
     _background = parseCssColor(presentation.background, _background);
     _foreground = parseCssColor(presentation.foreground, _foreground);
     _link = parseCssColor(presentation.link, _link);
+    _muted = parseCssColor(presentation.muted, _muted);
     _pageNumbers = presentation.pageNumbers;
 
     final before = _layoutKey;
@@ -825,6 +827,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
                       metrics: _metrics,
                       source: widget.source,
                       foreground: _foreground,
+                      muted: _muted,
                       linkColor: _link,
                       highlights: _pageHighlights,
                       onSelection: _onSelection,
@@ -852,7 +855,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
       fontFamily: AppFonts.ui,
       fontSize: 11.5,
       height: 1,
-      color: _foreground.withValues(alpha: 0.45),
+      color: _muted,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final metrics = _metrics;

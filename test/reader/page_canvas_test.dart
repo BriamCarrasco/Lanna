@@ -59,6 +59,7 @@ void main() {
                   metrics: metrics,
                   source: source,
                   foreground: Colors.white,
+                  muted: Colors.white,
                   linkColor: Colors.blue,
                 ),
               ),

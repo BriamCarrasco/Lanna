@@ -60,6 +60,7 @@ class ReaderPresentation {
     required this.background,
     required this.foreground,
     this.link,
+    this.muted,
     this.fontSizePercent = 112,
     this.fontFamily,
     this.lineHeight = 1.6,
@@ -72,6 +73,7 @@ class ReaderPresentation {
   final String background;
   final String foreground;
   final String? link;
+  final String? muted;
   final int fontSizePercent;
   final String? fontFamily;
   final double lineHeight;

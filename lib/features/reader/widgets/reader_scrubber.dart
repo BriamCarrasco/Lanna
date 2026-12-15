@@ -41,10 +41,10 @@ class _ReaderScrubberState extends State<ReaderScrubber> {
           child: SliderTheme(
             data: SliderThemeData(
               trackHeight: 3,
-              activeTrackColor: ReaderChrome.accent,
+              activeTrackColor: chrome.accent,
               inactiveTrackColor: chrome.progressTrack,
-              thumbColor: ReaderChrome.accent,
-              overlayColor: ReaderChrome.accent.withValues(alpha: 0.14),
+              thumbColor: chrome.accent,
+              overlayColor: chrome.accent.withValues(alpha: 0.14),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
               trackShape: const RoundedRectSliderTrackShape(),

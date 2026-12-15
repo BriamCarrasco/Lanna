@@ -411,7 +411,7 @@ class _DayCell extends StatelessWidget {
           style: LannaType.md.copyWith(
             fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
             color: switch ((future, isToday)) {
-              (true, _) => LannaColors.textMuted.withValues(alpha: 0.5),
+              (true, _) => LannaColors.textMuted,
               (_, true) => LannaColors.textStrong,
               _ => LannaColors.text,
             },

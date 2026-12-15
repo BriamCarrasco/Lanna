@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../reader_theme.dart';
 
 class ReaderBarButton extends StatelessWidget {
   const ReaderBarButton({
@@ -14,6 +13,7 @@ class ReaderBarButton extends StatelessWidget {
     this.tooltip,
     this.size = 19,
     this.color = LannaColors.textMuted,
+    this.activeColor = LannaColors.accent,
     required this.onTap,
   });
 
@@ -23,11 +23,12 @@ class ReaderBarButton extends StatelessWidget {
   final String? tooltip;
   final double size;
   final Color color;
+  final Color activeColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? ReaderChrome.accent : this.color;
+    final color = active ? activeColor : this.color;
     final child = InkWell(
       onTap: onTap,
       borderRadius: LannaRadii.brMd,

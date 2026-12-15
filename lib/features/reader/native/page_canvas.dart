@@ -57,6 +57,7 @@ class NativePage extends StatefulWidget {
     required this.metrics,
     required this.source,
     required this.foreground,
+    required this.muted,
     required this.linkColor,
     this.highlights = const [],
     this.onSelection,
@@ -68,6 +69,7 @@ class NativePage extends StatefulWidget {
   final PaginationMetrics metrics;
   final NativeBookSource source;
   final Color foreground;
+  final Color muted;
   final Color linkColor;
   final List<PageHighlight> highlights;
   final ValueChanged<PageSelection?>? onSelection;
@@ -373,7 +375,7 @@ class _NativePageState extends State<NativePage> {
         child: Text(
           fragment.block.alt ?? '',
           style: TextStyle(
-            color: widget.foreground.withValues(alpha: 0.5),
+            color: widget.muted,
             fontSize: widget.style.fontSize * 0.8,
           ),
         ),

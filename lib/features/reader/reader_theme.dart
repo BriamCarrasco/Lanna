@@ -20,6 +20,9 @@ enum ReaderThemePreset {
     Color(0xFFFBF7EE),
     Color(0xFF2B2723),
     Color(0xFFA6483C),
+    Color(0xFFA6483C),
+    0.74,
+    0.68,
   ),
   sepia(
     'sepia',
@@ -27,6 +30,9 @@ enum ReaderThemePreset {
     Color(0xFFF4ECD8),
     Color(0xFF5B4636),
     Color(0xFF97482C),
+    Color(0xFF97482C),
+    0.89,
+    0.84,
   ),
   dark(
     'dark',
@@ -34,6 +40,9 @@ enum ReaderThemePreset {
     Color(0xFF121116),
     Color(0xFFD4CEC1),
     Color(0xFFE8968D),
+    LannaColors.accent,
+    0.74,
+    0.61,
   ),
   black(
     'black',
@@ -41,6 +50,9 @@ enum ReaderThemePreset {
     Color(0xFF000000),
     Color(0xFFB8B2A6),
     Color(0xFFE8968D),
+    LannaColors.accent,
+    0.74,
+    0.68,
   );
 
   const ReaderThemePreset(
@@ -49,6 +61,9 @@ enum ReaderThemePreset {
     this.background,
     this.foreground,
     this.link,
+    this.accent,
+    this.textMix,
+    this.mutedMix,
   );
 
   final String id;
@@ -56,6 +71,11 @@ enum ReaderThemePreset {
   final Color background;
   final Color foreground;
   final Color link;
+  final Color accent;
+  final double textMix;
+  final double mutedMix;
+
+  Color get muted => Color.lerp(background, foreground, mutedMix)!;
 
   static ReaderThemePreset fromId(String id) =>
       values.firstWhere((p) => p.id == id, orElse: () => dark);
@@ -63,6 +83,7 @@ enum ReaderThemePreset {
   String get cssBackground => _hex(background);
   String get cssForeground => _hex(foreground);
   String get cssLink => _hex(link);
+  String get cssMuted => _hex(muted);
 
   static String _hex(Color c) =>
       '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
@@ -79,6 +100,7 @@ class ReaderChrome {
     required this.fieldBackground,
     required this.fieldActive,
     required this.progressTrack,
+    required this.accent,
   });
 
   final Color barBackground;
@@ -90,21 +112,21 @@ class ReaderChrome {
   final Color fieldBackground;
   final Color fieldActive;
   final Color progressTrack;
-
-  static const Color accent = LannaColors.accent;
+  final Color accent;
 
   factory ReaderChrome.of(ReaderThemePreset preset) {
     Color mix(double t) => Color.lerp(preset.background, preset.foreground, t)!;
     return ReaderChrome(
       barBackground: preset.background,
       barBorder: mix(0.14),
-      onBar: mix(0.74),
-      onBarMuted: mix(0.44),
+      onBar: mix(preset.textMix),
+      onBarMuted: preset.muted,
       panelBackground: mix(0.06),
       panelBorder: mix(0.20),
       fieldBackground: mix(0.03),
       fieldActive: mix(0.14),
       progressTrack: mix(0.17),
+      accent: preset.accent,
     );
   }
 }
@@ -224,6 +246,7 @@ class ReaderSettings {
     background: preset.cssBackground,
     foreground: preset.cssForeground,
     link: preset.cssLink,
+    muted: preset.cssMuted,
     fontSizePercent: fontScale,
     fontFamily: fontFamily,
     lineHeight: lineHeight,

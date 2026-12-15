@@ -13,7 +13,7 @@ abstract final class LannaColors {
 
   static const Color text = Color(0xFFE9E4DA);
   static const Color textStrong = Color(0xFFF4EFE5);
-  static const Color textMuted = Color(0xFF8B8579);
+  static const Color textMuted = Color(0xFF9A9488);
 
   static const Color accent = Color(0xFFD9756A);
   static const Color accentStrong = Color(0xFFE8968D);

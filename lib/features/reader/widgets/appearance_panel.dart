@@ -93,6 +93,7 @@ class AppearancePanel extends StatelessWidget {
                     selected: preset == settings.preset,
                     borderColor: chrome.panelBorder,
                     focusColor: chrome.onBar,
+                    accent: chrome.accent,
                     onTap: () => onPreset(preset),
                   ),
                 ),
@@ -258,7 +259,7 @@ class _AnimationChoice extends StatelessWidget {
           color: selected ? chrome.fieldBackground : Colors.transparent,
           borderRadius: LannaRadii.brMd,
           border: Border.all(
-            color: selected ? ReaderChrome.accent : Colors.transparent,
+            color: selected ? chrome.accent : Colors.transparent,
             width: 2,
           ),
         ),
@@ -479,12 +480,14 @@ class _Swatch extends StatelessWidget {
     required this.selected,
     required this.borderColor,
     required this.focusColor,
+    required this.accent,
     required this.onTap,
   });
   final ReaderThemePreset preset;
   final bool selected;
   final Color borderColor;
   final Color focusColor;
+  final Color accent;
   final VoidCallback onTap;
 
   @override
@@ -499,10 +502,7 @@ class _Swatch extends StatelessWidget {
         decoration: BoxDecoration(
           color: preset.background,
           borderRadius: LannaRadii.brMd,
-          border: Border.all(
-            color: selected ? ReaderChrome.accent : borderColor,
-            width: 2,
-          ),
+          border: Border.all(color: selected ? accent : borderColor, width: 2),
         ),
       ),
     );
@@ -599,10 +599,10 @@ class _SizeSlider extends StatelessWidget {
             child: SliderTheme(
               data: SliderThemeData(
                 trackHeight: 3,
-                activeTrackColor: ReaderChrome.accent,
+                activeTrackColor: chrome.accent,
                 inactiveTrackColor: chrome.panelBorder,
-                thumbColor: ReaderChrome.accent,
-                overlayColor: ReaderChrome.accent.withValues(alpha: 0.12),
+                thumbColor: chrome.accent,
+                overlayColor: chrome.accent.withValues(alpha: 0.12),
                 thumbShape: const RoundSliderThumbShape(
                   enabledThumbRadius: 6.5,
                 ),
@@ -683,9 +683,7 @@ class _LineHeightSegmented extends StatelessWidget {
                       : chrome.fieldBackground,
                   borderRadius: LannaRadii.brMd,
                   border: Border.all(
-                    color: i == nearest
-                        ? ReaderChrome.accent
-                        : chrome.panelBorder,
+                    color: i == nearest ? chrome.accent : chrome.panelBorder,
                   ),
                 ),
                 child: Icon(

@@ -115,7 +115,7 @@ class _SearchPanelState extends State<SearchPanel> {
                     focusNode: _focusNode,
                     textInputAction: TextInputAction.search,
                     onSubmitted: widget.onSubmit,
-                    cursorColor: ReaderChrome.accent,
+                    cursorColor: chrome.accent,
                     cursorWidth: 1.5,
                     style: LannaType.md.copyWith(color: chrome.onBar),
                     decoration: InputDecoration(

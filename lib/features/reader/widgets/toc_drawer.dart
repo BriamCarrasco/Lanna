@@ -168,7 +168,7 @@ class _TocDrawerState extends State<TocDrawer> {
                   : null,
               border: Border(
                 left: BorderSide(
-                  color: active ? ReaderChrome.accent : Colors.transparent,
+                  color: active ? chrome.accent : Colors.transparent,
                   width: 2,
                 ),
               ),
@@ -215,11 +215,7 @@ class _TocDrawerState extends State<TocDrawer> {
             color: active ? chrome.fieldActive : Colors.transparent,
             child: Row(
               children: [
-                const Icon(
-                  Icons.bookmark,
-                  size: 14,
-                  color: ReaderChrome.accent,
-                ),
+                Icon(Icons.bookmark, size: 14, color: chrome.accent),
                 const SizedBox(width: LannaSpacing.s3 - 1),
                 Expanded(
                   child: Column(
@@ -271,7 +267,7 @@ class _TocDrawerState extends State<TocDrawer> {
       itemCount: widget.highlights.length,
       itemBuilder: (context, i) {
         final h = widget.highlights[i];
-        final dot = widget.highlightColors[h.color] ?? ReaderChrome.accent;
+        final dot = widget.highlightColors[h.color] ?? chrome.accent;
         return InkWell(
           onTap: () => widget.onHighlightSelect?.call(h),
           child: Container(

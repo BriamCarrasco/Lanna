@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lanna/core/theme/app_theme.dart';
 import 'package:lanna/data/local/app_database.dart';
 import 'package:lanna/features/reader/reader_theme.dart';
 
@@ -48,16 +51,78 @@ void main() {
     expect(next.edgeTaps, true);
   });
 
-  test('ReaderChrome contrasta el texto contra el fondo del preset', () {
-    for (final preset in ReaderThemePreset.values) {
-      final chrome = ReaderChrome.of(preset);
-      final bg = chrome.barBackground.computeLuminance();
-      final fg = chrome.onBar.computeLuminance();
-      final muted = chrome.onBarMuted.computeLuminance();
-      expect((fg - bg).abs(), greaterThan(0.15));
-      expect((fg - bg).abs(), greaterThan((muted - bg).abs()));
+  double contrast(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+  }
+
+  void expectContrast(
+    Color color,
+    List<Color> backgrounds,
+    double min,
+    String what,
+  ) {
+    for (final background in backgrounds) {
+      expect(
+        contrast(color, background),
+        greaterThanOrEqualTo(min),
+        reason: '$what sobre $background',
+      );
     }
-    expect(ReaderChrome.accent, const Color(0xFFD9756A));
+  }
+
+  test(
+    'los textos y el acento del lector cumplen el contraste en cada tema',
+    () {
+      for (final preset in ReaderThemePreset.values) {
+        final chrome = ReaderChrome.of(preset);
+        final name = preset.id;
+        final surfaces = [
+          chrome.barBackground,
+          chrome.panelBackground,
+          chrome.fieldBackground,
+        ];
+        expectContrast(
+          chrome.onBar,
+          [...surfaces, chrome.fieldActive],
+          4.5,
+          '$name: texto',
+        );
+        expectContrast(
+          chrome.onBarMuted,
+          surfaces,
+          4.5,
+          '$name: texto atenuado',
+        );
+        expectContrast(
+          preset.muted,
+          [preset.background],
+          4.5,
+          '$name: pie de página',
+        );
+        expectContrast(chrome.accent, surfaces, 3, '$name: acento');
+        expect(
+          contrast(chrome.onBar, chrome.barBackground),
+          greaterThan(contrast(chrome.onBarMuted, chrome.barBackground)),
+          reason: '$name: el atenuado debe destacar menos que el texto',
+        );
+      }
+    },
+  );
+
+  test('el texto atenuado de la interfaz cumple el contraste', () {
+    expectContrast(
+      LannaColors.textMuted,
+      const [
+        LannaColors.bg,
+        LannaColors.surface,
+        LannaColors.surfaceHigh,
+        LannaColors.surfaceActive,
+      ],
+      4.5,
+      'textMuted',
+    );
   });
 
   test('fontScale se limita al rango permitido', () {
