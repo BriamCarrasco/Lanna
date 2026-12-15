@@ -22,6 +22,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
+  String get copy => 'Copy';
+
+  @override
+  String get removeBookmark => 'Remove bookmark';
+
+  @override
+  String get removeHighlight => 'Remove highlight';
+
+  @override
+  String get createCollection => 'Create collection';
+
+  @override
+  String get highlightYellow => 'Highlight in yellow';
+
+  @override
+  String get highlightGreen => 'Highlight in green';
+
+  @override
+  String get highlightBlue => 'Highlight in blue';
+
+  @override
+  String get highlightPink => 'Highlight in pink';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSepia => 'Sepia';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeBlack => 'Black';
+
+  @override
+  String get lineSpacingTight => 'Tight line spacing';
+
+  @override
+  String get lineSpacingNormal => 'Normal line spacing';
+
+  @override
+  String get lineSpacingWide => 'Wide line spacing';
+
+  @override
+  String get viewAsGrid => 'View as grid';
+
+  @override
+  String get viewAsList => 'View as list';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
   String get undo => 'Undo';
 
   @override

@@ -15,6 +15,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/tap_semantics.dart';
 import '../../data/book_repository.dart';
 import '../../data/comic/comic_archive.dart';
 import '../../data/epub/epub_book.dart';
@@ -74,6 +75,13 @@ Offset selectionToolbarOrigin({
 }
 
 const _highlightColors = readerHighlightColors;
+
+String _highlightLabel(BuildContext context, String color) => switch (color) {
+  'green' => context.l10n.highlightGreen,
+  'blue' => context.l10n.highlightBlue,
+  'pink' => context.l10n.highlightPink,
+  _ => context.l10n.highlightYellow,
+};
 
 typedef _EngineBuilder = Widget Function(
   ReaderEngineCallbacks callbacks,
@@ -748,23 +756,27 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   for (final c in _highlightColors.keys)
                     Padding(
                       padding: const EdgeInsets.all(LannaSpacing.s1 + 2),
-                      child: GestureDetector(
-                        onTap: () {
-                          unawaited(repo.setHighlightColor(highlight.id, c));
-                          unawaited(_controller?.addHighlight(cfi, c));
-                          Navigator.of(context).pop();
-                        },
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: _highlightColors[c],
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: c == highlight.color
-                                  ? LannaColors.textStrong
-                                  : Colors.transparent,
-                              width: 2,
+                      child: TapSemantics(
+                        label: _highlightLabel(context, c),
+                        selected: c == highlight.color,
+                        child: GestureDetector(
+                          onTap: () {
+                            unawaited(repo.setHighlightColor(highlight.id, c));
+                            unawaited(_controller?.addHighlight(cfi, c));
+                            Navigator.of(context).pop();
+                          },
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: _highlightColors[c],
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: c == highlight.color
+                                    ? LannaColors.textStrong
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
                             ),
                           ),
                         ),
@@ -1255,16 +1267,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final c in _highlightColors.keys)
-                  GestureDetector(
-                    onTap: () => _addHighlight(c),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: _highlightColors[c],
-                          shape: BoxShape.circle,
+                  TapSemantics(
+                    label: _highlightLabel(context, c),
+                    child: GestureDetector(
+                      onTap: () => _addHighlight(c),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: _highlightColors[c],
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
                     ),
@@ -1278,6 +1293,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   icon: Icon(Icons.copy, size: 17, color: chrome.onBarMuted),
+                  tooltip: context.l10n.copy,
                   onPressed: () {
                     unawaited(Clipboard.setData(ClipboardData(text: sel.text)));
                     unawaited(_controller?.clearSelection());
@@ -1315,6 +1331,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               icon: Icons.chevron_left,
               size: 22,
               color: chrome.onBarMuted,
+              tooltip: context.l10n.back,
               onTap: () => Navigator.of(context).maybePop(),
             ),
             Expanded(

@@ -320,6 +320,7 @@ class _Hero extends StatelessWidget {
     final cover = Pressable(
       scale: 0.98,
       onTap: () => openBook(context, book),
+      semanticLabel: book.title,
       child: BookCover(book: book),
     );
     final button = FilledButton(
@@ -803,6 +804,7 @@ class _ShelfItem extends ConsumerWidget {
       onTap: () => openBook(context, book),
       onSecondaryTapUp: (details) =>
           unawaited(showBookMenu(context, ref, book, details.globalPosition)),
+      semanticLabel: book.title,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -251,6 +251,7 @@ class _CollectionPickerState extends ConsumerState<_CollectionPicker> {
             IconButton(
               icon: const Icon(Icons.add),
               color: LannaColors.accent,
+              tooltip: context.l10n.createCollection,
               onPressed: _createAndAdd,
             ),
           ],

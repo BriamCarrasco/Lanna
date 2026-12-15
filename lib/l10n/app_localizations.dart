@@ -122,6 +122,114 @@ abstract class AppLocalizations {
   /// **'Cerrar'**
   String get close;
 
+  /// No description provided for @copy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get copy;
+
+  /// No description provided for @removeBookmark.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar marcador'**
+  String get removeBookmark;
+
+  /// No description provided for @removeHighlight.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar subrayado'**
+  String get removeHighlight;
+
+  /// No description provided for @createCollection.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear colección'**
+  String get createCollection;
+
+  /// No description provided for @highlightYellow.
+  ///
+  /// In es, this message translates to:
+  /// **'Subrayar en amarillo'**
+  String get highlightYellow;
+
+  /// No description provided for @highlightGreen.
+  ///
+  /// In es, this message translates to:
+  /// **'Subrayar en verde'**
+  String get highlightGreen;
+
+  /// No description provided for @highlightBlue.
+  ///
+  /// In es, this message translates to:
+  /// **'Subrayar en azul'**
+  String get highlightBlue;
+
+  /// No description provided for @highlightPink.
+  ///
+  /// In es, this message translates to:
+  /// **'Subrayar en rosa'**
+  String get highlightPink;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeSepia.
+  ///
+  /// In es, this message translates to:
+  /// **'Sepia'**
+  String get themeSepia;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get themeDark;
+
+  /// No description provided for @themeBlack.
+  ///
+  /// In es, this message translates to:
+  /// **'Negro'**
+  String get themeBlack;
+
+  /// No description provided for @lineSpacingTight.
+  ///
+  /// In es, this message translates to:
+  /// **'Interlineado compacto'**
+  String get lineSpacingTight;
+
+  /// No description provided for @lineSpacingNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Interlineado normal'**
+  String get lineSpacingNormal;
+
+  /// No description provided for @lineSpacingWide.
+  ///
+  /// In es, this message translates to:
+  /// **'Interlineado amplio'**
+  String get lineSpacingWide;
+
+  /// No description provided for @viewAsGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver como cuadrícula'**
+  String get viewAsGrid;
+
+  /// No description provided for @viewAsList.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver como lista'**
+  String get viewAsList;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar búsqueda'**
+  String get clearSearch;
+
   /// No description provided for @undo.
   ///
   /// In es, this message translates to:

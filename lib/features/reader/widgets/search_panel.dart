@@ -84,6 +84,7 @@ class _SearchPanelState extends State<SearchPanel> {
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.close, size: 17),
                 color: chrome.onBarMuted,
+                tooltip: context.l10n.close,
                 onPressed: widget.onClose,
               ),
             ],

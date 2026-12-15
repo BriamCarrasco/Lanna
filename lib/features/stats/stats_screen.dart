@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
@@ -795,6 +796,7 @@ class _YearCalendar extends StatelessWidget {
           onHover: (e) => _pick(layout, e.localPosition),
           onExit: (_) => onSelect(null),
           child: GestureDetector(
+            excludeFromSemantics: true,
             onTapDown: (e) => _pick(layout, e.localPosition),
             child: CustomPaint(
               size: layout.size,
@@ -803,6 +805,8 @@ class _YearCalendar extends StatelessWidget {
                 layout: layout,
                 selected: selected,
                 locale: context.l10n.localeName,
+                onSelect: onSelect,
+                textDirection: Directionality.of(context),
               ),
             ),
           ),
@@ -905,12 +909,45 @@ class _CalendarPainter extends CustomPainter {
     required this.layout,
     required this.selected,
     required this.locale,
+    required this.onSelect,
+    required this.textDirection,
   });
 
   final String locale;
   final ReadingStats stats;
   final _CalendarLayout layout;
   final DateTime? selected;
+  final ValueChanged<DateTime?> onSelect;
+  final TextDirection textDirection;
+
+  @override
+  SemanticsBuilderCallback get semanticsBuilder => (_) {
+    final format = DateFormat.yMMMMEEEEd(locale);
+    return [
+      for (var w = 0; w < layout.weeks.length; w++)
+        for (var d = 0; d < 7; d++)
+          if (_dayAt(w, d) case final day when !day.isAfter(stats.today))
+            CustomPainterSemantics(
+              rect: layout.cellRect(w, d),
+              properties: SemanticsProperties(
+                label: format.format(day),
+                button: true,
+                selected: day == selected,
+                textDirection: textDirection,
+                onTap: () => onSelect(day),
+              ),
+            ),
+    ];
+  };
+
+  @override
+  bool shouldRebuildSemantics(_CalendarPainter old) =>
+      shouldRepaint(old) || old.locale != locale;
+
+  DateTime _dayAt(int week, int weekday) {
+    final monday = layout.weeks[week];
+    return DateTime(monday.year, monday.month, monday.day + weekday);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {

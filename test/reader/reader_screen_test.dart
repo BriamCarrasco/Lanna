@@ -5,8 +5,10 @@ import 'package:lanna/features/reader/reader_screen.dart';
 import 'package:lanna/features/reader/reader_theme.dart';
 import 'package:lanna/features/reader/widgets/appearance_panel.dart';
 import 'package:lanna/features/reader/widgets/page_curl.dart';
+import 'package:lanna/features/reader/widgets/toc_drawer.dart';
 
 import '../support/reader_harness.dart';
+import '../support/semantics.dart';
 
 void main() {
   readerTest('abre el libro y pinta su primera página', (tester, h) async {
@@ -222,4 +224,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  readerTest('los controles y paneles del lector tienen nombre', (
+    tester,
+    h,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await h.seedBook(chapters: ['<p>${h.words(60)}</p>']);
+      await h.pumpReader(tester);
+      expect(unlabeledTapTargets(tester), isEmpty, reason: 'barra');
+
+      await tester.tap(find.byIcon(Icons.format_list_bulleted));
+      await settleReader(tester, rounds: 4);
+      expect(find.byType(TocDrawer), findsOneWidget);
+      expect(unlabeledTapTargets(tester), isEmpty, reason: 'índice');
+      await tester.tap(find.byIcon(Icons.close).first);
+      await settleReader(tester, rounds: 4);
+    } finally {
+      semantics.dispose();
+    }
+  });
 }

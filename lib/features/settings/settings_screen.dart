@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/features.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/tap_semantics.dart';
 import '../../data/book_repository.dart';
 import '../../data/local/app_database.dart';
 import '../../l10n/l10n.dart';
@@ -484,7 +485,7 @@ class _SettingRow extends StatelessWidget {
       ],
     );
 
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: LannaSpacing.s3),
       child: stack
           ? Column(
@@ -503,6 +504,7 @@ class _SettingRow extends StatelessWidget {
               ],
             ),
     );
+    return trailing is _Toggle ? MergeSemantics(child: row) : row;
   }
 }
 
@@ -550,28 +552,31 @@ class _Segmented extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final entry in options.entries)
-              GestureDetector(
-                onTap: () => onChanged(entry.key),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LannaSpacing.s3,
-                    vertical: LannaSpacing.s1 + 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: entry.key == value
-                        ? LannaColors.surfaceActive
-                        : Colors.transparent,
-                    borderRadius: LannaRadii.brSm,
-                  ),
-                  child: Text(
-                    entry.value,
-                    style: LannaType.sm.copyWith(
-                      fontWeight: entry.key == value
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+              TapSemantics(
+                selected: entry.key == value,
+                child: GestureDetector(
+                  onTap: () => onChanged(entry.key),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: LannaSpacing.s3,
+                      vertical: LannaSpacing.s1 + 2,
+                    ),
+                    decoration: BoxDecoration(
                       color: entry.key == value
-                          ? LannaColors.textStrong
-                          : LannaColors.textMuted,
+                          ? LannaColors.surfaceActive
+                          : Colors.transparent,
+                      borderRadius: LannaRadii.brSm,
+                    ),
+                    child: Text(
+                      entry.value,
+                      style: LannaType.sm.copyWith(
+                        fontWeight: entry.key == value
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: entry.key == value
+                            ? LannaColors.textStrong
+                            : LannaColors.textMuted,
+                      ),
                     ),
                   ),
                 ),

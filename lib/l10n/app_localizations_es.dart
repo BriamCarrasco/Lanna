@@ -22,6 +22,60 @@ class AppLocalizationsEs extends AppLocalizations {
   String get close => 'Cerrar';
 
   @override
+  String get copy => 'Copiar';
+
+  @override
+  String get removeBookmark => 'Quitar marcador';
+
+  @override
+  String get removeHighlight => 'Quitar subrayado';
+
+  @override
+  String get createCollection => 'Crear colección';
+
+  @override
+  String get highlightYellow => 'Subrayar en amarillo';
+
+  @override
+  String get highlightGreen => 'Subrayar en verde';
+
+  @override
+  String get highlightBlue => 'Subrayar en azul';
+
+  @override
+  String get highlightPink => 'Subrayar en rosa';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeSepia => 'Sepia';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get themeBlack => 'Negro';
+
+  @override
+  String get lineSpacingTight => 'Interlineado compacto';
+
+  @override
+  String get lineSpacingNormal => 'Interlineado normal';
+
+  @override
+  String get lineSpacingWide => 'Interlineado amplio';
+
+  @override
+  String get viewAsGrid => 'Ver como cuadrícula';
+
+  @override
+  String get viewAsList => 'Ver como lista';
+
+  @override
+  String get clearSearch => 'Borrar búsqueda';
+
+  @override
   String get undo => 'Deshacer';
 
   @override

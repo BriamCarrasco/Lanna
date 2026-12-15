@@ -9,6 +9,7 @@ import '../../core/text_search.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/lanna_menu.dart';
+import '../../core/widgets/tap_semantics.dart';
 import '../../data/book_repository.dart';
 import '../../data/local/app_database.dart';
 import '../../l10n/l10n.dart';
@@ -265,6 +266,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           : context.l10n.selectedCount(n),
       onBack: _endSelection,
       backIcon: Icons.close,
+      backTooltip: context.l10n.cancel,
       actions: [
         IconButton(
           onPressed: volumes.isEmpty ? null : () => _toggleAll(volumes),
@@ -645,20 +647,24 @@ class _ViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget cell(IconData icon, _ViewMode mode) {
+    Widget cell(IconData icon, _ViewMode mode, String label) {
       final active = view == mode;
-      return InkWell(
-        onTap: () => onChanged(mode),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LannaSpacing.s2 + 1,
-            vertical: LannaSpacing.s2 - 1,
-          ),
-          color: active ? LannaColors.surfaceActive : Colors.transparent,
-          child: Icon(
-            icon,
-            size: 15,
-            color: active ? LannaColors.text : LannaColors.textMuted,
+      return TapSemantics(
+        label: label,
+        selected: active,
+        child: InkWell(
+          onTap: () => onChanged(mode),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: LannaSpacing.s2 + 1,
+              vertical: LannaSpacing.s2 - 1,
+            ),
+            color: active ? LannaColors.surfaceActive : Colors.transparent,
+            child: Icon(
+              icon,
+              size: 15,
+              color: active ? LannaColors.text : LannaColors.textMuted,
+            ),
           ),
         ),
       );
@@ -674,8 +680,8 @@ class _ViewToggle extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          cell(Icons.grid_view, _ViewMode.grid),
-          cell(Icons.view_list, _ViewMode.list),
+          cell(Icons.grid_view, _ViewMode.grid, context.l10n.viewAsGrid),
+          cell(Icons.view_list, _ViewMode.list, context.l10n.viewAsList),
         ],
       ),
     );

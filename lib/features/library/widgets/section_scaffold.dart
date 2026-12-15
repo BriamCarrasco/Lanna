@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/fade_in.dart';
+import '../../../l10n/l10n.dart';
 
 class SectionActions {
   const SectionActions(this.owner, this.widgets);
@@ -56,6 +57,7 @@ class SectionScaffold extends StatelessWidget {
     this.subtitle,
     this.onBack,
     this.backIcon = Icons.chevron_left,
+    this.backTooltip,
     this.actions = const [],
     required this.child,
   });
@@ -64,6 +66,7 @@ class SectionScaffold extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onBack;
   final IconData backIcon;
+  final String? backTooltip;
   final List<Widget> actions;
   final Widget child;
 
@@ -81,6 +84,7 @@ class SectionScaffold extends StatelessWidget {
                 subtitle: subtitle,
                 onBack: onBack,
                 backIcon: backIcon,
+                backTooltip: backTooltip ?? context.l10n.back,
                 actions: actions,
               ),
               const Divider(height: 1),
@@ -136,6 +140,7 @@ class _SectionHeader extends StatelessWidget {
     required this.subtitle,
     required this.onBack,
     required this.backIcon,
+    required this.backTooltip,
     required this.actions,
   });
 
@@ -143,6 +148,7 @@ class _SectionHeader extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onBack;
   final IconData backIcon;
+  final String backTooltip;
   final List<Widget> actions;
 
   @override
@@ -160,6 +166,7 @@ class _SectionHeader extends StatelessWidget {
             IconButton(
               icon: Icon(backIcon),
               color: LannaColors.textMuted,
+              tooltip: backTooltip,
               onPressed: onBack,
             ),
           Expanded(

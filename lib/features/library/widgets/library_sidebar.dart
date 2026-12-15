@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/features.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/tap_semantics.dart';
 import '../../../l10n/l10n.dart';
 
 enum LibrarySection {
@@ -221,18 +222,21 @@ class LibrarySearchField extends StatelessWidget {
                 ),
               ),
               (true, false) => const SizedBox(width: 4),
-              _ => InkWell(
-                onTap: () {
-                  controller.clear();
-                  onChanged('');
-                },
-                borderRadius: LannaRadii.brPill,
-                child: const Padding(
-                  padding: EdgeInsets.all(LannaSpacing.s1 + 2),
-                  child: Icon(
-                    Icons.close,
-                    size: 14,
-                    color: LannaColors.textMuted,
+              _ => TapSemantics(
+                label: context.l10n.clearSearch,
+                child: InkWell(
+                  onTap: () {
+                    controller.clear();
+                    onChanged('');
+                  },
+                  borderRadius: LannaRadii.brPill,
+                  child: const Padding(
+                    padding: EdgeInsets.all(LannaSpacing.s1 + 2),
+                    child: Icon(
+                      Icons.close,
+                      size: 14,
+                      color: LannaColors.textMuted,
+                    ),
                   ),
                 ),
               ),

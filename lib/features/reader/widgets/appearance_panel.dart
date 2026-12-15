@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/tap_semantics.dart';
 import '../../../l10n/l10n.dart';
 import '../reader_theme.dart';
 
@@ -246,11 +247,8 @@ class _AnimationChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
+    return TapSemantics(
       selected: selected,
-      label: label,
-      excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -467,6 +465,14 @@ class _Row extends StatelessWidget {
   }
 }
 
+String _themeName(BuildContext context, ReaderThemePreset preset) =>
+    switch (preset) {
+      ReaderThemePreset.light => context.l10n.themeLight,
+      ReaderThemePreset.sepia => context.l10n.themeSepia,
+      ReaderThemePreset.dark => context.l10n.themeDark,
+      ReaderThemePreset.black => context.l10n.themeBlack,
+    };
+
 class _Swatch extends StatelessWidget {
   const _Swatch({
     required this.preset,
@@ -481,16 +487,20 @@ class _Swatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 34,
-        decoration: BoxDecoration(
-          color: preset.background,
-          borderRadius: LannaRadii.brMd,
-          border: Border.all(
-            color: selected ? ReaderChrome.accent : borderColor,
-            width: 2,
+    return TapSemantics(
+      label: _themeName(context, preset),
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          decoration: BoxDecoration(
+            color: preset.background,
+            borderRadius: LannaRadii.brMd,
+            border: Border.all(
+              color: selected ? ReaderChrome.accent : borderColor,
+              width: 2,
+            ),
           ),
         ),
       ),
@@ -525,28 +535,31 @@ class _Segmented extends StatelessWidget {
         children: [
           for (final entry in options.entries)
             Expanded(
-              child: GestureDetector(
-                onTap: () => onChanged(entry.key),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: LannaSpacing.s2 - 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: entry.key == value
-                        ? chrome.fieldActive
-                        : Colors.transparent,
-                    borderRadius: LannaRadii.brSm,
-                  ),
-                  child: Text(
-                    entry.value,
-                    textAlign: TextAlign.center,
-                    style: LannaType.sm.copyWith(
-                      fontFamily: entry.key == serifKey
-                          ? AppFonts.serif
-                          : AppFonts.ui,
+              child: TapSemantics(
+                selected: entry.key == value,
+                child: GestureDetector(
+                  onTap: () => onChanged(entry.key),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: LannaSpacing.s2 - 1,
+                    ),
+                    decoration: BoxDecoration(
                       color: entry.key == value
-                          ? chrome.onBar
-                          : chrome.onBarMuted,
+                          ? chrome.fieldActive
+                          : Colors.transparent,
+                      borderRadius: LannaRadii.brSm,
+                    ),
+                    child: Text(
+                      entry.value,
+                      textAlign: TextAlign.center,
+                      style: LannaType.sm.copyWith(
+                        fontFamily: entry.key == serifKey
+                            ? AppFonts.serif
+                            : AppFonts.ui,
+                        color: entry.key == value
+                            ? chrome.onBar
+                            : chrome.onBarMuted,
+                      ),
                     ),
                   ),
                 ),
@@ -635,6 +648,12 @@ class _LineHeightSegmented extends StatelessWidget {
     Icons.density_large,
   ];
 
+  static List<String> _labels(BuildContext context) => [
+    context.l10n.lineSpacingTight,
+    context.l10n.lineSpacingNormal,
+    context.l10n.lineSpacingWide,
+  ];
+
   @override
   Widget build(BuildContext context) {
     var nearest = 0;
@@ -650,25 +669,29 @@ class _LineHeightSegmented extends StatelessWidget {
         for (var i = 0; i < ReaderSettings.lineHeights.length; i++) ...[
           if (i > 0) const SizedBox(width: LannaSpacing.s2),
           Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(ReaderSettings.lineHeights[i]),
-              child: Container(
-                height: 32,
-                decoration: BoxDecoration(
-                  color: i == nearest
-                      ? chrome.fieldActive
-                      : chrome.fieldBackground,
-                  borderRadius: LannaRadii.brMd,
-                  border: Border.all(
+            child: TapSemantics(
+              label: _labels(context)[i],
+              selected: i == nearest,
+              child: GestureDetector(
+                onTap: () => onChanged(ReaderSettings.lineHeights[i]),
+                child: Container(
+                  height: 32,
+                  decoration: BoxDecoration(
                     color: i == nearest
-                        ? ReaderChrome.accent
-                        : chrome.panelBorder,
+                        ? chrome.fieldActive
+                        : chrome.fieldBackground,
+                    borderRadius: LannaRadii.brMd,
+                    border: Border.all(
+                      color: i == nearest
+                          ? ReaderChrome.accent
+                          : chrome.panelBorder,
+                    ),
                   ),
-                ),
-                child: Icon(
-                  _icons[i],
-                  size: 16,
-                  color: i == nearest ? chrome.onBar : chrome.onBarMuted,
+                  child: Icon(
+                    _icons[i],
+                    size: 16,
+                    color: i == nearest ? chrome.onBar : chrome.onBarMuted,
+                  ),
                 ),
               ),
             ),

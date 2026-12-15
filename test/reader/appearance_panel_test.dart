@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -9,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lanna/features/reader/reader_theme.dart';
 import 'package:lanna/features/reader/widgets/appearance_panel.dart';
 import 'package:lanna/l10n/app_localizations.dart';
+
+import '../support/semantics.dart';
 
 void main() {
   final shotsDir = Platform.environment['LANNA_SHOTS'];
@@ -166,5 +169,50 @@ void main() {
       tester.getSize(find.byType(AppearancePanel)).height,
       lessThanOrEqualTo(280),
     );
+  });
+
+  testWidgets('cada control del panel Aa tiene nombre para el lector de '
+      'pantalla, y los temas dicen cuál está elegido', (tester) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    ReaderThemePreset? chosen;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: AppearancePanel(
+              settings: const ReaderSettings(),
+              onPreset: (preset) => chosen = preset,
+              onColumns: (_) {},
+              onFontFamily: (_) {},
+              onFontScale: (_) {},
+              onLineHeight: (_) {},
+              onPageNumbers: (_) {},
+              onPageAnimation: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    expect(unlabeledTapTargets(tester), isEmpty);
+    final sepia = tappableNodes(tester).singleWhere((n) => n.label == 'Sepia');
+    final dark = tappableNodes(tester).singleWhere((n) => n.label == 'Oscuro');
+    expect(dark.getSemanticsData().flagsCollection.isSelected, Tristate.isTrue);
+    expect(
+      sepia.getSemanticsData().flagsCollection.isSelected,
+      Tristate.isFalse,
+    );
+
+    tapBySemantics(tester, sepia);
+    expect(chosen, ReaderThemePreset.sepia);
+    semantics.dispose();
   });
 }

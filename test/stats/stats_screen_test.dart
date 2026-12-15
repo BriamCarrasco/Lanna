@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:ui' show Tristate;
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:lanna/data/local/app_database.dart';
 import 'package:lanna/data/local/database_provider.dart';
 import 'package:lanna/data/models/book_format.dart';
 import 'package:lanna/features/reader/reader_theme.dart';
 import 'package:lanna/features/stats/stats_screen.dart';
 import 'package:lanna/l10n/app_localizations.dart';
+
+import '../support/semantics.dart';
 
 void main() {
   Future<AppDatabase> seeded() async {
@@ -129,4 +135,40 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     });
   }
+
+  testWidgets(
+    'cada día del calendario se anuncia por su fecha y se elige con el lector '
+    'de pantalla',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final db = await seeded();
+      addTearDown(db.close);
+      await addMinutes(db, 1, 30);
+      await pump(tester, db);
+
+      final now = DateTime.now();
+      final yesterday = DateFormat.yMMMMEEEEd('es')
+          .format(DateTime(now.year, now.month, now.day - 1));
+      SemanticsNode day() =>
+          tappableNodes(tester).firstWhere((n) => n.label == yesterday);
+
+      expect(unlabeledTapTargets(tester), isEmpty);
+      expect(
+        day().getSemanticsData().flagsCollection.isSelected,
+        Tristate.isFalse,
+      );
+
+      tapBySemantics(tester, day());
+      await tester.pumpAndSettle();
+
+      expect(
+        day().getSemanticsData().flagsCollection.isSelected,
+        Tristate.isTrue,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 50));
+      semantics.dispose();
+    },
+  );
 }
