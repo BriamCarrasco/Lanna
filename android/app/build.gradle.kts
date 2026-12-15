@@ -65,6 +65,11 @@ android {
     }
 }
 
+// junrar llega con el paquete rar y tiene la licencia de UnRAR, incompatible con GPL-3.0; los RAR se leen con libarchive.
+configurations.configureEach {
+    exclude(group = "com.github.junrar")
+}
+
 flutter {
     source = "../.."
 }

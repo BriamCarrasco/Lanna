@@ -40,4 +40,6 @@ Las licencias de los paquetes de `pubspec.yaml` las recoge Flutter y se muestran
 licencias de la app. Antes de añadir un paquete, comprueba que su licencia y la de lo que trae
 dentro (código nativo, binarios, lo que usa en cada plataforma) son compatibles con GPL-3.0
 (`AGENTS.md`, regla 6). Caso conocido: el paquete `rar` usa UnrarKit en macOS e iOS, basado en la
-licencia de UnRAR, que no es compatible con GPL; Lanna no se publica en esas plataformas.
+licencia de UnRAR, que no es compatible con GPL; Lanna no se publica en esas plataformas. En
+Android el mismo paquete declara la librería junrar, también con la licencia de UnRAR: se excluye de
+la compilación en `android/app/build.gradle.kts` y los RAR se leen con libarchive.
