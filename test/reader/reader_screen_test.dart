@@ -332,6 +332,84 @@ void main() {
     );
   });
 
+  readerTest('con teclado se busca, se abre un resultado y Esc cierra la '
+      'búsqueda', (tester, h) async {
+    await h.seedBook(
+      chapters: [
+        '<p>Primero ${h.words(40)}</p>',
+        '<p>Segundo ${h.words(40)}</p>',
+        '<p>Tercero ${h.words(40)}</p>',
+      ],
+    );
+    await h.pumpReader(tester);
+    await h.setAnimation('none');
+    await settleReader(tester, rounds: 4);
+    Future<void> pumpFrames() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final searchButton = find.byWidgetPredicate(
+      (w) => w is ReaderBarButton && w.icon == Icons.search,
+    );
+    expect(await tabTo(tester, searchButton), isTrue, reason: 'Tab no llega');
+    await press(tester, LogicalKeyboardKey.enter);
+    await pumpFrames();
+    final field = find.descendant(
+      of: find.byType(SearchPanel),
+      matching: find.byType(EditableText),
+    );
+    expect(focusIsIn(field), isTrue, reason: 'el foco no va al campo');
+
+    await tester.enterText(field, 'Tercero');
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await tester.runAsync(
+      () => tester.testTextInput.receiveAction(TextInputAction.search),
+    );
+    final hit = find.descendant(
+      of: find.descendant(
+        of: find.byType(SearchPanel),
+        matching: find.byType(ListView),
+      ),
+      matching: find.byType(InkWell),
+    );
+    for (var i = 0; i < 40 && hit.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    expect(hit, findsOneWidget, reason: 'la búsqueda no dio el resultado');
+    expect(
+      find.textContaining('Primero', findRichText: true),
+      findsWidgets,
+      reason: 'escribir en el campo pasó la página',
+    );
+
+    expect(await tabTo(tester, hit), isTrue, reason: 'Tab no llega');
+    await press(tester, LogicalKeyboardKey.enter);
+    await settleReader(tester);
+    expect(find.byType(SearchPanel), findsNothing);
+    expect(find.textContaining('Tercero', findRichText: true), findsWidgets);
+
+    await tabTo(tester, searchButton);
+    await press(tester, LogicalKeyboardKey.enter);
+    await pumpFrames();
+    expect(find.byType(SearchPanel), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.escape);
+    await settleReader(tester, rounds: 4);
+    expect(find.byType(SearchPanel), findsNothing, reason: 'Esc no la cierra');
+
+    await h.turnForward(tester, back: true);
+    await settleReader(tester);
+    expect(
+      find.textContaining('Segundo', findRichText: true),
+      findsWidgets,
+      reason: 'tras Esc las flechas no pasan página',
+    );
+  });
+
   readerTest('Enter oculta y muestra los controles, y ocultos no reciben '
       'foco', (tester, h) async {
     await h.seedBook(chapters: ['<p>${h.words(60)}</p>']);
