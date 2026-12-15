@@ -31,7 +31,6 @@ abstract final class LannaColors {
   static const Color switchThumbOff = Color(0xFF6D6A63);
   static const Color calendarEmpty = Color(0xFF222027);
   static const Color chartRest = Color(0xFF34313B);
-  static const Color chartMet = Color(0xFF8B8579);
   static const Color brokenImage = Color(0x61FFFFFF);
   static const Color pdfSelection = Color(0x552F6FE0);
 }

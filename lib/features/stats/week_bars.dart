@@ -8,7 +8,7 @@ import '../../core/theme/tokens.dart';
 import 'reading_stats.dart';
 
 const barRest = LannaColors.chartRest;
-const barMet = LannaColors.chartMet;
+const barMet = LannaColors.textMuted;
 
 Color barColor({
   required int seconds,
