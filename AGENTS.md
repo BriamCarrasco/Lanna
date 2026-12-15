@@ -128,6 +128,34 @@ existía y no las cumple se pone al día en cambios propios, no de paso.
 33. Si dos arreglos distintos para la misma comprobación fallida no funcionan, para: deja el PR como
     borrador, explica qué falla y qué probaste.
 
+## Privacidad y datos del usuario
+
+34. Sin nada en medio: Lanna NO DEBE incluir telemetría, analíticas, anuncios ni librerías de
+    rastreo o de reporte de errores que envíen datos fuera del dispositivo. La app solo se conecta a
+    internet por una función que el usuario activó (como la sincronización con Google Drive), y solo
+    para esa función.
+35. Los archivos del usuario NO DEBEN modificarse: cuando Lanna lee un libro en su carpeta, nunca lo
+    reescribe, mueve ni renombra. Borrar un archivo del usuario DEBE pedir un botón explícito y una
+    confirmación; nunca un gesto como deslizar.
+36. Ningún cambio DEBE perder datos del usuario en silencio: migraciones, cambios de formato,
+    importación y sincronización conservan progreso, marcadores, resaltados, notas, colecciones y
+    estadísticas. Si algo no se puede conservar, la interfaz lo avisa antes.
+
+## Lector y arquitectura
+
+37. El paso de página NO DEBERÍA hacer trabajo costoso mientras dura la animación: ni capturas de
+    pantalla, ni maquetado de texto, ni disco ni base de datos. Un cambio que toque el paso de página
+    se mide antes y después en un dispositivo real en modo profile (`integration_test/`).
+38. `Paragraph` y `TextPainter` NO DEBERÍAN usarse fuera del isolate principal; el maquetado largo
+    se reparte entre frames.
+39. Mostrar u ocultar los controles del lector NO DEBERÍA volver a paginar el libro. Solo cambian la
+    paginación el tamaño de letra, la interlínea, los márgenes, la fuente o el tamaño de la ventana.
+40. Hay una sola pantalla de lectura para todos los formatos. Las funciones del lector DEBERÍAN
+    pedirse al motor según sus capacidades, no con comprobaciones de formato en la pantalla. Si un
+    formato no admite una función, la opción no aparece (ver regla 16).
+41. Lo que se muestra DEBERÍA ser exacto o decir que se está calculando: número de página, tiempo
+    restante y estadísticas no se estiman en silencio.
+
 ## Este repositorio
 
 Lanna es un lector de EPUB, PDF y cómics (CBZ/CBR) de código abierto, hecho en Flutter. Plataformas
