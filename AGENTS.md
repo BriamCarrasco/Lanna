@@ -39,6 +39,8 @@ Lanna es **GPL-3.0-or-later**. Todo lo que entra tiene que poder distribuirse co
    código de otros proyectos, aunque sean libres y su licencia sea compatible. Se puede estudiar
    cómo resuelven algo, pero Lanna escribe su propia solución desde cero y cita en el commit de
    dónde viene la idea. Las dependencias que llegan como paquete no cuentan: siguen la regla 6.
+   Implementar un estándar, una especificación o un algoritmo publicado no es copiar, y los datos
+   (diccionarios, tablas) son recursos de la regla 9.
 8. NO DEBE copiarse nada de lectores propietarios (Kindle, Apple Books, Kobo, Google Play Libros…):
    ni código, ni iconos, ni capturas, ni textos de la interfaz, ni sus nombres de funciones.
    Describe la función con tus propias palabras ("resumen de personajes", no el nombre de marca).
