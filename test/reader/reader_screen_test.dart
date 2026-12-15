@@ -9,6 +9,7 @@ import 'package:lanna/features/reader/widgets/appearance_panel.dart';
 import 'package:lanna/features/reader/widgets/page_curl.dart';
 import 'package:lanna/features/reader/widgets/reader_bar_button.dart';
 import 'package:lanna/features/reader/widgets/reader_transitions.dart';
+import 'package:lanna/features/reader/widgets/search_panel.dart';
 import 'package:lanna/features/reader/widgets/toc_drawer.dart';
 
 import '../support/keyboard.dart';
@@ -230,6 +231,26 @@ void main() {
     });
   }
 
+  Future<void> abrirBusqueda(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.search));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final width in const [360.0, 600.0]) {
+    readerTest('a ${width.toInt()}px el panel de búsqueda se abre sin '
+        'desbordar', (tester, h) async {
+      await h.seedBook(chapters: ['<p>${h.words(40)}</p>']);
+      await h.pumpReader(tester, size: Size(width, 800));
+
+      await abrirBusqueda(tester);
+
+      expect(find.byType(SearchPanel), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   readerTest('los controles y paneles del lector tienen nombre', (
     tester,
     h,
@@ -246,6 +267,10 @@ void main() {
       expect(unlabeledTapTargets(tester), isEmpty, reason: 'índice');
       await tester.tap(find.byIcon(Icons.close).first);
       await settleReader(tester, rounds: 4);
+
+      await abrirBusqueda(tester);
+      expect(find.byType(SearchPanel), findsOneWidget);
+      expect(unlabeledTapTargets(tester), isEmpty, reason: 'búsqueda');
     } finally {
       semantics.dispose();
     }

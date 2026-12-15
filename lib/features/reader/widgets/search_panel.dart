@@ -72,14 +72,17 @@ class _SearchPanelState extends State<SearchPanel> {
           ),
           child: Row(
             children: [
-              Text(
-                context.l10n.searchInBook,
-                style: LannaType.lg.copyWith(
-                  fontFamily: AppFonts.serif,
-                  color: chrome.onBar,
+              Expanded(
+                child: Text(
+                  context.l10n.searchInBook,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LannaType.lg.copyWith(
+                    fontFamily: AppFonts.serif,
+                    color: chrome.onBar,
+                  ),
                 ),
               ),
-              const Spacer(),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.close, size: 17),
