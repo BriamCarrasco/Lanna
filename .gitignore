@@ -2,6 +2,10 @@
 design/
 ereader-flutter-plan_1.md
 
+# Archivos de herramientas de IA (AGENTS.md y CLAUDE.md sí se suben)
+.claude/
+.cursor/
+
 # Miscellaneous
 *.class
 *.log
