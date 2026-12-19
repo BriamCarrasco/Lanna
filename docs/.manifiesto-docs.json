@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "documents": [
+    {
+      "id": "readme",
+      "path": "README.md",
+      "sources": [
+        "pubspec.yaml",
+        "assets/licenses/"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "portada",
+      "path": "docs/README.md",
+      "sources": [
+        "pubspec.yaml"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "arquitectura",
+      "path": "docs/02-arquitectura/DOCUMENTO-DE-ARQUITECTURA.md",
+      "sources": [
+        "lib/main.dart",
+        "lib/app.dart",
+        "lib/core/",
+        "lib/data/",
+        "lib/features/reader/",
+        "pubspec.yaml",
+        "shaders/",
+        "android/app/src/main/kotlin/"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "datos",
+      "path": "docs/03-datos/MODELO-Y-DICCIONARIO-DE-DATOS.md",
+      "sources": [
+        "lib/data/local/tables.dart",
+        "lib/data/local/app_database.dart",
+        "lib/data/transfer/",
+        "lib/data/import/",
+        "lib/features/reader/reader_theme.dart"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "desarrollo",
+      "path": "docs/05-desarrollo/GUIA-DE-DESARROLLO.md",
+      "sources": [
+        "pubspec.yaml",
+        "analysis_options.yaml",
+        "l10n.yaml",
+        "scripts/",
+        ".github/workflows/",
+        "test/support/",
+        "lib/perf_probe.dart",
+        "AGENTS.md"
+      ],
+      "depends_on": [
+        "arquitectura"
+      ],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "contributing",
+      "path": "CONTRIBUTING.md",
+      "sources": [
+        "AGENTS.md",
+        "SECURITY.md"
+      ],
+      "depends_on": [
+        "desarrollo"
+      ],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "publicacion",
+      "path": "docs/06-despliegue/GUIA-DE-PUBLICACION.md",
+      "sources": [
+        "scripts/release.ps1",
+        "scripts/release-linux.sh",
+        ".github/workflows/",
+        "windows/installer/",
+        "linux/packaging/",
+        "android/app/build.gradle.kts",
+        "android/app/src/main/AndroidManifest.xml",
+        "pubspec.yaml",
+        "ATTRIBUTION.md"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "respaldos",
+      "path": "docs/07-operacion/PLAN-DE-RESPALDOS-Y-RECUPERACION.md",
+      "sources": [
+        "lib/data/transfer/",
+        "lib/features/settings/progress_backup.dart",
+        "lib/data/book_repository.dart",
+        "lib/data/local/tables.dart",
+        "windows/installer/lanna.iss",
+        "android/app/src/main/AndroidManifest.xml"
+      ],
+      "depends_on": [
+        "datos"
+      ],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "pruebas",
+      "path": "docs/08-pruebas/PLAN-DE-PRUEBAS.md",
+      "sources": [
+        "test/",
+        "integration_test/",
+        "test_driver/",
+        ".github/workflows/",
+        "scripts/"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "seguridad",
+      "path": "docs/09-seguridad/SEGURIDAD.md",
+      "sources": [
+        "lib/data/read_limits.dart",
+        "lib/data/epub/",
+        "lib/data/comic/",
+        "lib/data/library/",
+        "lib/data/transfer/",
+        "lib/features/reader/native/book_source.dart",
+        "android/app/src/",
+        "pubspec.yaml"
+      ],
+      "depends_on": [],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "privacidad",
+      "path": "docs/09-seguridad/PRIVACIDAD-Y-DATOS-PERSONALES.md",
+      "sources": [
+        "lib/data/local/tables.dart",
+        "lib/data/transfer/",
+        "lib/data/book_repository.dart",
+        "android/app/src/main/AndroidManifest.xml",
+        "windows/installer/lanna.iss",
+        "pubspec.yaml"
+      ],
+      "depends_on": [
+        "seguridad"
+      ],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    },
+    {
+      "id": "manual",
+      "path": "docs/10-usuario/MANUAL-DE-USUARIO.md",
+      "sources": [
+        "lib/features/",
+        "lib/l10n/app_es.arb",
+        "lib/data/book_repository.dart",
+        "lib/data/transfer/",
+        "windows/installer/lanna.iss"
+      ],
+      "depends_on": [
+        "datos"
+      ],
+      "verified": {
+        "at": "2026-12-19",
+        "level": "Observado",
+        "dirty": false,
+        "commit": "ae6f7ddbb23f90dce10939acb58b8487716e8696"
+      }
+    }
+  ]
+}
