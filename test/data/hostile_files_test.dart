@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -11,6 +12,7 @@ import 'package:lanna/data/epub/epub_extractor.dart';
 import 'package:lanna/data/epub/epub_package.dart';
 import 'package:lanna/data/read_limits.dart';
 import 'package:lanna/data/storage/random_source.dart';
+import 'package:lanna/features/reader/native/book_source.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/reader_harness.dart';
@@ -77,6 +79,51 @@ void main() {
       ),
       throwsA(isA<InputLimitException>()),
     );
+  });
+
+  group('un EPUB que apunta fuera de su carpeta', () {
+    late File secret;
+    late NativeBookSource source;
+
+    setUp(() {
+      secret = File(p.join(tmp.path, 'secreto.xhtml'))
+        ..writeAsStringSync('<html><body><p>privado</p></body></html>');
+      final absolute = secret.absolute.path.replaceAll('\\', '/');
+      final epub = zipOf({
+        'META-INF/container.xml': utf8.encode(
+          '<container><rootfiles>'
+          '<rootfile full-path="OEBPS/content.opf"/>'
+          '</rootfiles></container>',
+        ),
+        'OEBPS/content.opf': utf8.encode(
+          '<package><manifest>'
+          '<item id="relativo" href="../../secreto.xhtml" '
+          'media-type="application/xhtml+xml"/>'
+          '<item id="absoluto" href="$absolute" '
+          'media-type="application/xhtml+xml"/>'
+          '</manifest><spine>'
+          '<itemref idref="relativo"/><itemref idref="absoluto"/>'
+          '</spine></package>',
+        ),
+      });
+      final dest = Directory(p.join(tmp.path, 'extract'));
+      EpubExtractor.extract(decodeZip(InputMemoryStream(epub)), dest);
+      source = NativeBookSource(root: dest, book: EpubPackage.parse(epub));
+    });
+
+    test('no lee un capítulo con ../ ni con ruta absoluta', () async {
+      expect(source.chapterCount, 2);
+      for (var i = 0; i < source.chapterCount; i++) {
+        expect(source.hasFile(source.spine[i].href), isFalse);
+        await expectLater(source.document(i), throwsA(anything));
+      }
+      expect(secret.existsSync(), isTrue);
+    });
+
+    test('no convierte una ruta de red en archivo', () {
+      expect(source.fileFor('//servidor/recurso/x.css'), isNull);
+      expect(source.fileFor(r'\\servidor\recurso\x.css'), isNull);
+    });
   });
 
   test('la extracción se corta al pasar el total y no deja nada a medias', () {

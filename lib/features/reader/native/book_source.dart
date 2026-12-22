@@ -76,8 +76,10 @@ class NativeBookSource {
           !item.href.toLowerCase().endsWith('.css')) {
         continue;
       }
+      final file = fileFor(item.href);
+      if (file == null) continue;
       try {
-        sheets[item.href] = await fileFor(item.href).readAsString();
+        sheets[item.href] = await file.readAsString();
       } catch (_) {}
     }
     return sheets;
@@ -88,7 +90,7 @@ class NativeBookSource {
     var added = 0;
     for (final face in faces) {
       final file = fileFor(face.href);
-      if (!file.existsSync()) continue;
+      if (file == null || !file.existsSync()) continue;
       loader.addFont(file.readAsBytes().then(_fontData));
       added++;
     }
@@ -106,7 +108,11 @@ class NativeBookSource {
     return ByteData.view(sfnt.buffer, sfnt.offsetInBytes, sfnt.lengthInBytes);
   }
 
-  File fileFor(String href) => File(p.join(root.path, href));
+  File? fileFor(String href) {
+    final base = p.normalize(root.absolute.path);
+    final target = p.normalize(p.join(base, href));
+    return p.isWithin(base, target) ? File(target) : null;
+  }
 
   EpubDocument? cached(int chapter) => _documents[chapter];
 
@@ -124,6 +130,9 @@ class NativeBookSource {
 
     final item = spine[chapter];
     final file = fileFor(item.href);
+    if (file == null) {
+      throw FileSystemException('Chapter outside the book', item.href);
+    }
     final bytes = await file.readAsBytes();
     final parsed = EpubDocumentParser.parseBytes(
       bytes,
@@ -143,15 +152,17 @@ class NativeBookSource {
   final Map<String, bool> _present = {};
 
   bool hasFile(String href) =>
-      _present.putIfAbsent(href, () => fileFor(href).existsSync());
+      _present.putIfAbsent(href, () => fileFor(href)?.existsSync() ?? false);
 
   Future<void> _measureImages(EpubDocument document) async {
     for (final block in document.blocks) {
       final src = block.src;
       if (src == null || _imageSizes.containsKey(src)) continue;
       if (src.startsWith('data:') || src.startsWith('http')) continue;
+      final file = fileFor(src);
+      if (file == null) continue;
       try {
-        final bytes = await fileFor(src).readAsBytes();
+        final bytes = await file.readAsBytes();
         final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
         final descriptor = await ui.ImageDescriptor.encoded(buffer);
         _imageSizes[src] = Size(
@@ -177,7 +188,7 @@ class NativeBookSource {
       prefix.add(running);
       var size = 0;
       try {
-        size = fileFor(item.href).lengthSync();
+        size = fileFor(item.href)?.lengthSync() ?? 0;
       } catch (_) {}
       running += size < 1 ? 1 : size;
     }

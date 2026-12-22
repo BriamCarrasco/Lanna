@@ -361,7 +361,8 @@ class _NativePageState extends State<NativePage> {
     final src = fragment.block.src;
     final size = fragment.imageSize;
     if (src == null || size == null) return const SizedBox.shrink();
-    if (!widget.source.hasFile(src)) {
+    final file = widget.source.fileFor(src);
+    if (file == null || !widget.source.hasFile(src)) {
       return Center(
         child: Text(
           fragment.block.alt ?? '',
@@ -375,7 +376,7 @@ class _NativePageState extends State<NativePage> {
     final ratio = MediaQuery.devicePixelRatioOf(context);
     return Center(
       child: Image.file(
-        widget.source.fileFor(src),
+        file,
         width: size.width,
         height: size.height,
         cacheWidth: math.max(1, (size.width * ratio).round()),
