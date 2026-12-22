@@ -7,7 +7,6 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
-import 'package:rar/rar.dart';
 
 import '../read_limits.dart';
 import '../storage/random_source.dart';
@@ -46,13 +45,12 @@ ComicContainer sniffSource(RandomSource source) {
 }
 
 enum ComicError {
-  cbrFromFolder,
+  cbrUnsupported,
   invalid,
   stopped,
   noPages,
   closed,
   damaged,
-  extractFailed,
   readFailed,
 }
 
@@ -88,7 +86,7 @@ class ComicFormatException implements Exception {
   return (pages: pages, info: info);
 }
 
-enum _Source { zip, rar, directory }
+enum _Source { zip, rar }
 
 class ComicArchive {
   ComicArchive._(this.book, this._requests, this._pending, this._exited);
@@ -99,8 +97,6 @@ class ComicArchive {
   final Completer<void> _exited;
   int _nextId = 0;
   bool _closed = false;
-
-  static const markerName = '.lanna-complete';
 
   static Future<ComicArchive> open(
     SourceSpec spec, {
@@ -113,24 +109,17 @@ class ComicArchive {
     } finally {
       probe.close();
     }
-    final (source, directory) = switch (container) {
-      ComicContainer.zip => (_Source.zip, null),
-      ComicContainer.rar when LibArchive.instance != null => (
-        _Source.rar,
-        null,
-      ),
-      ComicContainer.rar when spec.path != null => (
-        _Source.directory,
-        await _extractWithPlugin(spec.path!, cacheDir),
-      ),
+    final source = switch (container) {
+      ComicContainer.zip => _Source.zip,
+      ComicContainer.rar when LibArchive.instance != null => _Source.rar,
       ComicContainer.rar => throw const ComicFormatException(
-        ComicError.cbrFromFolder,
+        ComicError.cbrUnsupported,
       ),
       ComicContainer.unknown => throw const ComicFormatException(
         ComicError.invalid,
       ),
     };
-    if (source != _Source.directory) _discardExtraction(cacheDir);
+    _discardExtraction(cacheDir);
 
     final port = ReceivePort();
     final init = Completer<(SendPort, List<String>, String?)>();
@@ -172,7 +161,7 @@ class ComicArchive {
     try {
       await Isolate.spawn(
         _worker,
-        (port.sendPort, spec, source, directory),
+        (port.sendPort, spec, source),
         onExit: port.sendPort,
         onError: port.sendPort,
       );
@@ -253,26 +242,6 @@ class ComicArchive {
     if (stale.existsSync()) {
       unawaited(stale.delete(recursive: true).then((_) {}, onError: (_) {}));
     }
-  }
-
-  static Future<String> _extractWithPlugin(String path, String dir) async {
-    final dest = Directory(dir);
-    final marker = File(p.join(dir, markerName));
-    if (marker.existsSync()) return dir;
-    if (dest.existsSync()) dest.deleteSync(recursive: true);
-    dest.createSync(recursive: true);
-    final result = await Rar.extractRarFile(
-      rarFilePath: path,
-      destinationPath: dir,
-    );
-    if (result['success'] != true) {
-      throw ComicFormatException(
-        ComicError.extractFailed,
-        '${result['message'] ?? ''}'.trim(),
-      );
-    }
-    marker.writeAsStringSync('');
-    return dir;
   }
 }
 
@@ -360,33 +329,6 @@ class _RarReader implements _EntryReader {
   void close() => _reader.close();
 }
 
-class _DirectoryReader implements _EntryReader {
-  _DirectoryReader(this.root)
-    : names = [
-        for (final entity in Directory(
-          root,
-        ).listSync(recursive: true, followLinks: false))
-          if (entity is File) p.relative(entity.path, from: root),
-      ] {
-    ReadLimits.standard.checkEntries(names.length);
-  }
-
-  final String root;
-
-  @override
-  final List<String> names;
-
-  @override
-  Uint8List read(int index) {
-    final file = File(p.join(root, names[index]));
-    ReadLimits.standard.checkEntrySize(file.lengthSync(), names[index]);
-    return file.readAsBytesSync();
-  }
-
-  @override
-  void close() {}
-}
-
 Uint8List _checkedPage(Uint8List bytes) {
   final size = imageDimensions(bytes);
   if (size != null && !ReadLimits.standard.fitsImage(size.width, size.height)) {
@@ -403,21 +345,17 @@ String _describe(Object error) => switch (error) {
   _ => '$error',
 };
 
-void _worker((SendPort, SourceSpec, _Source, String?) args) {
-  final (reply, spec, source, directory) = args;
+void _worker((SendPort, SourceSpec, _Source) args) {
+  final (reply, spec, source) = args;
   final _EntryReader reader;
   final List<int> pages;
   RandomSource? input;
   try {
-    if (directory != null) {
-      reader = _DirectoryReader(directory);
-    } else {
-      input = openSource(spec);
-      reader = switch (source) {
-        _Source.zip => _ZipReader(input),
-        _ => _RarReader(input),
-      };
-    }
+    input = openSource(spec);
+    reader = switch (source) {
+      _Source.zip => _ZipReader(input),
+      _Source.rar => _RarReader(input),
+    };
   } catch (error) {
     input?.close();
     reply.send((null, _describe(error)));

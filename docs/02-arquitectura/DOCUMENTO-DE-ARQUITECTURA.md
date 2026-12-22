@@ -127,7 +127,7 @@ flowchart TB
 | Isolate de huella (`lib/data/import/fingerprint.dart`, `lib/data/library/library_scanner.dart`) | `Isolate.run` | Calcula la huella de contenido de cada archivo al escanear. |
 | Base de datos (`lib/data/local/`) | Drift 2.34 sobre SQLite (`sqlite3` 3.x) | Biblioteca, carpetas, progreso, marcadores, subrayados, colecciones, sesiones y preferencias. Archivo `lanna.sqlite` en `getApplicationDocumentsDirectory()`. |
 | Application support (`defaultLibraryDirs`, `lib/data/book_repository.dart`) | Sistema de archivos | `library/covers` (portadas) y `library/books` (copias de libros importados en versiones antiguas). |
-| Application cache (`reader/<bookId>`) | Sistema de archivos | EPUB extraído, CBR extraído por el plugin cuando no hay libarchive, y `.lanna-pages.json` con el conteo de páginas. Se puede borrar: se regenera. |
+| Application cache (`reader/<bookId>`) | Sistema de archivos | EPUB extraído y `.lanna-pages.json` con el conteo de páginas. Se puede borrar: se regenera. |
 
 Las rutas concretas por plataforma están en el [modelo y diccionario de datos](../03-datos/MODELO-Y-DICCIONARIO-DE-DATOS.md).
 
@@ -147,7 +147,6 @@ repositorio salvo donde se cita la fuente.
 | `archive` | 4.2.0 | MIT | Lectura de ZIP (EPUB y CBZ), siempre a través de `decodeZip` y `readEntry` con límites. |
 | `xml` | 7.0.1 | MIT | OPF, `container.xml`, NCX y `ComicInfo.xml`, a través de `parseXml` con límite de anidamiento. |
 | `html` | 0.15.7 | MIT | Análisis de los capítulos XHTML a bloques (`lib/data/epub/epub_document.dart`). |
-| `rar` | 0.3.0 | MIT; en Android trae libarchive (BSD-2-Clause) como `librar_native.so` | CBR en Android y extracción de respaldo. Su dependencia junrar (licencia de UnRAR) se excluye en `android/app/build.gradle.kts` (`ATTRIBUTION.md`, commit `d410581`). |
 | `ffi` | 2.2.0 | BSD-3-Clause | Puente con libarchive y libc. |
 | `file_picker` | 12.1.2 | MIT | Elegir carpeta (escritorio) y guardar/abrir el archivo de progreso. |
 | `path_provider` | 2.1.6 | BSD-3-Clause | Directorios de documentos, soporte y caché. |
@@ -247,7 +246,7 @@ muestra "El libro no está en la biblioteca" en lugar de abrir el lector.
 | `import/fingerprint.dart` | Huella de contenido (§8.9). | `crypto`, `storage/random_source.dart` |
 | `storage/random_source.dart` | Lectura aleatoria uniforme sobre un archivo (`FileSource`) o un descriptor de Android (`FdSource`, por FFI a libc). | `dart:ffi` |
 | `epub/` | `EpubArchive` (ZIP con límites), `EpubPackage` (OPF, spine, índice), `EpubExtractor` (extracción a caché), `EpubDocument` (XHTML → bloques), `EpubStyles`, `EpubFonts`, `Woff` (WOFF → SFNT). | `archive`, `xml`, `html`, `read_limits.dart` |
-| `comic/` | `ComicArchive` (isolate de páginas), `RarReader`/`LibArchive` (FFI), `ComicBook`/`ComicInfo`, `image_dimensions.dart` (tamaño de imagen sin decodificar). | `archive`, `ffi`, `rar` |
+| `comic/` | `ComicArchive` (isolate de páginas), `RarReader`/`LibArchive` (FFI), `ComicBook`/`ComicInfo`, `image_dimensions.dart` (tamaño de imagen sin decodificar). | `archive`, `ffi` |
 | `transfer/progress_transfer.dart` | Respaldo JSON `kind: "lanna-progress"`, versión 2; reconoce libros por huella. Límite de 32 MB por archivo. | `AppDatabase` |
 | `read_limits.dart` | Límites y lectores acotados de ZIP, entradas y XML (§8.6). | `archive`, `xml` |
 
@@ -328,9 +327,9 @@ que ocupan toda la pantalla, dirección de lectura y posiciones `page:<n>`.
   posición actual para decidir las dobles páginas. La dirección natural sale de `ComicInfo.xml`.
 
 **CBR.** `LibArchive` carga `archiveint.dll` (Windows, del sistema), `libarchive.so.13` (Linux, del sistema) o
-`librar_native.so` (Android, del paquete `rar`). Si no carga y el archivo tiene ruta, se extrae con el plugin `rar`
-a la caché y se lee como carpeta; si viene del SAF sin ruta, se muestra "Este dispositivo no puede leer CBR desde
-una carpeta".
+`liblanna_archive.so` (Android: libarchive 3.8.11, que Lanna compila con versión y SHA-256 fijos en
+`android/app/src/main/cpp/CMakeLists.txt`). Si no carga, se muestra "No se puede abrir el CBR: falta libarchive en
+este equipo".
 
 ## 6. Vista de ejecución
 
@@ -400,7 +399,7 @@ No hay servidores. Cada plataforma recibe un paquete con la app y sus recursos:
 
 | Plataforma | Paquete | Qué incluye además de la app | Script |
 |---|---|---|---|
-| Android | APK firmado | PDFium (pdfrx), `librar_native.so` con libarchive (paquete `rar`, sin junrar) | `scripts/release.ps1` |
+| Android | APK firmado | PDFium (pdfrx), `liblanna_archive.so` (libarchive 3.8.11 compilada por Lanna) | `scripts/release.ps1` |
 | Windows | Instalador Inno Setup (`windows/installer/lanna.iss`) | PDFium; usa `archiveint.dll` del sistema | `scripts/release.ps1` |
 | Linux | `tar.gz` y AppImage (`linux/packaging/`) | PDFium; usa `libarchive.so.13` del sistema | `scripts/release-linux.sh`, también en `.github/workflows/linux.yml` |
 
@@ -557,7 +556,7 @@ sistema operativo son:
 | Pieza | Plataforma | Mecanismo | Qué pasa si falla |
 |---|---|---|---|
 | SAF (`lanna/saf`) | Android | `MethodChannel`; Kotlin con un `Executor` de un hilo para `listTree`, `openFd`, `closeFd`, `releaseTree` y `deleteDocument` | Carpeta inaccesible: el escaneo la informa y marca sus libros como no disponibles. Sin permiso de escritura: `FolderWriteDenied` al borrar. |
-| libarchive | Android, Windows, Linux | `DynamicLibrary.open` en `lib/data/comic/libarchive.dart`, con callbacks nativos de lectura y búsqueda | No carga: extracción con el plugin `rar` si hay ruta, o el error de CBR desde carpeta. |
+| libarchive | Android, Windows, Linux | `DynamicLibrary.open` en `lib/data/comic/libarchive.dart`, con callbacks nativos de lectura y búsqueda | No carga: "No se puede abrir el CBR: falta libarchive en este equipo". |
 | PDFium | Todas | `pdfrx` (`pdfrxFlutterInitialize`, `PdfDocument.openFile`/`openCustom`) | "No se pudo abrir el PDF" o "PDF protegido con contraseña". |
 | libc | Android | FFI a `pread64`, `lseek64`, `close` en `lib/data/storage/random_source.dart` | El libro no se abre ("No se encontró el archivo del libro"). |
 | Bloqueo de pantalla | Todas | `wakelock_plus` | Sin efecto visible salvo que la pantalla se apaga. |
@@ -573,7 +572,7 @@ repositorio no registra el motivo, se dice.
 | 2 | Una sola pantalla de lectura; motores con capacidades. | Implementado | `AGENTS.md` regla 40; commit `d48064b` |
 | 3 | Leer los libros en su sitio desde carpetas, con SAF en Android, sin copiarlos. | Implementado | Commit `d43f803`; `AGENTS.md` regla 35 |
 | 4 | Cómics leídos por página sin extraer; CBR con libarchive por FFI. | Implementado | Commit `d48064b`; `ATTRIBUTION.md` |
-| 5 | Excluir junrar del APK por su licencia (UnRAR, incompatible con GPL). | Implementado | Commit `d410581`; `android/app/build.gradle.kts`; `ATTRIBUTION.md` |
+| 5 | Excluir junrar del APK por su licencia (UnRAR, incompatible con GPL). | Sustituido: el paquete `rar` se retiró y Lanna compila su propia libarchive en Android | Commit `d410581`; `android/app/src/main/cpp/CMakeLists.txt`; `ATTRIBUTION.md` |
 | 6 | Curl con un fragment shader sobre una captura de la página saliente, con la página entrante viva debajo. | Implementado | Commits `58724b5` (se quita el curl anterior) y `cc40f4a` (vuelve con shader); `ATTRIBUTION.md` |
 | 7 | Número de página exacto: conteo en segundo plano y caché por disposición. | Implementado | Commits `37c0df9`, `0889719`; `AGENTS.md` regla 41 |
 | 8 | Reconocer libros por una huella parcial de contenido. | Implementado | Commit `d48064b`; `test/data/import_dedupe_test.dart` |
@@ -623,8 +622,7 @@ repositorio no registra el motivo, se dice.
 | "El libro no tiene capítulos legibles" / "No se pudo leer el capítulo {chapter}" | `NativeEpubView._openChapter`, `NativeBookSource.document` | Spine vacío o capítulo XHTML dañado o demasiado anidado. |
 | "PDF protegido con contraseña" / "No se pudo abrir el PDF" | `_preparePdf`, `openPdfDocument` | Contraseña cancelada o PDF que PDFium no abre. |
 | "El archivo no es un CBZ ni un CBR válido" | `sniffSource` en `comic_archive.dart` | La firma no es `PK` ni `Rar!` (extensión cambiada, archivo truncado). |
-| "Este dispositivo no puede leer CBR desde una carpeta" | `LibArchive._load`, `ComicArchive.open` | libarchive no cargó y el archivo viene del SAF sin ruta. |
-| "No se pudo extraer el CBR: {detail}" | `_extractWithPlugin` | libarchive no está en el sistema (Windows o Linux) y el plugin `rar` falló. |
+| "No se puede abrir el CBR: falta libarchive en este equipo" | `LibArchive._load`, `ComicArchive.open` | libarchive no cargó (en Linux, falta `libarchive.so.13`). |
 | No aparece número de página en el pie | `_numberReady`, `_countPages` | Todavía se cuentan los capítulos anteriores. Si nunca aparece, revisar errores en el conteo (se tragan y cuentan 1 página). |
 | El número de página cambia tras redimensionar | `_layoutKey` | Cambió la disposición: es un conteo nuevo, correcto. |
 | El paso "Pasar hoja" se ve como deslizamiento | `PageCurlController.loadShader`, `_usable` | El shader `shaders/page_curl.frag` no cargó en ese dispositivo. |

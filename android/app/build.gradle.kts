@@ -35,6 +35,19 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        externalNativeBuild {
+            cmake {
+                targets("archive")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     signingConfigs {
@@ -58,11 +71,6 @@ android {
             }
         }
     }
-}
-
-// junrar llega con el paquete rar y tiene la licencia de UnRAR, incompatible con GPL-3.0; los RAR se leen con libarchive.
-configurations.configureEach {
-    exclude(group = "com.github.junrar")
 }
 
 kotlin {

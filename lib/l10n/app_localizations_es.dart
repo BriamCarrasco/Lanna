@@ -765,8 +765,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get more => 'Más';
 
   @override
-  String get comicCbrFromFolder =>
-      'Este dispositivo no puede leer CBR desde una carpeta';
+  String get comicCbrUnsupported =>
+      'No se puede abrir el CBR: falta libarchive en este equipo';
 
   @override
   String get comicInvalid => 'El archivo no es un CBZ ni un CBR válido';
@@ -1272,11 +1272,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String bestStreak(String days) {
     return 'Mejor: $days';
-  }
-
-  @override
-  String comicExtractFailed(String detail) {
-    return 'No se pudo extraer el CBR: $detail';
   }
 
   @override

@@ -463,13 +463,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   String _comicError(ComicFormatException e) {
     final l10n = context.l10n;
     return switch (e.kind) {
-      ComicError.cbrFromFolder => l10n.comicCbrFromFolder,
+      ComicError.cbrUnsupported => l10n.comicCbrUnsupported,
       ComicError.invalid => l10n.comicInvalid,
       ComicError.stopped => l10n.comicStopped,
       ComicError.noPages => l10n.comicNoPages,
       ComicError.closed => l10n.comicClosed,
       ComicError.damaged => l10n.comicDamaged,
-      ComicError.extractFailed => l10n.comicExtractFailed(e.detail),
       ComicError.readFailed => l10n.comicReadFailed(e.detail),
     };
   }

@@ -74,7 +74,7 @@ En otras distribuciones busca los paquetes equivalentes. El ejecutable se llama 
 
 No necesitas ninguna clave para desarrollar. Los builds de debug usan la clave de debug. Si un build de release no encuentra la configuración de firma del mantenedor, Gradle avisa y lo firma con la de debug (`android/app/build.gradle.kts`). La firma de release es del mantenedor y está fuera de esta guía (ver la [guía de publicación](../06-despliegue/GUIA-DE-PUBLICACION.md)).
 
-El APK excluye la librería junrar que trae el paquete `rar`, porque su licencia no es compatible con GPL-3.0 (`android/app/build.gradle.kts`). En Android los CBR se leen con la libarchive que compila ese mismo paquete (`librar_native.so`).
+En Android los CBR se leen con libarchive 3.8.11, que el build compila como `liblanna_archive.so` desde `android/app/src/main/cpp/CMakeLists.txt`. El primer build descarga el código fuente de GitHub y comprueba su SHA-256, así que necesita red. Para cambiar de versión hay que cambiar la URL y la huella a la vez, y actualizar `assets/licenses/libarchive/COPYING.txt` y `ATTRIBUTION.md`.
 
 ## 2. Levantar el proyecto en local
 
@@ -204,7 +204,7 @@ Las reglas completas están en [`AGENTS.md`](../../AGENTS.md). Esta sección dic
 ### 5.1. Código
 
 - Cabecera SPDX en cada archivo de código: `// SPDX-License-Identifier: GPL-3.0-or-later` (`#` en scripts y YAML).
-- Sin comentarios salvo esa cabecera y, como mucho, uno que explique un "por qué" que no se deduce del código (regla 19). Ejemplo en el repositorio: el comentario sobre junrar en `android/app/build.gradle.kts`.
+- Sin comentarios salvo esa cabecera y, como mucho, uno que explique un "por qué" que no se deduce del código (regla 19), como un límite de la plataforma o un error de una librería.
 - Sin `// ignore:` ni cambios en `analysis_options.yaml` para que pase el analizador (regla 13). Las únicas excepciones son los archivos generados.
 - Lints estrictos (`analysis_options.yaml`): `strict-casts`, `strict-inference` y `strict-raw-types`, más reglas como `prefer_single_quotes`, `prefer_relative_imports`, `require_trailing_commas`, `unawaited_futures`, `discarded_futures` y `avoid_dynamic_calls`. Dentro de `lib/` los imports son relativos.
 - Capas (regla 17): `lib/data/` no importa de `lib/features/` ni de `material`, `widgets` o `cupertino`. `lib/core/` no importa de `lib/data/` ni de `lib/features/`, salvo `lib/core/router/`.
@@ -350,7 +350,7 @@ Las claves foráneas están activas (`PRAGMA foreign_keys = ON` en `beforeOpen`)
 
 Lanna es GPL-3.0-or-later: todo lo que entra tiene que poder distribuirse con ella (reglas 6 a 10).
 
-1. Revisa la licencia del paquete y de lo que trae dentro (código nativo, binarios, lo que usa en cada plataforma). Se aceptan MIT, BSD, Apache-2.0, ISC, zlib, LGPL, MPL-2.0, GPL-3.0 y OFL para fuentes. Cualquier otra necesita la aprobación del mantenedor antes de entrar. Caso real: el paquete `rar` trae junrar en Android, con la licencia de UnRAR; se excluye del APK en `android/app/build.gradle.kts`.
+1. Revisa la licencia del paquete y de lo que trae dentro (código nativo, binarios, lo que usa en cada plataforma). Se aceptan MIT, BSD, Apache-2.0, ISC, zlib, LGPL, MPL-2.0, GPL-3.0 y OFL para fuentes. Cualquier otra necesita la aprobación del mantenedor antes de entrar. Caso real: el paquete `rar` traía junrar en Android y UnrarKit en macOS, los dos con la licencia de UnRAR; acabó retirándose.
 2. Añádela en `pubspec.yaml` y corre `flutter pub get`. Las licencias de los paquetes de Dart las recoge Flutter solas y aparecen en la pantalla de licencias.
 3. Si distribuye algo que Flutter no recoge (binarios nativos, fuentes, recursos):
    - Anota el origen y la licencia en [`ATTRIBUTION.md`](../../ATTRIBUTION.md), en el mismo cambio.

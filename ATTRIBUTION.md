@@ -28,7 +28,7 @@ se anota aquí.
 | Componente | Llega por | Licencia | Texto incluido |
 |---|---|---|---|
 | PDFium (binarios de pdfium-binaries, Benoit Blanchon) y sus dependencias (FreeType, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, zlib, Abseil, AGG, fast_float, simdutf, libunwind, llvm-libc, cpu_features, catapult) | Paquete `pdfrx` | BSD-3-Clause / MIT / Apache-2.0 / FreeType / ICU / IJG / zlib, según el componente | `assets/licenses/pdfium/` |
-| libarchive (Tim Kientzle y colaboradores) | Android: compilada dentro del paquete `rar` (`librar_native.so`) | BSD-2-Clause | `assets/licenses/libarchive/COPYING.txt` |
+| libarchive 3.8.11 (Tim Kientzle y colaboradores) | Android: Lanna la compila desde el código fuente oficial, con versión y SHA-256 fijos (`android/app/src/main/cpp/CMakeLists.txt`), como `liblanna_archive.so` | BSD-2-Clause | `assets/licenses/libarchive/COPYING.txt` |
 
 En Windows, macOS y Linux, `lib/data/comic/libarchive.dart` usa la libarchive **del sistema**
 (`archiveint.dll` de Windows 10/11, `/usr/lib/libarchive.2.dylib`, `libarchive.so.13`): no se
@@ -40,7 +40,6 @@ dependencias (zlib, bzip2, liblzma, zstd…) van a `assets/licenses/`.
 Las licencias de los paquetes de `pubspec.yaml` las recoge Flutter y se muestran en la pantalla de
 licencias de la app. Antes de añadir un paquete, comprueba que su licencia y la de lo que trae
 dentro (código nativo, binarios, lo que usa en cada plataforma) son compatibles con GPL-3.0
-(`AGENTS.md`, regla 6). Caso conocido: el paquete `rar` usa UnrarKit en macOS e iOS, basado en la
-licencia de UnRAR, que no es compatible con GPL; Lanna no se publica en esas plataformas. En
-Android el mismo paquete declara la librería junrar, también con la licencia de UnRAR: se excluye de
-la compilación en `android/app/build.gradle.kts` y los RAR se leen con libarchive.
+(`AGENTS.md`, regla 6). Caso conocido: el paquete `rar`, que Lanna usaba antes, traía
+UnrarKit en macOS e iOS y junrar en Android, los dos con la licencia de UnRAR, que no es compatible
+con GPL. Se retiró y los RAR se leen solo con libarchive.

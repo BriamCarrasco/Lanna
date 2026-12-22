@@ -248,7 +248,7 @@
   "daysWithReading": "Días con lectura",
   "less": "Menos",
   "more": "Más",
-  "comicCbrFromFolder": "Este dispositivo no puede leer CBR desde una carpeta",
+  "comicCbrUnsupported": "No se puede abrir el CBR: falta libarchive en este equipo",
   "comicInvalid": "El archivo no es un CBZ ni un CBR válido",
   "comicStopped": "El lector de cómics se detuvo",
   "comicNoPages": "El cómic no tiene páginas",
@@ -833,14 +833,6 @@
   "@bestStreak": {
     "placeholders": {
       "days": {
-        "type": "String"
-      }
-    }
-  },
-  "comicExtractFailed": "No se pudo extraer el CBR: {detail}",
-  "@comicExtractFailed": {
-    "placeholders": {
-      "detail": {
         "type": "String"
       }
     }

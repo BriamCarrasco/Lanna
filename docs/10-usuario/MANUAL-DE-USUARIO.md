@@ -156,8 +156,7 @@ carpeta `Lanna`.
 
 > **Importante:** para leer cómics CBR, tu sistema necesita `libarchive` (el archivo `libarchive.so.13`).
 > La mayoría de las distribuciones lo traen; si no, instálalo con el gestor de paquetes de tu sistema. Sin
-> esa biblioteca, Lanna intenta abrir el CBR de otra forma; si tampoco puede, verás un error
-> ([§7](#7-referencia-de-errores)).
+> esa biblioteca, Lanna no puede abrir el CBR y te avisa con un error ([§7](#7-referencia-de-errores)).
 
 ### 2.6. Actualizar
 
@@ -1169,8 +1168,7 @@ Estos mensajes aparecen en lugar de la página, con el botón **Volver**.
 | "El archivo no es un CBZ ni un CBR válido" | El archivo no es un ZIP ni un RAR, aunque su extensión lo diga. | Prueba otra copia. |
 | "El CBZ está dañado" | El ZIP del cómic está roto. | Prueba otra copia. |
 | "El cómic no tiene páginas" | El cómic no tiene imágenes. | Prueba otra copia. |
-| "Este dispositivo no puede leer CBR desde una carpeta" | En este dispositivo, Lanna no pudo cargar su lector de RAR, y el cómic viene de una carpeta de Android. | Convierte el CBR a CBZ con otro programa. |
-| "No se pudo extraer el CBR: *detalle*" | Falló la extracción del RAR. | En Linux, instala `libarchive` ([§2.5](#25-instalar-en-linux)). Si no, prueba otra copia o conviértelo a CBZ. |
+| "No se puede abrir el CBR: falta libarchive en este equipo" | Lanna no encontró la biblioteca con la que lee los RAR. | En Linux, instala `libarchive` ([§2.5](#25-instalar-en-linux)). Si no, convierte el CBR a CBZ con otro programa. |
 | "No se pudo leer el cómic: *detalle*" | Error al leer el archivo del cómic. | Prueba otra copia. |
 | "El lector de cómics se detuvo" | El proceso que lee el cómic terminó de forma inesperada. | Vuelve a abrir el cómic. |
 | "El cómic está cerrado" | Se pidió una página después de cerrar el cómic. | Vuelve a abrirlo. |

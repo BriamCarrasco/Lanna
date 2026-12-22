@@ -103,7 +103,7 @@ final class LibArchive {
       'windows' => 'archiveint.dll',
       'macos' => '/usr/lib/libarchive.2.dylib',
       'linux' => 'libarchive.so.13',
-      'android' => 'librar_native.so',
+      'android' => 'liblanna_archive.so',
       _ => null,
     };
     if (name == null) return null;

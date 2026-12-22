@@ -1544,11 +1544,11 @@ abstract class AppLocalizations {
   /// **'Más'**
   String get more;
 
-  /// No description provided for @comicCbrFromFolder.
+  /// No description provided for @comicCbrUnsupported.
   ///
   /// In es, this message translates to:
-  /// **'Este dispositivo no puede leer CBR desde una carpeta'**
-  String get comicCbrFromFolder;
+  /// **'No se puede abrir el CBR: falta libarchive en este equipo'**
+  String get comicCbrUnsupported;
 
   /// No description provided for @comicInvalid.
   ///
@@ -2023,12 +2023,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mejor: {days}'**
   String bestStreak(String days);
-
-  /// No description provided for @comicExtractFailed.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo extraer el CBR: {detail}'**
-  String comicExtractFailed(String detail);
 
   /// No description provided for @comicReadFailed.
   ///

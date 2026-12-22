@@ -131,7 +131,7 @@ o el disco, escribir fuera de la carpeta de Lanna, ejecutar código o leer datos
 | JavaScript en PDF | PDFium | El binario de PDFium que se descarga es la variante sin V8 (sin motor JavaScript) | `pdfium_dart` 0.2.5, `hook/build.dart` (`pdfium-<plataforma>-<arch>.tgz`, release `chromium/7811`) | Bajo |
 | PDF o RAR que explota un fallo de memoria | PDFium, libarchive | Ninguno propio: es código de terceros. En cómics, la lectura corre en un isolate aparte, que no aísla un fallo nativo | `comic_archive.dart:173`, `:406` | **Medio**: un fallo nativo cierra la app (incumple la regla 12 sin que Lanna pueda evitarlo). Ver [§6](#6-código-nativo-de-terceros) |
 | Archivo enorme (varios GB) | EPUB | Ninguno: el EPUB se lee entero en memoria antes de abrir el ZIP | `reader_prepare.dart:20`; `book_metadata.dart:54` | **Medio**: puede agotar la memoria (H-02) |
-| Archivo truncado o que no es lo que dice | Todos | Se detecta por firma (`sniffSource`) y los errores se convierten en mensajes: **No se pudo abrir el libro**, **No se pudo leer la estructura del libro**, **Este dispositivo no puede leer CBR desde una carpeta** | `comic_archive.dart:29-46`, `:59-67`; `epub_archive.dart` | Bajo |
+| Archivo truncado o que no es lo que dice | Todos | Se detecta por firma (`sniffSource`) y los errores se convierten en mensajes: **No se pudo abrir el libro**, **No se pudo leer la estructura del libro**, **No se puede abrir el CBR: falta libarchive en este equipo** | `comic_archive.dart:29-46`, `:59-67`; `epub_archive.dart` | Bajo |
 
 > **Nota:** las valoraciones de riesgo (bajo, medio, en revisión) son una valoración de quien escribe este documento, no una
 > severidad confirmada por el mantenedor.
@@ -162,18 +162,14 @@ función de lectura nueva crea archivos en disco, tiene que descartar rutas como
 | PDFium | Abrir y pintar PDF, portadas de PDF | Paquete `pdfrx` 2.5.0 → `pdfium_dart` 0.2.5, que en la compilación descarga el binario precompilado de `bblanchon/pdfium-binaries`, release `chromium/7811`, variante sin V8 | `chromium/7811` | Todo el PDF lo parsea PDFium. Contraseñas de PDF. Licencias en `assets/licenses/pdfium/` |
 | libarchive (Windows) | Leer CBR | `archiveint.dll` del sistema (Windows 10/11), cargada por FFI | La del sistema; la actualiza Windows Update | Cabeceras y datos de cada entrada RAR |
 | libarchive (Linux) | Leer CBR | `libarchive.so.13` del sistema, cargada por FFI | La de la distribución | Igual que en Windows |
-| libarchive (Android) | Leer CBR | `librar_native.so`, compilada dentro del paquete `rar` 0.3.0 desde el código fuente de libarchive 3.7.2 (`rar-0.3.0/android/CMakeLists.txt`) | 3.7.2 | Igual que en Windows. Versión antigua: ver H-01 |
+| libarchive (Android) | Leer CBR | `liblanna_archive.so`, que Lanna compila desde el código fuente oficial con `FetchContent`, URL y `URL_HASH` SHA-256 fijos (`android/app/src/main/cpp/CMakeLists.txt`), sin dependencias de compresión externas | 3.8.11 | Igual que en Windows. Ver H-01 |
 | libc | Leer por descriptor de archivo los libros que llegan por SAF | `libc.so` (Android) / `libc.so.6`, por FFI (`pread64`, `lseek64`, `close`) | La del sistema | Solo lectura de bytes; sin parseo |
 | Motor de Flutter | Decodificar imágenes y parsear fuentes incrustadas | Parte de Flutter | La de Flutter 3.47 | Imágenes de libros y cómics, fuentes de EPUB |
 
 Notas:
 
-- Si libarchive no carga y el CBR tiene ruta de archivo, el código intenta extraerlo con
-  `Rar.extractRarFile` (`comic_archive.dart:122-125`, `:258-276`). En la versión 0.3.0 del paquete
-  `rar`, ese camino solo tiene implementación en Android, y usa la misma `librar_native.so` que ya no
-  cargó, así que en la práctica no se alcanza. Ver H-04.
-- junrar está excluido del APK (`android/app/build.gradle.kts:63-65`) porque su licencia, la de
-  UnRAR, no es compatible con GPL-3.0.
+- Si libarchive no carga, el CBR no se abre y se muestra un error: no hay camino de reserva que
+  extraiga el archivo a disco. Ver H-04.
 - Los fallos de PDFium o libarchive hay que reportarlos también a su proyecto (lo dice
   [`SECURITY.md`](../../SECURITY.md)).
 
@@ -279,8 +275,8 @@ añadido. Solo restaurar una copia de la base hecha antes la revierte
 - Descargas durante la compilación:
   - PDFium: el hook de `pdfium_dart` lo baja por HTTPS desde GitHub; no se encontró verificación de
     huella del archivo descargado.
-  - libarchive para Android: el `CMakeLists.txt` del paquete `rar` la baja con `FetchContent` sin
-    `URL_HASH`.
+  - libarchive para Android: `android/app/src/main/cpp/CMakeLists.txt` la baja con `FetchContent` y
+    comprueba su SHA-256 (`URL_HASH`).
   - appimagetool: `scripts/release-linux.sh:55-56` lo baja de la release `continuous` (sin versión
     fija ni huella) si no está instalado.
 - Las licencias de las dependencias tienen que ser compatibles con GPL-3.0 (regla 6 de
@@ -294,10 +290,10 @@ confirmado el mantenedor.
 
 | ID | Hallazgo | Evidencia | Recomendación (Propuesto) | Estado |
 |---|---|---|---|---|
-| H-01 | La libarchive de Android se compila desde la versión 3.7.2 (2023). Las versiones posteriores corrigieron fallos de seguridad en el lector RAR | Observado (`rar-0.3.0/android/CMakeLists.txt`) | Comprobar los avisos de libarchive posteriores a 3.7.2 y, si aplican, pedir al paquete que suba la versión o compilar una libarchive actual | Abierto |
+| H-01 | La libarchive de Android se compila desde la versión 3.7.2 (2023). Las versiones posteriores corrigieron fallos de seguridad en el lector RAR | Observado (`rar-0.3.0/android/CMakeLists.txt`) | Comprobar los avisos de libarchive posteriores a 3.7.2 y, si aplican, pedir al paquete que suba la versión o compilar una libarchive actual | Corregido: se retira el paquete `rar` y Lanna compila libarchive 3.8.11 con huella fija (`android/app/src/main/cpp/CMakeLists.txt`). Al subir de versión, revisar los avisos de libarchive |
 | H-02 | Un EPUB se lee entero en memoria antes de abrir el ZIP, sin tope de tamaño de archivo | Observado (`reader_prepare.dart:20`, `book_metadata.dart:54`) | Leer el ZIP desde el archivo (como ya hace CBZ con `_SourceHandle`) o rechazar archivos por encima de un tamaño | Abierto |
 | H-03 | Las páginas de cómic `.bmp` y otros formatos que `image_dimensions.dart` no mide pasan sin tope de píxeles | Observado (`comic_archive.dart:390-398`, `comic_book.dart:74`) | Medir BMP o rechazar la página cuando no se puede medir | Abierto |
-| H-04 | El camino de reserva `Rar.extractRarFile` extrae a disco con código del paquete `rar` que no activa las opciones de libarchive contra rutas `../` y enlaces simbólicos, ni tiene tope de tamaño. Hoy no se alcanza en la práctica ([§6](#6-código-nativo-de-terceros)) | Observado (`comic_archive.dart:258-276`; `rar-0.3.0/src/rar_native.c`) | Quitar el camino de reserva o validar las rutas antes de usarlo | Abierto |
+| H-04 | El camino de reserva `Rar.extractRarFile` extrae a disco con código del paquete `rar` que no activa las opciones de libarchive contra rutas `../` y enlaces simbólicos, ni tiene tope de tamaño. Hoy no se alcanza en la práctica ([§6](#6-código-nativo-de-terceros)) | Observado (`comic_archive.dart:258-276`; `rar-0.3.0/src/rar_native.c`) | Quitar el camino de reserva o validar las rutas antes de usarlo | Corregido: el camino de reserva desaparece con el paquete `rar` |
 | H-05 | El archivo de progreso se lee entero antes de comprobar los 32 MB | Observado (`progress_backup.dart:45`) | Comprobar el tamaño antes de leer | Abierto |
 | H-06 | `network_security_config.xml` permite tráfico sin cifrar a `localhost`, que ya no se usa | Observado | Quitar la excepción | Abierto |
 | H-07 | Descargas de compilación sin verificación de huella (PDFium, libarchive de Android, appimagetool) | Observado ([§10](#10-dependencias-y-cadena-de-suministro)) | Fijar versiones y verificar SHA-256 donde dependa de Lanna (appimagetool); pedirlo aguas arriba en el resto | Abierto |

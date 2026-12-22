@@ -55,9 +55,7 @@ lo que hay que publicar (`Publicar: …`) y de lo que hay que guardar (`Guardar 
 
 Plataformas que no se publican:
 
-- **macOS:** la carpeta `macos/` existe, pero no hay script, instalador ni CI para ella. Además, el
-  paquete `rar` usa UnrarKit en macOS, con la licencia de UnRAR, incompatible con GPL
-  (`ATTRIBUTION.md`). Antes de publicar en una plataforma nueva hay que revisar las licencias de lo
+- **macOS:** la carpeta `macos/` existe, pero no hay script, instalador ni CI para ella. Antes de publicar en una plataforma nueva hay que revisar las licencias de lo
   que se incluye (regla 6).
 - **iOS y web:** no hay carpetas `ios/` ni `web/`.
 - **Android App Bundle (AAB):** ningún script lo genera; solo hay APK.
@@ -413,8 +411,7 @@ plataformas. Las licencias de los paquetes de Dart las añade Flutter a la misma
 | Componente | Android | Windows | Linux | Licencia y texto |
 |---|---|---|---|---|
 | PDFium (binarios de pdfium-binaries) y sus dependencias | Incluido | Incluido | Incluido | BSD-3-Clause, MIT, Apache-2.0 y otras; 19 textos en `assets/licenses/pdfium/` |
-| libarchive | Incluida, compilada dentro de `librar_native.so` del paquete `rar` | No se incluye: usa `archiveint.dll` del sistema (Windows 10/11) | No se incluye: usa `libarchive.so.13` del sistema | BSD-2-Clause; `assets/licenses/libarchive/COPYING.txt` |
-| junrar | Excluido del APK (`exclude(group = "com.github.junrar")` en `android/app/build.gradle.kts`): licencia de UnRAR, incompatible con GPL | — | — | No se distribuye |
+| libarchive | Incluida: 3.8.11, compilada por Lanna como `liblanna_archive.so` (`android/app/src/main/cpp/CMakeLists.txt`) | No se incluye: usa `archiveint.dll` del sistema (Windows 10/11) | No se incluye: usa `libarchive.so.13` del sistema | BSD-2-Clause; `assets/licenses/libarchive/COPYING.txt` |
 | Manrope y Newsreader | En la app | En la app y en el instalador (solo para el asistente) | En la app | SIL OFL 1.1; `assets/licenses/Manrope/OFL.txt`, `assets/licenses/Newsreader/OFL.txt` |
 | Runtime de Visual C++ (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) | — | Copiado del sistema de la máquina que compila al zip y al instalador | — | Ver pregunta abajo |
 | Logo de Lanna | En la app | En la app y en el instalador | En la app y en el AppImage | Marca del proyecto, fuera de la GPL (`ATTRIBUTION.md`) |
