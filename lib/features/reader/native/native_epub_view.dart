@@ -454,8 +454,18 @@ class _NativeEpubViewState extends State<NativeEpubView>
 
   void _harvestCounts() {
     for (final MapEntry(key: chapter, value: job) in _jobs.entries) {
-      if (job.isDone) _counts.record(chapter, job.pageCount);
+      if (job.isDone) _recordCount(chapter, job);
     }
+  }
+
+  void _recordCount(int chapter, PaginationJob job) {
+    _counts.record(chapter, job.pageCount);
+    if (chapter != widget.source.chapterCount - 1) return;
+    final last = job.pages.isEmpty ? null : job.pages.last;
+    final used = last == null || last.fragments.isEmpty
+        ? 1
+        : last.fragments.map((f) => f.column).reduce(math.max) + 1;
+    _counts.recordLastColumns(used);
   }
 
   int? _pagesOf(int chapter) {
@@ -493,7 +503,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
       final chapter = _counts.nextMissing(_chapter);
       if (chapter == null) break;
 
-      var pages = 1;
+      PaginationJob? counted;
       try {
         final document = await widget.source.document(chapter);
         if (!live()) return;
@@ -515,11 +525,18 @@ class _NativeEpubViewState extends State<NativeEpubView>
           }
           if (!live()) return;
         }
-        pages = job.pageCount;
+        counted = job;
       } catch (_) {}
       if (!mounted || round != _countRound) return;
 
-      _counts.record(chapter, pages);
+      if (counted != null) {
+        _recordCount(chapter, counted);
+      } else {
+        _counts.record(chapter, 1);
+        if (chapter == widget.source.chapterCount - 1) {
+          _counts.recordLastColumns(1);
+        }
+      }
       if ((chapter - _chapter).abs() > 2) widget.source.release(chapter);
       reveal();
     }
@@ -553,9 +570,15 @@ class _NativeEpubViewState extends State<NativeEpubView>
           );
     final columns = _metrics.columns;
     final total = number?.total;
+    final lastColumns = _counts.lastColumns;
     final label = number == null || total == null
         ? null
-        : '${(number.current - 1) * columns + 1} / ${total * columns}';
+        : columns <= 1
+        ? '${number.current} / $total'
+        : lastColumns == null
+        ? null
+        : '${(number.current - 1) * columns + 1} / '
+              '${total * columns - (columns - math.min(lastColumns, columns))}';
     if (label == _pageLabel) return;
     _pageLabel = label;
     widget.callbacks.onPageLabel?.call(label);

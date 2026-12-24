@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -1438,6 +1439,37 @@ void main() {
         expect(shown(tester), (pages, total));
       }
       expect(pages, total);
+    });
+
+    testWidgets('a dos columnas el total acaba en la última columna escrita', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 700);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = await mount(
+        tester,
+        sourceWith(['<p>${'palabra ' * 3}</p>']),
+        size: const Size(900, 600),
+      );
+      await counted(tester);
+      expect(
+        tester.widget<NativePage>(find.byType(NativePage)).metrics.columns,
+        2,
+      );
+      for (var i = 0; i < 50; i++) {
+        final before = pageLabel;
+        await act(tester, () => controller.next());
+        if (pageLabel == before) break;
+      }
+
+      final total = int.parse(pageLabel!.split(' / ').last);
+      final written = tester
+          .widgetList<Text>(footer(any))
+          .map((t) => int.parse(t.data!))
+          .reduce(math.max);
+      expect(total, written);
     });
 
     testWidgets('una página conserva su número al volver a ella', (

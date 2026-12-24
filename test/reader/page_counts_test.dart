@@ -43,8 +43,10 @@ void main() {
         counts.record(c, 3);
       }
       expect(order, [1, 0, 2, 3, 4]);
+      expect(counts.isComplete, isFalse);
+      counts.recordLastColumns(1);
       expect(counts.isComplete, isTrue);
-      expect(counts.toList(), [3, 3, 3, 3, 3]);
+      expect(counts.toList(), [3, 3, 3, 3, 3, 1]);
     });
 
     test('un capítulo vacío cuenta como una página', () {
@@ -53,10 +55,11 @@ void main() {
     });
 
     test('no restaura cuentas de otro libro', () {
-      expect(PageCounts(3).restore([4, 2]), isFalse);
-      expect(PageCounts(3).restore([4, 0, 2]), isFalse);
+      expect(PageCounts(3).restore([4, 2, 1]), isFalse);
+      expect(PageCounts(3).restore([4, 1, 2]), isFalse);
+      expect(PageCounts(3).restore([4, 0, 2, 1]), isFalse);
       final counts = PageCounts(3);
-      expect(counts.restore([4, 1, 2]), isTrue);
+      expect(counts.restore([4, 1, 2, 1]), isTrue);
       expect(counts.isComplete, isTrue);
     });
   });

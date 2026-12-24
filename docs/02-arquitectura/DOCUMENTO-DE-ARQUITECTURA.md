@@ -504,9 +504,12 @@ El pie no estima páginas (`AGENTS.md` regla 41). En `native/native_epub_view.da
    se pasa página. Cuenta primero hacia atrás desde el capítulo actual y después hacia adelante.
 3. El número actual aparece en cuanto están contados todos los capítulos anteriores; el total, cuando está todo el
    libro. Antes, no se muestra número.
-4. Con el libro completo, guarda las cuentas en `<cache>/reader/<bookId>/.lanna-pages.json` (versión 2, hasta 8
+4. Con el libro completo, guarda las cuentas en `<cache>/reader/<bookId>/.lanna-pages.json` (versión 3, hasta 8
    disposiciones). Al volver con la misma clave se restauran sin contar.
 5. Cambiar tamaño de letra, interlínea, márgenes, fuente o tamaño de ventana cambia la clave y reinicia el conteo.
+6. A dos columnas, cada pliego cuenta dos páginas, salvo el último del libro: el conteo guarda cuántas columnas usa
+   (`PageCounts.lastColumns`) para que el total acabe en la última columna escrita. Al terminar un capítulo antes de
+   tiempo, el número de la columna vacía se salta, como una página en blanco.
 
 ### 8.9. Biblioteca desde carpetas y huella de contenido
 

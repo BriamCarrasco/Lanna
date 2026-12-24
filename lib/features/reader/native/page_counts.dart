@@ -36,10 +36,17 @@ class PageCounts {
 
   final int chapterCount;
   final Map<int, int> _counts = {};
+  int? _lastColumns;
 
   int? of(int chapter) => _counts[chapter];
 
-  bool get isComplete => _counts.length >= chapterCount;
+  int? get lastColumns => _lastColumns;
+
+  bool get isComplete => _counts.length >= chapterCount && _lastColumns != null;
+
+  void recordLastColumns(int columns) {
+    if (columns >= 1) _lastColumns = columns;
+  }
 
   bool record(int chapter, int pages) {
     if (chapter < 0 || chapter >= chapterCount) return false;
@@ -59,14 +66,18 @@ class PageCounts {
     return null;
   }
 
-  List<int>? toList() =>
-      isComplete ? [for (var c = 0; c < chapterCount; c++) _counts[c]!] : null;
+  List<int>? toList() => isComplete
+      ? [for (var c = 0; c < chapterCount; c++) _counts[c]!, _lastColumns!]
+      : null;
 
   bool restore(List<int> saved) {
-    if (saved.length != chapterCount || saved.any((n) => n < 1)) return false;
+    if (saved.length != chapterCount + 1 || saved.any((n) => n < 1)) {
+      return false;
+    }
     for (var c = 0; c < chapterCount; c++) {
       _counts[c] = saved[c];
     }
+    _lastColumns = saved.last;
     return true;
   }
 }
@@ -74,7 +85,7 @@ class PageCounts {
 class PageCountStore {
   PageCountStore(this.file);
 
-  static const int version = 2;
+  static const int version = 3;
   static const int maxLayouts = 8;
 
   final File file;
