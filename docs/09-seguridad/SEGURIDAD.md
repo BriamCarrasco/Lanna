@@ -149,7 +149,7 @@ Los valores salen de `ReadLimits.standard` (`lib/data/read_limits.dart:11-56`). 
 | Total descomprimido | 2 GB | Solo la extracción de un EPUB a la caché (`epub_extractor.dart:42`) |
 | Anidamiento XML / XHTML | 256 niveles | `parseXml` (contenedor, OPF, NCX, nav, ComicInfo) y capítulos (`_checkNesting`) |
 | Píxeles por imagen | 67 108 864 (8192 × 8192) en total, ancho por alto | Páginas de cómic medibles, imágenes de EPUB, portadas |
-| Archivo de progreso | 32 MB | `decodeProgressFile` (`progress_transfer.dart:12`, `:789`) |
+| Archivo de progreso | 32 MB | `decodeProgressFile` (`progress_transfer.dart:12`, `:790`) |
 
 Si añades un lector de un formato nuevo, pásale un `ReadLimits` y usa `decodeZip`, `readEntry`,
 `inflate` y `parseXml` en vez de las funciones del paquete `archive` o `xml` directamente. Si una
@@ -226,18 +226,18 @@ sandbox.
 
 | Comprobación | Qué pasa si falla | Origen |
 |---|---|---|
-| Tamaño máximo 32 MB | **El archivo es demasiado grande** | `:12`, `:789-791` |
-| JSON válido en UTF-8 | **El archivo no es un respaldo válido** | `:792-797` |
-| `kind` igual a `"lanna-progress"` | **El archivo no es un respaldo de progreso de Lanna** | `:798-800` |
-| Hay una lista `books` | **El respaldo no contiene libros** | `:801-804` |
-| Cada entrada de libro, marcador, subrayado, sesión y colección se valida por separado | Lo dañado se salta y el resto se importa. Solo las entradas de libro dañadas se cuentan («N entradas no válidas»); un marcador, subrayado, sesión o colección dañados se saltan sin contarse | `:573-583`, `:712-719`; pruebas `progress_transfer_test.dart:170`, `:407`, `:551` |
-| Sesiones de más de 24 horas, de 0 segundos o con fecha futura | Se descartan | `:13`, `:72-79`, `:621`; prueba `:279` |
-| Sesiones con más de 100 000 páginas | La sesión se importa con 0 páginas | `:14`, `:85-87` |
-| Fechas futuras de progreso, terminado, favorito, marcadores, subrayados y colecciones | Se recortan a la fecha actual, para que un archivo no gane siempre | `:555-556`, `:594` |
-| Textos de subrayados y notas de más de 100 000 caracteres | Se recortan | `:15`, `:305`, `:309`; prueba `:589` |
-| Etiquetas de marcador, títulos, autores y series de más de 512 caracteres; nombres de colección de más de 120 | El campo se descarta (la etiqueta queda vacía; una entrada sin huella ni título válidos cuenta como no válida) | `:154-156`, `:258`, `:378`, `:828-832` |
-| Localizadores de más de 512 caracteres o que no empiezan por `spine:` o `page:` según el formato | El marcador o subrayado se descarta; en el progreso se pierde solo la posición exacta | `:866-876` |
-| Porcentajes fuera de 0–1 | Se acotan | `:861` |
+| Tamaño máximo 32 MB | **El archivo es demasiado grande** | `:12`, `:790-792` |
+| JSON válido en UTF-8 | **El archivo no es un respaldo válido** | `:793-798` |
+| `kind` igual a `"lanna-progress"` | **El archivo no es un respaldo de progreso de Lanna** | `:799-801` |
+| Hay una lista `books` | **El respaldo no contiene libros** | `:802-805` |
+| Cada entrada de libro, marcador, subrayado, sesión y colección se valida por separado | Lo dañado se salta y el resto se importa. Solo las entradas de libro dañadas se cuentan («N entradas no válidas»); un marcador, subrayado, sesión o colección dañados se saltan sin contarse | `:574-584`, `:713-720`; pruebas `progress_transfer_test.dart:170`, `:407`, `:567` |
+| Sesiones de más de 24 horas, de 0 segundos o con fecha futura | Se descartan | `:13`, `:73-80`, `:622`; prueba `:279` |
+| Sesiones con más de 100 000 páginas | La sesión se importa con 0 páginas | `:14`, `:86-88` |
+| Fechas futuras de progreso, terminado, favorito, marcadores, subrayados y colecciones | Se recortan a la fecha actual, para que un archivo no gane siempre | `:556-557`, `:595` |
+| Textos de subrayados y notas de más de 100 000 caracteres | Se recortan | `:15`, `:306`, `:310`; prueba `:605` |
+| Etiquetas de marcador, títulos, autores y series de más de 512 caracteres; nombres de colección de más de 120 | El campo se descarta (la etiqueta queda vacía; una entrada sin huella ni título válidos cuenta como no válida) | `:155-157`, `:259`, `:379`, `:829-833` |
+| Localizadores de más de 16 384 caracteres o que no empiezan por `spine:` o `page:` según el formato | El marcador o subrayado se descarta; en el progreso se pierde solo la posición exacta | `:16`, `:867-877`; prueba `:551` |
+| Porcentajes fuera de 0–1 | Se acotan | `:862` |
 
 El archivo de progreso no trae rutas ni archivos, y la importación no escribe fuera de la base de
 datos. El peor efecto de un archivo preparado es adelantar el progreso, marcar libros como terminados

@@ -548,6 +548,22 @@ void main() {
     },
   );
 
+  test('un subrayado de PDF de muchas líneas viaja entero', () async {
+    await book(phone, 'p', hash: _hashA, format: BookFormat.pdf);
+    await book(desktop, 'd', hash: _hashA, format: BookFormat.pdf);
+    final lines = [
+      for (var i = 0; i < 60; i++)
+        '0.1000,${(0.05 + i * 0.015).toStringAsFixed(4)},0.8000,0.0120',
+    ];
+    final cfi = 'page:12#${lines.join(';')}';
+    await highlight(phone, 'hl-largo', 'p', cfi);
+
+    await transfer(desktop).import(await transfer(phone).export());
+
+    final marked = (await desktop.select(desktop.highlights).get()).single;
+    expect(marked.cfi, cfi);
+  });
+
   test('las anotaciones dañadas se descartan', () async {
     await book(desktop, 'd', hash: _hashA);
     await mark(desktop, 'ya-existe', 'd', 'spine:1#0');

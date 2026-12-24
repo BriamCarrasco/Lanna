@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 478 declarados (305 unitarios, 172 de widget, 1 de integración) y 532 casos (306 unitarios, 223 de widget, 3 de integración). `flutter test` ejecuta los 529 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 479 declarados (306 unitarios, 172 de widget, 1 de integración) y 533 casos (307 unitarios, 223 de widget, 3 de integración). `flutter test` ejecuta los 530 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -152,7 +152,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 | `test/data/migration_test.dart` | Unitaria | 10 / 10 | Migraciones de esquema (regla 18): de v9 a la actual (cae la tabla muerta `book_locations`, llegan las columnas nuevas), sin la tabla muerta no revienta, las tablas vivas siguen ahí, y los pasos v12→v13, v13→v14 (los libros siguen), v14→v15, v16→v17, v17→v18 y v19→v20; una base en la versión actual no se toca. | M |
 | `test/data/import_dedupe_test.dart` | Unitaria | 4 / 4 | Huella de contenido: distingue contenidos y coincide en copias, en archivos grandes mira tamaño, inicio y final, la migración recalcula las huellas y `findBookByHash` encuentra el libro ya importado. | M |
 | `test/data/library_scanner_test.dart` | Unitaria | 17 / 17 | Biblioteca desde carpetas: libros de subcarpetas, reescanear no duplica, mover o renombrar conserva el progreso, archivo que desaparece queda no disponible y vuelve, libro importado antes pasa a la carpeta, carpeta que ya no existe, quitar la carpeta no toca los archivos, archivar oculta y no vuelve, eliminar borra el archivo, si no se puede borrar el libro sigue archivado, series de cómics y PDF, portadas grandes se achican una vez, una copia idéntica en otra carpeta no roba el lugar, elegir dos veces la misma carpeta no la duplica. | M |
-| `test/data/progress_transfer_test.dart` | Unitaria | 15 / 15 | **Exportar progreso** e **Importar progreso**: el progreso viaja por la huella, gana la lectura más reciente y reimportar no cambia nada, sin huella usa el título solo si es único, sesiones, colecciones (sin duplicar, unidas por nombre), series, archivados, favoritos, marcadores y subrayados; entradas, sesiones, colecciones y anotaciones dañadas se descartan sin romper el resto; textos muy largos se recortan; un archivo que no es respaldo se rechaza; un respaldo de una versión futura importa lo que entiende. | M, H |
+| `test/data/progress_transfer_test.dart` | Unitaria | 16 / 16 | **Exportar progreso** e **Importar progreso**: el progreso viaja por la huella, gana la lectura más reciente y reimportar no cambia nada, sin huella usa el título solo si es único, sesiones, colecciones (sin duplicar, unidas por nombre), series, archivados, favoritos, marcadores y subrayados (también uno de PDF de muchas líneas); entradas, sesiones, colecciones y anotaciones dañadas se descartan sin romper el resto; textos muy largos se recortan; un archivo que no es respaldo se rechaza; un respaldo de una versión futura importa lo que entiende. | M, H |
 | `test/data/series_test.dart` | Unitaria | 5 / 5 | Deducción de la serie desde el nombre del archivo: formas habituales de numerar tomos, títulos sin número, archivo que es solo un número, palabras que empiezan por `v` o `t`. | — |
 
 ### 4.4. Inicio, idiomas y biblioteca
@@ -313,7 +313,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (529 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (530 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 

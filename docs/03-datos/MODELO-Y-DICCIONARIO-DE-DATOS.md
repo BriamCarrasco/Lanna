@@ -584,7 +584,7 @@ Un libro se exporta si tiene al menos una de estas cosas: progreso, fecha de ter
 | Identificación del libro | `hash` con `^[0-9a-f]{64}$` o `title` de 1 a 512 caracteres | La entrada cuenta como no válida |
 | Contenido útil | Al menos uno de: progreso con fecha, terminado, sesiones, serie, archivado, favorito, marcadores, subrayados | La entrada cuenta como no válida |
 | `format` | `epub`, `pdf` o `comic` | Queda nulo: no se puede emparejar por título y se descartan localizadores, marcadores y subrayados |
-| Localizador (`locator`, `cfi`) | Hasta 512 caracteres; en EPUB empieza por `spine:` o `page:`; en PDF y cómic, por `page:` | Se descarta ese localizador (y el marcador o subrayado que lo usa) |
+| Localizador (`locator`, `cfi`) | Hasta 16 384 caracteres (`_maxLocatorLength`, cabe una página entera de líneas subrayadas en un PDF); en EPUB empieza por `spine:` o `page:`; en PDF y cómic, por `page:` | Se descarta ese localizador (y el marcador o subrayado que lo usa) |
 | Fechas | ISO 8601 con año entre 2000 y 9999; las fechas futuras se recortan a «ahora» | Se ignora el campo |
 | Porcentajes | Número finito; se limita a 0–1 | Queda en 0 |
 | `chapterIndex` | Entero ≥ 0 | Queda nulo |
@@ -620,5 +620,5 @@ Importar el mismo archivo dos veces no cambia nada la segunda vez (prueba `gana 
 ### 10.5. Posibles problemas observados
 
 - **PDF o cómic emparejado solo por título.** El progreso llega sin localizador. Antes, los motores de PDF y cómic ignoraban el porcentaje: el libro abría en la página 1 y guardaba esa posición encima. Corregido: abren en la página que corresponde al porcentaje importado (prueba en `test/reader/fixed_layout_test.dart`).
-- **Subrayados largos de PDF.** El localizador de un subrayado de PDF guarda un rectángulo por línea (unos 28 caracteres cada uno). A partir de unas 18 líneas supera los 512 caracteres que acepta la importación, y ese subrayado se descarta sin contarse como entrada no válida. *En revisión*: deducido del formato, no se ejecutó.
+- **Subrayados largos de PDF.** El localizador de un subrayado de PDF guarda un rectángulo por línea (unos 28 caracteres cada uno). Antes, la importación aceptaba 512 caracteres, y un subrayado de más de unas 18 líneas se descartaba sin aviso. Corregido: el límite de los localizadores es de 16 384 caracteres, unas 580 líneas, más que cualquier página (prueba en `test/data/progress_transfer_test.dart`).
 - **Serie separada.** Un libro separado de su serie tiene `series = ''`. La importación descarta los textos vacíos, así que esa separación no viaja.

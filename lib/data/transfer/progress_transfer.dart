@@ -13,6 +13,7 @@ const maxProgressFileBytes = 32 * 1024 * 1024;
 const _maxSessionSeconds = 24 * 60 * 60;
 const _maxSessionPages = 100000;
 const _maxNoteLength = 100000;
+const _maxLocatorLength = 16 * 1024;
 
 enum ProgressFileError { tooLarge, invalid, notLanna, noBooks }
 
@@ -864,7 +865,7 @@ double _percent(Object? value) {
 int? _index(Object? value) => value is int && value >= 0 ? value : null;
 
 String? _locator(Object? value, BookFormat? format) {
-  final locator = _text(value, 512);
+  final locator = _text(value, _maxLocatorLength);
   if (locator == null) return null;
   final valid = switch (format) {
     BookFormat.epub =>
