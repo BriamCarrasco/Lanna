@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -15,6 +16,7 @@ import 'authors_screen.dart';
 import 'collections_screen.dart';
 import 'favorites_screen.dart';
 import 'folders_screen.dart';
+import 'library_scan_controller.dart';
 import 'library_screen.dart';
 import 'widgets/library_sidebar.dart';
 import 'widgets/section_scaffold.dart';
@@ -47,6 +49,15 @@ class _LibraryShellState extends ConsumerState<LibraryShell> {
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref
+            .read(libraryScanProvider.notifier)
+            .scanOnStartup()
+            .then((_) {}, onError: (_) {}),
+      );
+    });
   }
 
   @override

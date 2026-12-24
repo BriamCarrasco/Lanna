@@ -367,8 +367,9 @@ Los filtros, el orden y la vista duran mientras estés en **Biblioteca**. Al sal
 
 #### 4.2.3. Actualizar la biblioteca
 
-Lanna revisa tus carpetas la primera vez que abres **Biblioteca** cada vez que inicias la app. Mientras
-revisa, arriba se ve "Revisando tus carpetas…" o "Revisando tus carpetas… *N* de *total*" con una barra.
+Lanna revisa tus carpetas cada vez que inicias la app, en segundo plano: puedes leer o moverte por la app
+mientras tanto. Si estás en **Biblioteca** mientras revisa, arriba se ve "Revisando tus carpetas…" o
+"Revisando tus carpetas… *N* de *total*" con una barra.
 
 Para revisar a mano (por ejemplo, después de copiar libros nuevos a la carpeta):
 
@@ -1236,7 +1237,7 @@ error).
 
 **¿Por qué no aparece un libro que acabo de copiar a la carpeta?**
 
-Lanna revisa tus carpetas la primera vez que abres **Biblioteca** al iniciar la app. Si copiaste el libro
+Lanna revisa tus carpetas al iniciar la app. Si copiaste el libro
 después, toca **Más › Actualizar biblioteca** (o arrastra la lista hacia abajo en el teléfono). Revisa
 también que la extensión sea `.epub`, `.pdf`, `.cbz` o `.cbr` y que no esté dentro de una carpeta oculta.
 

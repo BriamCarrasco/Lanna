@@ -56,20 +56,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _filtersKey = GlobalKey(debugLabel: 'filtros');
   Set<String>? _selection;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(
-        ref
-            .read(libraryScanProvider.notifier)
-            .scanOnStartup()
-            .then((_) {}, onError: (_) {}),
-      );
-    });
-  }
-
   Future<void> _addFolder() => addFolderWithProgress(context, ref);
 
   Future<void> _rescan() => reportScan(

@@ -8,9 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lanna/app.dart';
+import 'package:lanna/data/library/library_scanner.dart';
 import 'package:lanna/data/local/app_database.dart';
 import 'package:lanna/data/local/database_provider.dart';
 import 'package:lanna/data/models/book_format.dart';
+import 'package:lanna/features/library/library_scan_controller.dart';
+import 'package:lanna/features/library/library_screen.dart';
 import 'package:lanna/features/library/library_shell.dart';
 import 'package:lanna/features/library/widgets/book_grid.dart';
 import 'package:lanna/features/library/widgets/filters_panel.dart';
@@ -38,7 +41,44 @@ Future<void> _pumpApp(
   await tester.pumpAndSettle();
 }
 
+class _CountingScan extends LibraryScanController {
+  int startups = 0;
+
+  @override
+  Future<ScanReport?> scanOnStartup() async {
+    startups++;
+    return null;
+  }
+}
+
 void main() {
+  testWidgets('las carpetas se revisan al arrancar, sin entrar en Biblioteca', (
+    tester,
+  ) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final scan = _CountingScan();
+    tester.platformDispatcher.localesTestValue = const [Locale('es')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          libraryScanProvider.overrideWith(() => scan),
+        ],
+        child: const LannaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LibraryScreen), findsNothing);
+    expect(scan.startups, 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
   testWidgets('arranca en la biblioteca vacía', (tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

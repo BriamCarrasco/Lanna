@@ -197,10 +197,10 @@ solo `router/app_router.dart` importa pantallas.
    `ThemeMode.dark`; los cuatro temas claro, sepia, oscuro y negro son del lector (§8.11).
 5. La base de datos se abre de forma perezosa: `appDatabaseProvider` (`lib/data/local/database_provider.dart`) crea
    `AppDatabase` la primera vez que alguien la lee, y la cierra al desecharse el proveedor.
-6. El primer escaneo de carpetas lo lanza `LibraryScreen` al montarse (`scanOnStartup`,
-   `lib/features/library/library_scan_controller.dart`), una vez por ejecución, seguido de `shrinkCovers` para reducir
-   portadas antiguas. Como la app abre en **Inicio** (`/`), ese escaneo automático ocurre la primera vez que se abre
-   la biblioteca, no al arrancar; antes solo se escanea con un botón (por ejemplo, desde la vista vacía de Inicio).
+6. El primer escaneo de carpetas lo lanza `LibraryShell` (el contenedor de todas las secciones, que se monta al
+   arrancar porque la app abre en **Inicio**, `/`) tras su primer frame: `scanOnStartup`
+   (`lib/features/library/library_scan_controller.dart`), una vez por ejecución y en segundo plano, seguido de
+   `shrinkCovers` para reducir portadas antiguas. Sus errores no se muestran; el escaneo manual sí los avisa.
 
 ### 5.3. Router
 

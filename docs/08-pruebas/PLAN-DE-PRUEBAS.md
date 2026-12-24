@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 490 declarados (311 unitarios, 178 de widget, 1 de integración) y 544 casos (312 unitarios, 229 de widget, 3 de integración). `flutter test` ejecuta los 541 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 491 declarados (311 unitarios, 179 de widget, 1 de integración) y 545 casos (312 unitarios, 230 de widget, 3 de integración). `flutter test` ejecuta los 542 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -121,7 +121,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 
 | Archivo | Nivel | Tests (declarados / casos) | Qué protege | Riesgo |
 |---|---|---|---|---|
-| `test/widget_test.dart` | Widget | 25 / 27 | La biblioteca de punta a punta con `LannaApp`: arranque vacío, búsqueda (también por carpeta y archivo, series primero), menú de orden, menú del libro junto al cursor, filtros de formato y estado (panel lateral, flotante u hoja inferior según la ventana), series agrupadas en un modal, renombrar, fusionar y separar series, mover cómics a una serie, archivar con Deshacer y recuperar desde Ajustes, archivar desde Detalles con el botón **Archivar** y Deshacer, dos carpetas con el mismo nombre abren cada una sus libros, eliminar del dispositivo tras confirmar, eliminar una colección solo tras confirmar sin tocar sus libros, archivar una serie entera, favoritos, etiqueta de formato en portadas, Ctrl+F y `/` llevan al buscador y Esc lo limpia, `NavigationBar` en pantalla estrecha, grid sin desbordar a 980, 1280 y 1680 px. | M, A, W |
+| `test/widget_test.dart` | Widget | 26 / 28 | La biblioteca de punta a punta con `LannaApp`: las carpetas se revisan al arrancar sin entrar en Biblioteca, arranque vacío, búsqueda (también por carpeta y archivo, series primero), menú de orden, menú del libro junto al cursor, filtros de formato y estado (panel lateral, flotante u hoja inferior según la ventana), series agrupadas en un modal, renombrar, fusionar y separar series, mover cómics a una serie, archivar con Deshacer y recuperar desde Ajustes, archivar desde Detalles con el botón **Archivar** y Deshacer, dos carpetas con el mismo nombre abren cada una sus libros, eliminar del dispositivo tras confirmar, eliminar una colección solo tras confirmar sin tocar sus libros, archivar una serie entera, favoritos, etiqueta de formato en portadas, Ctrl+F y `/` llevan al buscador y Esc lo limpia, `NavigationBar` en pantalla estrecha, grid sin desbordar a 980, 1280 y 1680 px. | M, A, W |
 | `test/accessibility_test.dart` | Widget | 1 / 2 | A 1400 y 400 px, todo lo que se puede tocar en Biblioteca, Colecciones, Autores, Estadísticas y Ajustes tiene nombre para el lector de pantalla (regla 20). | A, W |
 | `test/layout_test.dart` | Widget | 1 / 5 | A 400, 760, 1275, 1919 y 2560 px, cada sección llena el ancho (no queda más del 5 % vacío a la derecha) y nada desborda (regla 29). | W |
 | `test/narrow_window_test.dart` | Widget | 3 / 14 | De 320 a 600 px, la barra inferior no parte etiquetas en dos líneas y el calendario de estadísticas cabe sin desplazarse; de 1100 a 2200 px se ven los 12 meses y el resumen. | W |
@@ -314,7 +314,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (541 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (542 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 
