@@ -303,7 +303,9 @@ no consulta el formato.
 **EPUB: paginador nativo.** Desde el commit `54d8ed2` (2026-09-03) los EPUB no usan WebView (§9). El flujo es:
 
 1. `prepareEpub` (en un isolate) extrae el EPUB a `<cache>/reader/<bookId>` con un marcador `.lanna-complete` y
-   devuelve un `EpubBook` (manifest, spine, índice).
+   devuelve un `EpubBook` (manifest, spine, índice). El marcador guarda una firma del EPUB (SHA-256 de nombre, tamaño
+   y CRC32 de cada entrada, sacados del índice del ZIP sin descomprimir): si el libro cambió por dentro, se borra la
+   carpeta y se vuelve a extraer.
 2. `NativeBookSource` carga cada capítulo como `EpubDocument` (bloques e *inline runs* sacados del XHTML), mide
    imágenes, registra las fuentes incrustadas con `FontLoader` (convierte WOFF a SFNT; WOFF2, EOT y SVG no se
    soportan) y mantiene en memoria solo los capítulos cercanos (`keepNear`, radio 2).
@@ -613,7 +615,6 @@ repositorio no registra el motivo, se dice.
 | La regla de capas no se comprueba de forma automática. | Una importación cruzada puede entrar sin que nada falle. | `AGENTS.md` regla 17 | *Propuesto:* un test que recorra los `import` de `lib/`. |
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
 | `prepareEpub` lee el EPUB completo en memoria antes de descomprimir. | Uso de memoria alto con EPUB muy grandes. | `lib/features/reader/reader_prepare.dart` | — |
-| La caché de extracción se reutiliza mientras exista `.lanna-complete`; el escaneo la borra cuando cambia la huella del libro. | Un archivo editado en el medio (sin cambiar tamaño, inicio ni final) podría mostrarse con la extracción anterior. | `epub_extractor.dart`, `fingerprint.dart` | — |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | El canal SAF expone `closeFd` y `persistedTrees`, que Dart no llama. | Código nativo sin uso. | `MainActivity.kt` | — |
 | La capacidad `selectable` se declara pero la pantalla no la consulta. | Contrato a medias. | `reader_engine.dart`, `reader_screen.dart` | — |
@@ -655,8 +656,9 @@ repositorio no registra el motivo, se dice.
   nombre viene de la época de epub.js.
 - **`ReaderPrefs` guarda también preferencias de la app.** Idioma, meta diaria y vista de estadísticas viven en la
   misma fila que las del lector, y `LannaApp` lee de ahí el idioma.
-- **Dos marcadores de caché distintos.** `.lanna-complete` dice que una extracción terminó (si falta, se vuelve a
-  extraer desde cero); `.lanna-pages.json` guarda conteos por disposición. Borrar la carpeta `reader/<bookId>` es
+- **Dos marcadores de caché distintos.** `.lanna-complete` dice que una extracción terminó y de qué contenido (si
+  falta o la firma no coincide, se borra la carpeta y se vuelve a extraer, con los conteos); `.lanna-pages.json`
+  guarda conteos por disposición. Borrar la carpeta `reader/<bookId>` es
   seguro.
 - **El descriptor SAF se cierra desde Dart.** `OpenedFile.close` llama a `FdSource.release`, que hace `close` por FFI;
   el método nativo `closeFd` existe pero no se usa.

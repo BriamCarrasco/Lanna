@@ -36,22 +36,34 @@ void main() {
     ]);
   });
 
+  Archive libro(String capitulo) =>
+      Archive()..addFile(ArchiveFile.string('OEBPS/c1.xhtml', capitulo));
+
   test('no vuelve a extraer si la extracción anterior terminó', () {
-    final dest = Directory(p.join(tmp.path, 'book'))
-      ..createSync(recursive: true);
-    File(p.join(dest.path, EpubExtractor.markerName)).writeAsStringSync('');
+    final dest = Directory(p.join(tmp.path, 'book'));
+    EpubExtractor.extract(libro('uno'), dest);
     File(p.join(dest.path, 'marcador.txt')).writeAsStringSync('intacto');
 
-    EpubExtractor.extract(
-      Archive()..addFile(ArchiveFile.string('nuevo.txt', 'x')),
-      dest,
-    );
+    EpubExtractor.extract(libro('uno'), dest);
 
-    expect(File(p.join(dest.path, 'nuevo.txt')).existsSync(), isFalse);
     expect(
       File(p.join(dest.path, 'marcador.txt')).readAsStringSync(),
       'intacto',
     );
+  });
+
+  test('si el libro cambió por dentro, vuelve a extraerlo', () {
+    final dest = Directory(p.join(tmp.path, 'book'));
+    EpubExtractor.extract(libro('uno'), dest);
+    File(p.join(dest.path, '.lanna-pages.json')).writeAsStringSync('{}');
+
+    EpubExtractor.extract(libro('dos'), dest);
+
+    expect(
+      File(p.join(dest.path, 'OEBPS', 'c1.xhtml')).readAsStringSync(),
+      'dos',
+    );
+    expect(File(p.join(dest.path, '.lanna-pages.json')).existsSync(), isFalse);
   });
 
   test('reextrae si la extracción anterior quedó a medias', () {

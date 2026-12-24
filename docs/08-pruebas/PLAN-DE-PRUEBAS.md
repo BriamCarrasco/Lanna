@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 487 declarados (308 unitarios, 178 de widget, 1 de integración) y 541 casos (309 unitarios, 229 de widget, 3 de integración). `flutter test` ejecuta los 538 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 488 declarados (309 unitarios, 178 de widget, 1 de integración) y 542 casos (310 unitarios, 229 de widget, 3 de integración). `flutter test` ejecuta los 539 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -140,7 +140,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 | Archivo | Nivel | Tests | Qué protege | Riesgo |
 |---|---|---|---|---|
 | `test/data/hostile_files_test.dart` | Unitaria | 9 / 9 | Archivos hostiles (regla 12): una entrada que se infla por encima del límite se rechaza aunque el ZIP declare un tamaño pequeño; un ZIP con demasiadas entradas se rechaza; un EPUB cuyo manifiesto apunta fuera de su carpeta (`../` o ruta absoluta) no lee ese archivo, y una ruta de red (`//servidor/…` o `\\servidor\…`) no se convierte en archivo; la extracción se corta al pasar el total y no deja la carpeta a medias; `container.xml`, un capítulo o un `ComicInfo.xml` demasiado anidados no se procesan; una página de cómic con dimensiones desmesuradas no se entrega. | H |
-| `test/data/epub_extractor_test.dart` | Unitaria | 5 / 5 | Extracción de EPUB: conserva rutas, no reextrae si terminó, reextrae si quedó a medias, deja el marcador al terminar e ignora entradas con `../` (zip slip). | H |
+| `test/data/epub_extractor_test.dart` | Unitaria | 6 / 6 | Extracción de EPUB: conserva rutas, no reextrae el mismo libro si terminó, reextrae si el libro cambió por dentro (y borra sus conteos), reextrae si quedó a medias, deja el marcador al terminar e ignora entradas con `../` (zip slip). | H |
 | `test/data/epub_package_test.dart` | Unitaria | 4 / 4 | Paquete OPF: EPUB 3 (metadatos, portada, manifest, spine, índice por documento nav), EPUB 2 (portada por `meta`, índice NCX, `linear="no"`), libros sin portada ni índice, y bytes que no son ZIP lanzan `FormatException`. | H |
 | `test/data/epub_document_test.dart` | Unitaria | 38 / 38 | Conversión de XHTML a bloques y tramos: estructura, marcas en línea, enlaces, espacios y `br`, desplazamientos contiguos, anclas, imágenes (también dentro de SVG y con escapes), listas, alineación, entidades, marcado mal cerrado, BOM, charset declarado (también `windows-1252`) y rutas con `%` suelto sin tumbar el capítulo. | H, P |
 | `test/data/epub_toc_prune_test.dart` | Unitaria | 6 / 6 | Limpieza del índice: quita entradas que son solo un número o que repiten el título del padre, sin borrar todo ni cambiar los `href` de lo que queda. | — |
@@ -314,7 +314,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (538 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (539 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 
