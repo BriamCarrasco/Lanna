@@ -479,6 +479,54 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   });
 
+  testWidgets('dos carpetas con el mismo nombre abren cada una lo suyo', (
+    tester,
+  ) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    for (final (folder, title) in const [
+      ('casa', 'Rayuela'),
+      ('trabajo', 'Ficciones'),
+    ]) {
+      await db.addFolder(
+        LibraryFoldersCompanion.insert(
+          id: folder,
+          location: '/$folder/Libros',
+          name: 'Libros',
+        ),
+      );
+      await db.upsertBook(
+        BooksCompanion.insert(
+          id: title,
+          title: title,
+          filePath: '/$folder/Libros/$title.epub',
+          format: BookFormat.epub,
+          folderId: Value(folder),
+          relativePath: Value('$title.epub'),
+        ),
+      );
+    }
+
+    await _pumpApp(tester, db);
+    final router = GoRouter.of(tester.element(find.byType(LibraryShell)));
+    final opened = <String>{};
+    for (final i in const [0, 1]) {
+      router.go('/folders');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ListTile).at(i));
+      await tester.pumpAndSettle();
+      for (final title in const ['Rayuela', 'Ficciones']) {
+        if (find.text(title).evaluate().isNotEmpty) opened.add(title);
+      }
+      await tester.tap(find.byTooltip('Volver').first);
+      await tester.pumpAndSettle();
+    }
+
+    expect(opened, {'Rayuela', 'Ficciones'});
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
   testWidgets('un libro archivado se recupera con Deshacer y desde Ajustes', (
     tester,
   ) async {

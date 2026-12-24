@@ -124,12 +124,13 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
           for (final f in folders)
             if (query.isEmpty || matchesQuery(f.name, query))
               (
+                id: f.id,
                 name: f.name,
                 count: books.where((b) => b.folderId == f.id).length,
               ),
         ],
-        onTap: (name) => setState(() {
-          _folderId = folders.firstWhere((f) => f.name == name).id;
+        onTap: (id) => setState(() {
+          _folderId = id;
           _path = const [];
         }),
       ),
@@ -237,7 +238,7 @@ class _LevelView extends ConsumerWidget {
 class _FolderList extends StatelessWidget {
   const _FolderList({required this.entries, required this.onTap});
 
-  final List<({String name, int count})> entries;
+  final List<({String id, String name, int count})> entries;
   final ValueChanged<String> onTap;
 
   @override
@@ -253,7 +254,7 @@ class _FolderList extends StatelessWidget {
       itemBuilder: (context, i) => _FolderTile(
         name: entries[i].name,
         count: entries[i].count,
-        onTap: () => onTap(entries[i].name),
+        onTap: () => onTap(entries[i].id),
       ),
     );
   }
