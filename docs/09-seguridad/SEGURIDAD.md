@@ -42,7 +42,8 @@ exista una prueba quiere decir que existe, no que pasa.
   venir de cualquier sitio. Las reglas para el código que los lee están en
   [`AGENTS.md`](../../AGENTS.md), regla 12.
 - El código propio que lee esos archivos acota lo que descomprime y parsea (`lib/data/read_limits.dart`)
-  y descarta las rutas que escapan de la carpeta al extraer un EPUB. Hay pruebas para estos casos en
+  y descarta las rutas que escapan de la carpeta, tanto al extraer un EPUB como al leer sus capítulos,
+  hojas de estilo, fuentes e imágenes. Hay pruebas para estos casos en
   `test/data/hostile_files_test.dart`.
 - Dos partes de la lectura corren en código nativo de terceros que Lanna no controla: PDFium (PDF)
   y libarchive (CBR). Un fallo en ellas puede cerrar la app.
@@ -116,18 +117,18 @@ o el disco, escribir fuera de la carpeta de Lanna, ejecutar código o leer datos
 
 | Amenaza | Componente | Control existente | Evidencia | Riesgo residual |
 |---|---|---|---|---|
-| Bomba ZIP: una entrada pequeña que se infla a gigabytes | EPUB, CBZ, WOFF | El inflado se corta al pasar 256 MB por entrada, aunque el ZIP declare un tamaño menor (`_BoundedSink`, `_BoundedOutput`). En EPUB, la extracción entera se corta al pasar 2 GB y borra lo extraído | `read_limits.dart:83-124`, `:141-193`; `epub_extractor.dart:40-42`, `:22-27`; prueba `hostile_files_test.dart:53`, `:82` | Bajo. En CBR el tope por entrada lo aplica el código de Lanna al copiar los datos que entrega libarchive (`libarchive.dart:251`, `:260`) |
-| ZIP con miles de entradas | EPUB, CBZ, CBR, carpeta extraída | Máximo 20 000 entradas | `read_limits.dart:28`; `libarchive.dart:147`; `comic_archive.dart:371`; prueba `hostile_files_test.dart:68` | Bajo |
-| Rutas `../` o absolutas al extraer (*zip slip*) | Extracción de EPUB a la caché | Se normaliza cada ruta y se descarta la que no queda dentro del destino (`p.isWithin`). Las barras invertidas se convierten antes | `epub_extractor.dart:35-38`; prueba `epub_extractor_test.dart:86` | Bajo para la extracción. Ver la fila siguiente |
+| Bomba ZIP: una entrada pequeña que se infla a gigabytes | EPUB, CBZ, WOFF | El inflado se corta al pasar 256 MB por entrada, aunque el ZIP declare un tamaño menor (`_BoundedSink`, `_BoundedOutput`). En EPUB, la extracción entera se corta al pasar 2 GB y borra lo extraído | `read_limits.dart:83-124`, `:141-193`; `epub_extractor.dart:40-42`, `:22-27`; prueba `hostile_files_test.dart:55`, `:129` | Bajo. En CBR el tope por entrada lo aplica el código de Lanna al copiar los datos que entrega libarchive (`libarchive.dart:251`, `:260`) |
+| ZIP con miles de entradas | EPUB, CBZ, CBR, carpeta extraída | Máximo 20 000 entradas | `read_limits.dart:28`; `libarchive.dart:147`; `comic_archive.dart:371`; prueba `hostile_files_test.dart:70` | Bajo |
+| Rutas `../` o absolutas al extraer (*zip slip*) | Extracción de EPUB a la caché | Se normaliza cada ruta y se descarta la que no queda dentro del destino (`p.isWithin`). Las barras invertidas se convierten antes | `epub_extractor.dart:35-38`; prueba `epub_extractor_test.dart:86` | Bajo. Para la lectura, ver la fila "Leer archivos fuera del libro" |
 | Enlaces simbólicos dentro del archivo | Extracción de EPUB | El extractor escribe cada entrada como archivo normal con sus bytes: nunca crea un enlace | `epub_extractor.dart:44-46` | Bajo |
-| Leer archivos fuera del libro (rutas de recursos que apuntan fuera) | Lectura de capítulos, CSS, fuentes e imágenes ya extraídos | Se ignoran los recursos `http://`, `https://` y `data:` | `book_source.dart:152`; `epub_document.dart:772-780` | **En revisión** |
-| XML con anidamiento profundo | `container.xml`, OPF, NCX, nav, ComicInfo | Se cuenta la profundidad con un parser por eventos antes de construir el árbol; más de 256 niveles se rechaza | `read_limits.dart:126-137`; prueba `hostile_files_test.dart:101`, `:125` | Bajo |
-| XHTML con anidamiento profundo | Capítulos de EPUB | Tras parsear con `package:html` se recorre el árbol sin recursión y se rechaza si pasa de 256 niveles | `epub_document.dart:155`, `:172-181`; prueba `hostile_files_test.dart:113` | Bajo: el parser construye el árbol antes de la comprobación, acotado por los 256 MB de la entrada |
+| Leer archivos fuera del libro (rutas de recursos con `../`, absolutas o de red `\\servidor\…` que apuntan fuera) | Lectura de capítulos, CSS, fuentes e imágenes ya extraídos | Toda lectura de disco del lector pasa por `NativeBookSource.fileFor`, que normaliza la ruta y devuelve `null` si no queda dentro de la carpeta extraída (`p.isWithin`). Para una ruta de fuera no se toca el disco ni la red: el recurso se trata como si faltara. Además se ignoran los recursos `http://`, `https://` y `data:` | `book_source.dart:111-115`, `:161`; prueba `hostile_files_test.dart:114`, `:123` | Bajo |
+| XML con anidamiento profundo | `container.xml`, OPF, NCX, nav, ComicInfo | Se cuenta la profundidad con un parser por eventos antes de construir el árbol; más de 256 niveles se rechaza | `read_limits.dart:126-137`; prueba `hostile_files_test.dart:148`, `:172` | Bajo |
+| XHTML con anidamiento profundo | Capítulos de EPUB | Tras parsear con `package:html` se recorre el árbol sin recursión y se rechaza si pasa de 256 niveles | `epub_document.dart:155`, `:172-181`; prueba `hostile_files_test.dart:160` | Bajo: el parser construye el árbol antes de la comprobación, acotado por los 256 MB de la entrada |
 | Entidades XML (*billion laughs*, entidades externas) | Parser XML | `package:xml` solo decodifica entidades predefinidas y numéricas con su tabla fija; no expande entidades declaradas en un DTD ni carga recursos externos | `package:xml` 7.0.1, `XmlDefaultEntityMapping` | Bajo |
-| Imágenes enormes | Páginas de cómic, imágenes de EPUB, portadas | Se lee el tamaño de la cabecera antes de decodificar; más de 8192 × 8192 píxeles en total se rechaza | `comic_archive.dart:390-398`; `book_source.dart:161-166`; `book_metadata.dart:168`; prueba `hostile_files_test.dart:135` | Medio en cómics: `image_dimensions.dart` mide PNG, JPEG, GIF y WebP; una página `.bmp` no se mide y pasa sin tope de píxeles |
+| Imágenes enormes | Páginas de cómic, imágenes de EPUB, portadas | Se lee el tamaño de la cabecera antes de decodificar; más de 8192 × 8192 píxeles en total se rechaza | `comic_archive.dart:390-398`; `book_source.dart:172-177`; `book_metadata.dart:168`; prueba `hostile_files_test.dart:182` | Medio en cómics: `image_dimensions.dart` mide PNG, JPEG, GIF y WebP; una página `.bmp` no se mide y pasa sin tope de píxeles |
 | Fuente WOFF mal formada o bomba | Fuentes incrustadas | Conversor propio: suma de tablas acotada a 256 MB, inflado acotado y cualquier error devuelve `null` (se usa la fuente del lector) | `woff.dart:15-25`, `:47-50`; prueba `woff_test.dart:133`, `:138` | Las fuentes TTF/OTF/TTC y el resultado del WOFF los parsea el motor de texto de Flutter (código nativo) |
 | Scripts en el EPUB | Capítulos | El lector no usa WebView: un parser propio convierte el XHTML en bloques de texto y descarta `script`, `style`, `link`, `meta`, `noscript` y `template`. No hay motor de JavaScript | `epub_document.dart:254-263`; `lib/features/reader/native/` | Bajo |
-| Recursos remotos en el EPUB (imágenes, fuentes, CSS por URL) | Capítulos, CSS | No hay código de red; las imágenes `http(s)` se saltan al medir y no se pintan | `book_source.dart:152`; `page_canvas.dart:360-372` | Bajo |
+| Recursos remotos en el EPUB (imágenes, fuentes, CSS por URL) | Capítulos, CSS | No hay código de red; las imágenes `http(s)` se saltan al medir y no se pintan | `book_source.dart:161`; `page_canvas.dart:360-373` | Bajo |
 | JavaScript en PDF | PDFium | El binario de PDFium que se descarga es la variante sin V8 (sin motor JavaScript) | `pdfium_dart` 0.2.5, `hook/build.dart` (`pdfium-<plataforma>-<arch>.tgz`, release `chromium/7811`) | Bajo |
 | PDF o RAR que explota un fallo de memoria | PDFium, libarchive | Ninguno propio: es código de terceros. En cómics, la lectura corre en un isolate aparte, que no aísla un fallo nativo | `comic_archive.dart:173`, `:406` | **Medio**: un fallo nativo cierra la app (incumple la regla 12 sin que Lanna pueda evitarlo). Ver [§6](#6-código-nativo-de-terceros) |
 | Archivo enorme (varios GB) | EPUB | Ninguno: el EPUB se lee entero en memoria antes de abrir el ZIP | `reader_prepare.dart:20`; `book_metadata.dart:54` | **Medio**: puede agotar la memoria (H-02) |
@@ -153,7 +154,8 @@ Los valores salen de `ReadLimits.standard` (`lib/data/read_limits.dart:11-56`). 
 Si añades un lector de un formato nuevo, pásale un `ReadLimits` y usa `decodeZip`, `readEntry`,
 `inflate` y `parseXml` en vez de las funciones del paquete `archive` o `xml` directamente. Si una
 función de lectura nueva crea archivos en disco, tiene que descartar rutas como lo hace
-`EpubExtractor`.
+`EpubExtractor`; si lee del disco rutas que vienen del archivo, tiene que confinarlas como
+`NativeBookSource.fileFor`.
 
 ## 6. Código nativo de terceros
 
@@ -301,9 +303,9 @@ confirmado el mantenedor.
 | H-09 | Un fallo nativo en PDFium o libarchive cierra la app entera | Observado ([§6](#6-código-nativo-de-terceros)) | Valorar procesos separados para el parseo nativo en escritorio | Abierto |
 | H-10 | Sin auditoría automática de dependencias | Observado ([§10](#10-dependencias-y-cadena-de-suministro)) | Añadir un aviso de dependencias con vulnerabilidades conocidas | Abierto |
 
-La fila de leer archivos fuera del libro del [§4](#4-modelo-de-amenazas-archivos-hostiles) está *En
-revisión*: se trata por el canal privado de [`SECURITY.md`](../../SECURITY.md) y se documentará
-aquí cuando esté resuelta.
+La fila de leer archivos fuera del libro del [§4](#4-modelo-de-amenazas-archivos-hostiles) estuvo *En
+revisión* y se trató por el canal privado de [`SECURITY.md`](../../SECURITY.md). Está corregida desde
+el commit `9984eae`.
 
 ## 12. Reporte de vulnerabilidades
 

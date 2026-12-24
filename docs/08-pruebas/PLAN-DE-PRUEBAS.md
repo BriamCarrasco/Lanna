@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 473 declarados (303 unitarios, 169 de widget, 1 de integración) y 527 casos (304 unitarios, 220 de widget, 3 de integración). `flutter test` ejecuta los 524 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 475 declarados (305 unitarios, 169 de widget, 1 de integración) y 529 casos (306 unitarios, 220 de widget, 3 de integración). `flutter test` ejecuta los 526 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -139,7 +139,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 
 | Archivo | Nivel | Tests | Qué protege | Riesgo |
 |---|---|---|---|---|
-| `test/data/hostile_files_test.dart` | Unitaria | 7 / 7 | Archivos hostiles (regla 12): una entrada que se infla por encima del límite se rechaza aunque el ZIP declare un tamaño pequeño; un ZIP con demasiadas entradas se rechaza; la extracción se corta al pasar el total y no deja la carpeta a medias; `container.xml`, un capítulo o un `ComicInfo.xml` demasiado anidados no se procesan; una página de cómic con dimensiones desmesuradas no se entrega. | H |
+| `test/data/hostile_files_test.dart` | Unitaria | 9 / 9 | Archivos hostiles (regla 12): una entrada que se infla por encima del límite se rechaza aunque el ZIP declare un tamaño pequeño; un ZIP con demasiadas entradas se rechaza; un EPUB cuyo manifiesto apunta fuera de su carpeta (`../` o ruta absoluta) no lee ese archivo, y una ruta de red (`//servidor/…` o `\\servidor\…`) no se convierte en archivo; la extracción se corta al pasar el total y no deja la carpeta a medias; `container.xml`, un capítulo o un `ComicInfo.xml` demasiado anidados no se procesan; una página de cómic con dimensiones desmesuradas no se entrega. | H |
 | `test/data/epub_extractor_test.dart` | Unitaria | 5 / 5 | Extracción de EPUB: conserva rutas, no reextrae si terminó, reextrae si quedó a medias, deja el marcador al terminar e ignora entradas con `../` (zip slip). | H |
 | `test/data/epub_package_test.dart` | Unitaria | 4 / 4 | Paquete OPF: EPUB 3 (metadatos, portada, manifest, spine, índice por documento nav), EPUB 2 (portada por `meta`, índice NCX, `linear="no"`), libros sin portada ni índice, y bytes que no son ZIP lanzan `FormatException`. | H |
 | `test/data/epub_document_test.dart` | Unitaria | 38 / 38 | Conversión de XHTML a bloques y tramos: estructura, marcas en línea, enlaces, espacios y `br`, desplazamientos contiguos, anclas, imágenes (también dentro de SVG y con escapes), listas, alineación, entidades, marcado mal cerrado, BOM, charset declarado (también `windows-1252`) y rutas con `%` suelto sin tumbar el capítulo. | H, P |
@@ -283,7 +283,7 @@ Sin SRS, la trazabilidad se hace contra los riesgos que `AGENTS.md` señala. "Cu
 
 | Riesgo | Regla | Cubierto por | Sin cubrir |
 |---|---|---|---|
-| H. Un archivo de entrada truncado, mal formado o malicioso cierra la app o agota la memoria | 12 | `hostile_files_test.dart` (bomba ZIP, entradas, total, anidamiento XML, imagen desmesurada), `epub_extractor_test.dart` (zip slip con `../`), `epub_package_test.dart` (no ZIP), `epub_document_test.dart` (marcado roto, charset, `%` suelto), `woff_test.dart` (truncado, límite), `image_dimensions_test.dart`, `comic_book_test.dart` (ZIP dañado, no cómic, `ComicInfo` roto), `progress_transfer_test.dart` (respaldos dañados), `page_counts_test.dart`, `reader_screen_test.dart` y `fixed_layout_test.dart` (EPUB y CBZ corruptos avisan), `native_engine_test.dart` (capítulo ilegible) | PDF hostil; CBR hostil; rutas absolutas en la extracción; límite de 32 MB del archivo de progreso ([§10](#10-huecos-de-cobertura-y-recomendaciones)) |
+| H. Un archivo de entrada truncado, mal formado o malicioso cierra la app o agota la memoria | 12 | `hostile_files_test.dart` (bomba ZIP, entradas, rutas fuera del libro al leer un EPUB, total, anidamiento XML, imagen desmesurada), `epub_extractor_test.dart` (zip slip con `../`), `epub_package_test.dart` (no ZIP), `epub_document_test.dart` (marcado roto, charset, `%` suelto), `woff_test.dart` (truncado, límite), `image_dimensions_test.dart`, `comic_book_test.dart` (ZIP dañado, no cómic, `ComicInfo` roto), `progress_transfer_test.dart` (respaldos dañados), `page_counts_test.dart`, `reader_screen_test.dart` y `fixed_layout_test.dart` (EPUB y CBZ corruptos avisan), `native_engine_test.dart` (capítulo ilegible) | PDF hostil; CBR hostil; rutas absolutas en la extracción; límite de 32 MB del archivo de progreso ([§10](#10-huecos-de-cobertura-y-recomendaciones)) |
 | M. Una migración, importación o borrado pierde datos del usuario en silencio | 18, 35, 36 | `migration_test.dart`, `app_database_test.dart` (cascadas), `import_dedupe_test.dart`, `library_scanner_test.dart` (quitar carpeta no toca archivos, mover conserva progreso, borrado denegado), `progress_transfer_test.dart`, `widget_test.dart` (archivar con Deshacer, eliminar tras confirmar), `reading_tracker_test.dart` | Migraciones de v1 a v9; los pasos v10→v11, v11→v12, v15→v16 y v18→v19 solo se cubren dentro del salto de v9 a la actual; las migraciones se prueban sobre un esquema reconstruido desde el actual, no sobre bases reales de versiones antiguas |
 | P. La paginación pierde texto, se sale de la columna o la posición salta | 39, 41 | `paginator_test.dart`, `page_canvas_test.dart`, `page_counts_test.dart`, `native_engine_test.dart` (posición, número de página, no repaginar), `rtl_test.dart`, `fixed_layout_test.dart`, `epub_document_test.dart` (desplazamientos) | Paginación de PDF (la hace pdfrx) |
 | A. Controles sin nombre, sin teclado o con poco contraste | 20, 21, 22 | `accessibility_test.dart`, `tap_semantics_test.dart`, `focus_tap_test.dart`, `reader_screen_test.dart` (teclado y nombres), `appearance_panel_test.dart`, `stats_screen_test.dart` (calendario con teclado y lector), `widget_test.dart` (Ctrl+F, `/`, Esc), `reader_settings_test.dart` (contraste), `book_grid_test.dart` (escalado de texto) | Que la etiqueta empiece por el texto visible (las pruebas solo exigen que no esté vacía); lector de pantalla y teclado reales (MAN-01, MAN-02); que el color no sea la única señal |
@@ -313,7 +313,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (524 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (526 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 

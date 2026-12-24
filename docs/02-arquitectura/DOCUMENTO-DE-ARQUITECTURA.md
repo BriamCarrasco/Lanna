@@ -471,7 +471,9 @@ modo profile en un dispositivo real.
 | Imagen | 67 108 864 píxeles de área (8192 × 8192; ancho por alto, no por lado) | `fitsImage` en portadas, imágenes de EPUB y páginas de cómic |
 | Archivo de progreso | 32 MB | `ProgressTransfer` |
 
-Además, `EpubExtractor` ignora entradas cuya ruta normalizada sale del destino (`p.isWithin`), y el tipo de cómic se
+Además, `EpubExtractor` ignora entradas cuya ruta normalizada sale del destino (`p.isWithin`). Al leer, toda ruta de
+un capítulo, hoja de estilo, fuente o imagen pasa por `NativeBookSource.fileFor`, que devuelve `null` si sale de la
+carpeta extraída (con `../`, absoluta o de red), sin tocar el disco ni la red. El tipo de cómic se
 decide por la firma del archivo (`PK` o `Rar!`), no por la extensión. Los casos hostiles cubiertos están en
 `test/data/hostile_files_test.dart` y `test/data/epub_extractor_test.dart` (existe prueba).
 
@@ -588,6 +590,7 @@ repositorio no registra el motivo, se dice.
 | Fluidez | Pasar página mientras se cuentan páginas no produce tirones. | `setAnimating` pausa bombeo, precarga y conteo; tramos de 4–8 ms en `scheduleTask`. | Observado (`native_epub_view.dart`); medición en dispositivo: `integration_test/page_turn_perf_test.dart`, sin ejecución registrada |
 | Robustez | Un ZIP que se infla más allá del límite, o con demasiadas entradas, o un XML anidado en exceso, se rechaza sin cerrar la app. | `ReadLimits` y lectores acotados. | Observado (`test/data/hostile_files_test.dart`) |
 | Robustez | Una entrada `../` de un EPUB no se escribe fuera de la caché. | `EpubExtractor` con `p.isWithin`. | Observado (`test/data/epub_extractor_test.dart`) |
+| Robustez | Un EPUB no lee archivos fuera de su carpeta extraída, aunque su manifiesto o sus imágenes apunten fuera. | `NativeBookSource.fileFor` con `p.isWithin`. | Observado (`test/data/hostile_files_test.dart`) |
 | Integridad de datos | Una actualización de la app no pierde progreso. | Migraciones incrementales de Drift y caso por versión. | Observado (`test/data/migration_test.dart`) |
 | Integridad de datos | Un libro renombrado conserva progreso y marcadores. | Huella + `_relocate`. | Observado (`test/data/library_scanner_test.dart`, `test/data/import_dedupe_test.dart`) |
 | Exactitud | El número de página no aparece hasta que es exacto y no cambia al seguir leyendo. | `pageNumber` exige las cuentas de los capítulos anteriores. | Observado (`test/reader/page_counts_test.dart`) |
