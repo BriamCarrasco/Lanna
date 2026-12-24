@@ -554,6 +554,50 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   });
 
+  testWidgets('desde Detalles, un libro de carpeta se archiva y se deshace', (
+    tester,
+  ) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.addFolder(
+      LibraryFoldersCompanion.insert(
+        id: 'libros',
+        location: '/Libros',
+        name: 'Libros',
+      ),
+    );
+    await db.upsertBook(
+      BooksCompanion.insert(
+        id: 'a',
+        title: 'Rayuela',
+        filePath: '/Libros/Rayuela.epub',
+        format: BookFormat.epub,
+        folderId: const Value('libros'),
+        relativePath: const Value('Rayuela.epub'),
+      ),
+    );
+
+    await _pumpApp(tester, db);
+    await tester.longPress(find.text('Rayuela').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Detalles'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextButton, 'Eliminar'), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, 'Archivar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Archivar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rayuela'), findsNothing);
+    await tester.tap(find.text('Deshacer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rayuela'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
   testWidgets('un libro archivado se elimina del dispositivo tras confirmar', (
     tester,
   ) async {

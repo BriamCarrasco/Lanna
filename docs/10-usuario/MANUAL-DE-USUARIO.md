@@ -433,12 +433,12 @@ Botones:
 
 | Botón | Qué hace |
 |---|---|
-| **Eliminar** | En un libro de carpeta, *archiva* el libro, con la misma pregunta "¿Archivar «*título*»?" del menú; al confirmar, la ficha se cierra sin aviso ni **Deshacer** (recupéralo en **Ajustes › Libros archivados**). En un libro importado antiguo, lo elimina ([§4.10](#410-archivar-quitar-y-eliminar-qué-se-conserva)). |
+| **Archivar** / **Eliminar** | En un libro de carpeta se llama **Archivar**: hace la misma pregunta "¿Archivar «*título*»?" del menú y, al confirmar, cierra la ficha y muestra "«*título*» archivado" con **Deshacer**. En un libro importado antiguo se llama **Eliminar** y lo elimina ([§4.10](#410-archivar-quitar-y-eliminar-qué-se-conserva)). |
 | **Cerrar** | Cierra la ficha. |
 | **Leer** / **Seguir leyendo** | Abre el libro. |
 
-> **Importante:** en un libro de tus carpetas, el botón **Eliminar** de la ficha no borra el archivo: lo
-> archiva. Para borrar el archivo, ve a **Ajustes › Libros archivados** ([§4.9.5](#495-libros-archivados)).
+> **Importante:** en un libro de tus carpetas, **Archivar** no borra el archivo. Para borrarlo, ve a
+> **Ajustes › Libros archivados** ([§4.9.5](#495-libros-archivados)).
 
 #### 4.2.6. Series
 
@@ -962,7 +962,7 @@ Lanna distingue entre sacar un libro de la vista y borrar algo de verdad.
 
 | Acción | Dónde | El archivo del libro | Progreso, marcadores, subrayados, notas | Tiempo de lectura (estadísticas) | Favorito, serie, colecciones | Se recupera |
 |---|---|---|---|---|---|---|
-| **Archivar** | Menú del libro; **Eliminar** en **Detalles** de un libro de carpeta | Se queda | Se conservan | Se conserva | Se conservan | Sí: **Deshacer** (solo desde el menú) o **Restaurar** |
+| **Archivar** | Menú del libro o **Detalles** de un libro de carpeta | Se queda | Se conservan | Se conserva | Se conservan | Sí: **Deshacer** o **Restaurar** |
 | **Archivar serie** | Ventana de la serie | Se quedan | Se conservan | Se conserva | Se conservan | Sí: **Deshacer** o **Restaurar** |
 | **Quitar carpeta** | **Ajustes › Carpetas de la biblioteca** | Se quedan | Se borran | Se borra | Se borran | No (solo con un respaldo previo, [§4.11](#411-respaldar-tu-progreso-y-llevarlo-a-otro-dispositivo)) |
 | **Eliminar del dispositivo** | **Ajustes › Libros archivados** | Se borra | Se borran | Se borra | Se borran | No |
@@ -1249,10 +1249,6 @@ Lanna los trata como un solo libro (tienen el mismo contenido) y muestra uno.
 
 Archívalo y luego, en **Ajustes › Libros archivados**, toca **Eliminar del dispositivo**
 ([§4.9.5](#495-libros-archivados)). Lanna no borra archivos desde ningún otro lugar.
-
-**El botón Eliminar de Detalles no borró el archivo.**
-
-En los libros de tus carpetas, ese botón archiva el libro. Ver la pregunta anterior.
 
 **Marqué un libro como terminado y no sale en el filtro Terminados.**
 

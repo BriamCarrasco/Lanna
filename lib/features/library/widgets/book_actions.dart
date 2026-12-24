@@ -124,24 +124,11 @@ Future<void> showBookMenu(
     case 'delete':
       final deleted = await confirmDeleteBook(context, ref, book);
       if (deleted && context.mounted) {
-        final archived = book.folderId != null;
-        final repo = ref.read(bookRepositoryProvider);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              archived
-                  ? context.l10n.bookArchived(book.title)
-                  : context.l10n.bookDeleted(book.title),
-            ),
-            persist: false,
-            duration: const Duration(seconds: 5),
-            action: archived
-                ? SnackBarAction(
-                    label: context.l10n.undo,
-                    onPressed: () => unawaited(repo.restoreBook(book.id)),
-                  )
-                : null,
-          ),
+        announceBookRemoved(
+          messenger: ScaffoldMessenger.of(context),
+          l10n: context.l10n,
+          repo: ref.read(bookRepositoryProvider),
+          book: book,
         );
       }
   }

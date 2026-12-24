@@ -66,6 +66,30 @@ Future<bool> confirmDeleteBook(
   return true;
 }
 
+void announceBookRemoved({
+  required ScaffoldMessengerState messenger,
+  required AppLocalizations l10n,
+  required BookRepository repo,
+  required Book book,
+}) {
+  final archived = book.folderId != null;
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(
+        archived ? l10n.bookArchived(book.title) : l10n.bookDeleted(book.title),
+      ),
+      persist: false,
+      duration: const Duration(seconds: 5),
+      action: archived
+          ? SnackBarAction(
+              label: l10n.undo,
+              onPressed: () => unawaited(repo.restoreBook(book.id)),
+            )
+          : null,
+    ),
+  );
+}
+
 class BookDetailsDialog extends ConsumerWidget {
   const BookDetailsDialog({super.key, required this.book});
 
@@ -168,17 +192,31 @@ class BookDetailsDialog extends ConsumerWidget {
                   TextButton(
                     onPressed: () async {
                       final navigator = Navigator.of(context);
+                      final messenger = ScaffoldMessenger.of(context);
+                      final l10n = context.l10n;
+                      final repo = ref.read(bookRepositoryProvider);
                       final deleted = await confirmDeleteBook(
                         context,
                         ref,
                         book,
                       );
-                      if (deleted) navigator.pop();
+                      if (!deleted) return;
+                      navigator.pop();
+                      announceBookRemoved(
+                        messenger: messenger,
+                        l10n: l10n,
+                        repo: repo,
+                        book: book,
+                      );
                     },
                     style: TextButton.styleFrom(
                       foregroundColor: LannaColors.accentStrong,
                     ),
-                    child: Text(context.l10n.delete),
+                    child: Text(
+                      book.folderId != null
+                          ? context.l10n.archive
+                          : context.l10n.delete,
+                    ),
                   ),
                   const Spacer(),
                   TextButton(
