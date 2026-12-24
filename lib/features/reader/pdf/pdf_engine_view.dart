@@ -18,6 +18,7 @@ class PdfEngineView extends FixedLayoutEngine {
     required this.document,
     required super.callbacks,
     super.initialLocator,
+    super.initialPercent,
     super.initialRtl,
   });
 

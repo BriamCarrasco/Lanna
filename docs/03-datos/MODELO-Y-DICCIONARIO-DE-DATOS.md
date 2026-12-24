@@ -419,7 +419,7 @@ Depende del motor que abre el libro.
 - `<capítulo>` es el índice en el *spine* del EPUB, desde 0. `<desplazamiento>` es la posición del carácter dentro del texto del capítulo.
 - `<n>` es el número de página, desde 1. Con dos páginas por pantalla se guarda la primera.
 - Los rectángulos del PDF van normalizados al tamaño de la página (de 0 a 1), con 4 decimales; hay uno por línea subrayada.
-- Un localizador que no se puede interpretar se ignora: EPUB abre en el porcentaje guardado y PDF o cómic abren en la página 1 (`pageFromLocator`).
+- Si el localizador falta o no se puede interpretar, todos los formatos abren en el porcentaje guardado. En PDF y cómic la página es `ceil(porcentaje × páginas)`, la misma cuenta que el salto a un porcentaje (`FixedLayoutEngineState.initialPage`); sin porcentaje, la página 1.
 
 ### 6.8. Idioma (`reader_prefs.language`)
 
@@ -619,6 +619,6 @@ Importar el mismo archivo dos veces no cambia nada la segunda vez (prueba `gana 
 
 ### 10.5. Posibles problemas observados
 
-- **PDF o cómic emparejado solo por título.** El progreso llega sin localizador, y los motores de PDF y cómic ignoran el porcentaje (`_preparePdf` y `_prepareComic` en `reader_screen.dart` descartan `initialPercent`): el libro abre en la página 1 aunque la biblioteca muestre el porcentaje importado, y al abrirlo se guarda la posición de la página 1 encima. *En revisión*: no se ejecutó.
+- **PDF o cómic emparejado solo por título.** El progreso llega sin localizador. Antes, los motores de PDF y cómic ignoraban el porcentaje: el libro abría en la página 1 y guardaba esa posición encima. Corregido: abren en la página que corresponde al porcentaje importado (prueba en `test/reader/fixed_layout_test.dart`).
 - **Subrayados largos de PDF.** El localizador de un subrayado de PDF guarda un rectángulo por línea (unos 28 caracteres cada uno). A partir de unas 18 líneas supera los 512 caracteres que acepta la importación, y ese subrayado se descarta sin contarse como entrada no válida. *En revisión*: deducido del formato, no se ejecutó.
 - **Serie separada.** Un libro separado de su serie tiene `series = ''`. La importación descarta los textos vacíos, así que esa separación no viaja.

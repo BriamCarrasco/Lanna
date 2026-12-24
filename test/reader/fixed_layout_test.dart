@@ -92,6 +92,22 @@ void main() {
     expect(find.text('Página 3 de 3'), findsOneWidget);
   });
 
+  readerTest('con solo un porcentaje guardado, como tras importar el progreso, '
+      'abre en esa altura y no lo pisa', (tester, h) async {
+    await h.seedComic(pages: _pages, percent: 1);
+    await h.pumpReader(tester, id: 'comic');
+    await settleReader(tester, rounds: 4);
+
+    expect(find.text('Página 3 de 3'), findsOneWidget);
+
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 900)),
+    );
+    await settleReader(tester, rounds: 4);
+    final progreso = await h.db.readProgress('comic');
+    expect(progreso?.percent, greaterThan(2 / 3));
+  });
+
   readerTest('en pantalla ancha muestra páginas dobles', (tester, h) async {
     await h.db.saveReaderPrefs(
       const ReaderSettings().copyWith(columns: 'double').toCompanion(),

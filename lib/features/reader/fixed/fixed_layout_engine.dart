@@ -23,11 +23,13 @@ abstract class FixedLayoutEngine extends StatefulWidget {
     super.key,
     required this.callbacks,
     this.initialLocator,
+    this.initialPercent,
     this.initialRtl,
   });
 
   final ReaderEngineCallbacks callbacks;
   final String? initialLocator;
+  final double? initialPercent;
   final bool? initialRtl;
 }
 
@@ -60,6 +62,17 @@ abstract class FixedLayoutEngineState<W extends FixedLayoutEngine>
   void onPageChanged() {}
 
   int get currentPage => _first;
+
+  int get initialPage {
+    final fromLocator = pageFromLocator(widget.initialLocator);
+    if (fromLocator != null) return fromLocator;
+    final percent = widget.initialPercent;
+    if (percent == null || percent <= 0) return 1;
+    return _pageAt(percent);
+  }
+
+  int _pageAt(double percentage) =>
+      (percentage.clamp(0.0, 1.0) * pageCount).ceil();
 
   List<int> get visiblePages => _pagesOf(_spreadIndex);
 
@@ -110,7 +123,7 @@ abstract class FixedLayoutEngineState<W extends FixedLayoutEngine>
     }
     _starts = null;
     setState(() {
-      _first = _align(pageFromLocator(widget.initialLocator) ?? 1);
+      _first = _align(initialPage);
       _ready = true;
     });
     widget.callbacks.onReady?.call(this);
@@ -269,7 +282,7 @@ abstract class FixedLayoutEngineState<W extends FixedLayoutEngine>
 
   @override
   Future<void> goToPercentage(double percentage) async {
-    _go((percentage * pageCount).ceil());
+    _go(_pageAt(percentage));
   }
 
   @override

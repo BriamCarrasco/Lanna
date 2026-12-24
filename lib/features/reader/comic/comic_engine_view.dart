@@ -16,6 +16,7 @@ class ComicEngineView extends FixedLayoutEngine {
     required this.archive,
     required super.callbacks,
     super.initialLocator,
+    super.initialPercent,
     super.initialRtl,
   });
 
@@ -45,7 +46,7 @@ class _ComicEngineViewState extends FixedLayoutEngineState<ComicEngineView> {
 
   @override
   Future<void> prepare() async {
-    final start = pageFromLocator(widget.initialLocator) ?? 1;
+    final start = initialPage;
     await _probe(start, start + 2, notify: false);
     unawaited(_probeAround(start));
   }

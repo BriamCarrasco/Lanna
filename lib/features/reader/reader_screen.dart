@@ -588,28 +588,36 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       return null;
     }
     _pdfDocument = document;
-    return (ReaderEngineCallbacks callbacks, String? locator, double? _) =>
-        PdfEngineView(
-          key: ValueKey(widget.bookId),
-          document: document,
-          initialLocator: locator,
-          initialRtl: rtl,
-          callbacks: callbacks,
-        );
+    return (
+      ReaderEngineCallbacks callbacks,
+      String? locator,
+      double? percent,
+    ) => PdfEngineView(
+      key: ValueKey(widget.bookId),
+      document: document,
+      initialLocator: locator,
+      initialPercent: percent,
+      initialRtl: rtl,
+      callbacks: callbacks,
+    );
   }
 
   Future<_EngineBuilder?> _prepareComic(SourceSpec spec, bool? rtl) async {
     final extractDir = await _extractDir();
     final archive = await ComicArchive.open(spec, cacheDir: extractDir.path);
     _comicArchive = archive;
-    return (ReaderEngineCallbacks callbacks, String? locator, double? _) =>
-        ComicEngineView(
-          key: ValueKey(widget.bookId),
-          archive: archive,
-          initialLocator: locator,
-          initialRtl: rtl,
-          callbacks: callbacks,
-        );
+    return (
+      ReaderEngineCallbacks callbacks,
+      String? locator,
+      double? percent,
+    ) => ComicEngineView(
+      key: ValueKey(widget.bookId),
+      archive: archive,
+      initialLocator: locator,
+      initialPercent: percent,
+      initialRtl: rtl,
+      callbacks: callbacks,
+    );
   }
 
   Future<String?> _askPassword() async {

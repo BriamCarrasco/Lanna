@@ -247,6 +247,7 @@ extension ReaderHarnessX on ReaderHarness {
     String? comicInfo,
     List<int>? bytes,
     String? locator,
+    double percent = 0,
     Map<String, List<int>> images = const {},
   }) async {
     final file = File(p.join(root.path, '$id.cbz'))
@@ -262,8 +263,8 @@ extension ReaderHarnessX on ReaderHarness {
         format: BookFormat.comic,
       ),
     );
-    if (locator != null) {
-      await db.saveProgress(bookId: id, percent: 0, locator: locator);
+    if (percent > 0 || locator != null) {
+      await db.saveProgress(bookId: id, percent: percent, locator: locator);
     }
     return id;
   }
