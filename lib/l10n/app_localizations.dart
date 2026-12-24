@@ -1763,8 +1763,14 @@ abstract class AppLocalizations {
   /// No description provided for @scanFolderFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo revisar la carpeta: {error}'**
-  String scanFolderFailed(String error);
+  /// **'No se pudo revisar la carpeta. Inténtalo de nuevo.'**
+  String get scanFolderFailed;
+
+  /// No description provided for @scanFolderUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo revisar la carpeta: no se pudo leer. Comprueba que siga conectada.'**
+  String get scanFolderUnreadable;
 
   /// No description provided for @volumesOutOfSeries.
   ///

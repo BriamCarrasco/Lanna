@@ -1052,9 +1052,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String scanFolderFailed(String error) {
-    return 'No se pudo revisar la carpeta: $error';
-  }
+  String get scanFolderFailed =>
+      'No se pudo revisar la carpeta. Inténtalo de nuevo.';
+
+  @override
+  String get scanFolderUnreadable =>
+      'No se pudo revisar la carpeta: no se pudo leer. Comprueba que siga conectada.';
 
   @override
   String volumesOutOfSeries(String volumes) {

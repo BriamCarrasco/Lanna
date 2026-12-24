@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -108,8 +110,9 @@ Future<void> reportScan(
     if (report == null) return;
     messenger.showSnackBar(SnackBar(content: Text(describeScan(report, l10n))));
   } catch (e) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.scanFolderFailed('$e'))),
-    );
+    final message = e is FileSystemException
+        ? l10n.scanFolderUnreadable
+        : l10n.scanFolderFailed;
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

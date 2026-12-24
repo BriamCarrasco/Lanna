@@ -459,14 +459,8 @@
       }
     }
   },
-  "scanFolderFailed": "No se pudo revisar la carpeta: {error}",
-  "@scanFolderFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "scanFolderFailed": "No se pudo revisar la carpeta. Inténtalo de nuevo.",
+  "scanFolderUnreadable": "No se pudo revisar la carpeta: no se pudo leer. Comprueba que siga conectada.",
   "volumesOutOfSeries": "{volumes} fuera de su serie",
   "@volumesOutOfSeries": {
     "placeholders": {

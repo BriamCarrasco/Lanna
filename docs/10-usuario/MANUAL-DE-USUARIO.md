@@ -387,7 +387,7 @@ Para revisar a mano (por ejemplo, después de copiar libros nuevos a la carpeta)
 | "sin acceso a «*carpeta*»" | Lanna no pudo entrar a esa carpeta (se borró, se desconectó el disco o, en Android, se perdió el permiso). Sus libros quedan como **No disponible**. |
 | "La biblioteca está al día" | No hubo cambios. |
 
-Si la revisión falla del todo, verás "No se pudo revisar la carpeta: *detalle*".
+Si la revisión falla del todo, verás "No se pudo revisar la carpeta: no se pudo leer. Comprueba que siga conectada." o, si la causa es otra, "No se pudo revisar la carpeta. Inténtalo de nuevo."
 
 #### 4.2.4. Menú de un libro
 
@@ -1142,7 +1142,8 @@ Todos los mensajes que Lanna puede mostrarte, ordenados por dónde aparecen.
 | "*N* no encontrados" | Aviso al actualizar ([§4.2.3](#423-actualizar-la-biblioteca)) | Archivos que ya no están en su carpeta. | Si los moviste fuera de tus carpetas, devuélvelos o añade la carpeta nueva y actualiza. Conservan su progreso. |
 | "*N* no se pudieron leer" | Aviso al actualizar | Archivos dañados, vacíos, demasiado grandes o con un formato interno que Lanna no entiende. | Prueba el archivo en otro programa; si está dañado, consigue otra copia. |
 | "sin acceso a «*carpeta*»" | Aviso al actualizar | La carpeta se borró, cambió de nombre, el disco se desconectó o, en Android, se perdió el permiso. | Conecta el disco o vuelve a añadir la carpeta con **Añadir carpeta**. |
-| "No se pudo revisar la carpeta: *detalle*" | Aviso al actualizar | Falló la revisión completa. | Inténtalo de nuevo; si sigue, revisa que la carpeta exista. |
+| "No se pudo revisar la carpeta: no se pudo leer. Comprueba que siga conectada." | Aviso al actualizar | El sistema no dejó leer la carpeta (disco desconectado, permiso perdido). | Conecta el disco o vuelve a añadir la carpeta. |
+| "No se pudo revisar la carpeta. Inténtalo de nuevo." | Aviso al actualizar | Falló la revisión completa por otra causa. | Inténtalo de nuevo; si sigue, revisa que la carpeta exista. |
 | "No se encuentra «*título*» en su carpeta. Revisa la carpeta y actualiza la biblioteca." | Al tocar un libro **No disponible** | El archivo ya no está donde estaba. | Devuélvelo a su carpeta y toca **Más › Actualizar biblioteca**. |
 | "Error: *detalle*" | **Biblioteca** | Lanna no pudo cargar la biblioteca. | Cierra y vuelve a abrir Lanna. |
 

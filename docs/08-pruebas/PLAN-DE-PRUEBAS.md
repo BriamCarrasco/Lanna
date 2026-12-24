@@ -108,12 +108,12 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 
 ## 4. Inventario de pruebas
 
-55 archivos de prueba: 54 en `test/` y 1 en `integration_test/`. La columna `Tests` da dos números:
+56 archivos de prueba: 55 en `test/` y 1 en `integration_test/`. La columna `Tests` da dos números:
 
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 486 declarados (308 unitarios, 177 de widget, 1 de integración) y 540 casos (309 unitarios, 228 de widget, 3 de integración). `flutter test` ejecuta los 537 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 487 declarados (308 unitarios, 178 de widget, 1 de integración) y 541 casos (309 unitarios, 229 de widget, 3 de integración). `flutter test` ejecuta los 538 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -164,6 +164,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 | `test/library/book_cover_test.dart` | Unitaria + widget | 2 / 2 | La portada se decodifica al tamaño en que se muestra, en escalones según la pantalla. | R |
 | `test/library/book_grid_test.dart` | Unitaria + widget | 2 / 10 | La grilla no desborda a 400, 900 y 1600 px sin escalar, al 150 % y con escalado no lineal; el alto del texto crece con el escalado del sistema. | A, W |
 | `test/library/folders_screen_test.dart` | Unitaria | 4 / 4 | Vista de carpetas: subcarpetas con su total, tomos en orden natural, niveles intermedios y búsqueda en todo el árbol. | — |
+| `test/library/scan_report_test.dart` | Widget | 1 / 1 | Si la revisión de carpetas falla, el aviso es un texto propio, sin el detalle técnico de la excepción (reglas 15 y 16). | — |
 | `test/library/library_filters_test.dart` | Unitaria | 4 / 4 | Filtros de formato y estado, con los mismos umbrales que el resto de la app, y su combinación. | — |
 | `test/library/library_tabs_test.dart` | Widget | 3 / 7 | A 320, 360 y 400 px la barra tiene 4 secciones con etiqueta; en el teléfono se cambia de sección deslizando; a 1275, 1919 y 2560 px sigue la barra lateral. Puede guardar capturas. | W |
 | `test/library/scan_progress_dialog_test.dart` | Widget | 2 / 2 | El diálogo de escaneo dice cuántos libros lleva y qué archivo lee, y antes de contar dice que está buscando. | — |
@@ -313,7 +314,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (537 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (538 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 

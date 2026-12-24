@@ -1047,9 +1047,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String scanFolderFailed(String error) {
-    return 'The folder couldn\'t be checked: $error';
-  }
+  String get scanFolderFailed => 'The folder couldn\'t be checked. Try again.';
+
+  @override
+  String get scanFolderUnreadable =>
+      'The folder couldn\'t be checked: it couldn\'t be read. Make sure it\'s still connected.';
 
   @override
   String volumesOutOfSeries(String volumes) {
