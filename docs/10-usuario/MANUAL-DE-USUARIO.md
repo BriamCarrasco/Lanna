@@ -754,7 +754,7 @@ Disponible en EPUB y PDF.
    coincidencias".
 4. Toca un fragmento para ir a esa parte del libro. El panel se cierra.
 
-La búsqueda no distingue mayúsculas ni tildes. Muestra como máximo 400 coincidencias en EPUB y 200 en PDF.
+La búsqueda no distingue mayúsculas ni tildes. Muestra como máximo 400 coincidencias en EPUB y 200 en PDF; si llega a ese tope, el panel dice "Las primeras *N* coincidencias; escribe algo más concreto para ver el resto".
 
 #### 4.7.10. Dirección de lectura
 
@@ -1200,6 +1200,7 @@ error).
 | "Buscando…" | **Buscar en el libro** | Búsqueda en curso. | Espera. |
 | "Sin coincidencias" | **Buscar en el libro** | No se encontró el texto. | Revisa lo que escribiste. |
 | "Escribe al menos 2 letras" | **Buscar en el libro** | Escribiste una sola letra. | Escribe al menos dos. |
+| "Las primeras *N* coincidencias; escribe algo más concreto para ver el resto" | **Buscar en el libro** | Hay más coincidencias de las que se muestran (400 en EPUB, 200 en PDF). | Busca una frase más larga. |
 
 ### 7.5. Respaldo
 

@@ -12,6 +12,8 @@ import '../fixed/fixed_layout_engine.dart';
 import '../reader_engine.dart';
 import 'selectable_pdf_page.dart';
 
+const _searchLimit = 200;
+
 class PdfEngineView extends FixedLayoutEngine {
   const PdfEngineView({
     super.key,
@@ -51,6 +53,7 @@ class _PdfEngineViewState extends FixedLayoutEngineState<PdfEngineView>
   @override
   ReaderCapabilities get capabilities => const ReaderCapabilities(
     searchable: true,
+    searchLimit: _searchLimit,
     selectable: true,
     directional: true,
   );
@@ -131,7 +134,7 @@ class _PdfEngineViewState extends FixedLayoutEngineState<PdfEngineView>
       }
       final foldedText = foldForSearch(text);
       var from = 0;
-      while (hits.length < 200) {
+      while (hits.length < _searchLimit) {
         final at = foldedText.indexOf(folded, from);
         if (at < 0) break;
         final start = math.max(0, at - 48);
@@ -146,7 +149,7 @@ class _PdfEngineViewState extends FixedLayoutEngineState<PdfEngineView>
         );
         from = at + folded.length;
       }
-      if (hits.length >= 200) break;
+      if (hits.length >= _searchLimit) break;
     }
     if (!mounted || token != _searchToken) return;
     widget.callbacks.onSearchResults?.call(query, List.unmodifiable(hits));

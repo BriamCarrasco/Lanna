@@ -1688,6 +1688,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 coincidencia} other{{count} coincidencias}}'**
   String matchesCount(int count);
 
+  /// No description provided for @matchesLimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Las primeras {count} coincidencias; escribe algo más concreto para ver el resto'**
+  String matchesLimited(int count);
+
   /// No description provided for @daysCount.
   ///
   /// In es, this message translates to:

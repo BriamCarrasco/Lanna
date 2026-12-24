@@ -291,6 +291,7 @@ preguntar el formato:
 |---|---|---|---|---|
 | `reflowable` | Sí | No | No | Fuente, tamaño, interlínea y números de página en el panel de apariencia. |
 | `searchable` | Sí | Sí | No | Botón y panel de búsqueda. |
+| `searchLimit` | 400 | 200 | 0 | Tope de coincidencias; al llegar a él, el panel dice que muestra solo las primeras. |
 | `selectable` | Sí | Sí | No | Declarada; la pantalla no la consulta (la selección llega por `onTextSelected`). |
 | `bookFontAvailable` / `bookFontUnsupported` | Según el libro | No | No | Opción de fuente del libro o aviso de formato de fuente no soportado. |
 | `directional` | No (la dirección sale del libro) | Sí | Sí | Selector de dirección de lectura (derecha a izquierda), guardado por libro en `books.readingDirection`. |

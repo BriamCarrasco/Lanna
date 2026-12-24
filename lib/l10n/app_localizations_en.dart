@@ -927,6 +927,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String matchesLimited(int count) {
+    return 'The first $count matches; type something more specific to see the rest';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

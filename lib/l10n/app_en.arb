@@ -265,6 +265,7 @@
   "scanMissing": "{count, plural, =1{1 not found} other{{count} not found}}",
   "scanFailed": "{count, plural, =1{1 couldn't be read} other{{count} couldn't be read}}",
   "matchesCount": "{count, plural, =1{1 match} other{{count} matches}}",
+  "matchesLimited": "The first {count} matches; type something more specific to see the rest",
   "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
   "finishedBooksCount": "{count, plural, =1{1 book finished} other{{count} books finished}}",
   "backupUpToDate": "{count, plural, =1{1 book already up to date} other{{count} books already up to date}}",

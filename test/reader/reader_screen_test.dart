@@ -268,6 +268,35 @@ void main() {
     expect(find.text('Sin coincidencias'), findsNothing);
   });
 
+  readerTest('si las coincidencias llegan al tope, el panel lo dice', (
+    tester,
+    h,
+  ) async {
+    await h.seedBook(
+      chapters: ['<p>${List.filled(500, 'gato').join(' ')}</p>'],
+    );
+    await h.pumpReader(tester);
+    await abrirBusqueda(tester);
+    final field = find.descendant(
+      of: find.byType(SearchPanel),
+      matching: find.byType(EditableText),
+    );
+
+    await tester.enterText(field, 'gato');
+    await tester.runAsync(
+      () => tester.testTextInput.receiveAction(TextInputAction.search),
+    );
+    final limited = find.textContaining('Las primeras');
+    for (var i = 0; i < 40 && limited.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+
+    expect(limited, findsOneWidget);
+  });
+
   readerTest('los controles y paneles del lector tienen nombre', (
     tester,
     h,

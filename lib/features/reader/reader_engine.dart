@@ -90,6 +90,7 @@ class ReaderCapabilities {
   const ReaderCapabilities({
     this.reflowable = false,
     this.searchable = false,
+    this.searchLimit = 0,
     this.selectable = false,
     this.bookFontAvailable = false,
     this.bookFontUnsupported = false,
@@ -98,6 +99,7 @@ class ReaderCapabilities {
 
   final bool reflowable;
   final bool searchable;
+  final int searchLimit;
   final bool selectable;
   final bool bookFontAvailable;
   final bool bookFontUnsupported;

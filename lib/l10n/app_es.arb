@@ -363,6 +363,14 @@
       }
     }
   },
+  "matchesLimited": "Las primeras {count} coincidencias; escribe algo más concreto para ver el resto",
+  "@matchesLimited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "daysCount": "{count, plural, =1{1 día} other{{count} días}}",
   "@daysCount": {
     "placeholders": {

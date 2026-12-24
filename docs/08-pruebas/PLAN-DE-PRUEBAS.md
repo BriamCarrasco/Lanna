@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 484 declarados (308 unitarios, 175 de widget, 1 de integración) y 538 casos (309 unitarios, 226 de widget, 3 de integración). `flutter test` ejecuta los 535 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 485 declarados (308 unitarios, 176 de widget, 1 de integración) y 539 casos (309 unitarios, 227 de widget, 3 de integración). `flutter test` ejecuta los 536 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -177,7 +177,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 | `test/reader/page_canvas_test.dart` | Widget | 1 / 1 | Cada fragmento pintado cabe en el alto que midió el paginador. | P |
 | `test/reader/page_counts_test.dart` | Unitaria | 10 / 10 | Número de página exacto (regla 41): sin los capítulos anteriores no hay número; con todo contado da página y total; cuenta primero hacia atrás; capítulo vacío cuenta como una página; no restaura cuentas de otro libro; la caché por disposición guarda solo las más recientes y un archivo dañado no rompe nada. | P, H |
 | `test/reader/native_engine_test.dart` | Unitaria + widget | 57 / 57 | Motor EPUB nativo: primera página e índice, avanzar y retroceder entre capítulos, restaurar la posición, porcentaje monótono, `goToPercentage`, selección con desplazamientos exactos, cambiar tipografía conserva la posición, CFI antiguos y `href` del índice, búsqueda en todos los capítulos, resaltados, capítulo actual, navegación por anclas, RTL con dos columnas, marcador de lista, tiempo restante, no pagina de fondo durante la animación (regla 37), libera memoria de capítulos lejanos, estrechar el hueco conserva la posición, un ajuste que no toca la composición no repagina (regla 39), capítulo ilegible avisa, número de página real y estable, reabrir no retrocede. | P, H, R |
-| `test/reader/reader_screen_test.dart` | Widget | 20 / 26 | Pantalla de lectura completa: abre y pinta, libro inexistente o EPUB corrupto avisa, cada animación (curl, deslizar, fundido) superpone su transición y no anima hacia atrás en la primera página, sin animación no se superpone nada, pasar página guarda el progreso, reabrir vuelve al capítulo, marcador, bloqueo de pantalla, panel Aa y búsqueda caben a 360 y 600 px, buscar una sola letra pide más letras, controles con nombre, uso con teclado (panel Aa, búsqueda, Enter oculta los controles sin dejarles foco, Esc cierra el panel y luego vuelve a la biblioteca). | A, W, H |
+| `test/reader/reader_screen_test.dart` | Widget | 21 / 27 | Pantalla de lectura completa: abre y pinta, libro inexistente o EPUB corrupto avisa, cada animación (curl, deslizar, fundido) superpone su transición y no anima hacia atrás en la primera página, sin animación no se superpone nada, pasar página guarda el progreso, reabrir vuelve al capítulo, marcador, bloqueo de pantalla, panel Aa y búsqueda caben a 360 y 600 px, buscar una sola letra pide más letras, al llegar al tope de coincidencias el panel lo dice, controles con nombre, uso con teclado (panel Aa, búsqueda, Enter oculta los controles sin dejarles foco, Esc cierra el panel y luego vuelve a la biblioteca). | A, W, H |
 | `test/reader/fixed_layout_test.dart` | Widget | 15 / 15 | Cómics en la misma pantalla de lectura: pasar página guarda el progreso, curl en cómic, sin animación en los extremos, reabrir en la página guardada, abrir en el porcentaje guardado cuando no hay localizador (progreso importado) sin pisarlo, páginas dobles en pantalla ancha, páginas apaisadas, manga RTL, la dirección elegida manda sobre `ComicInfo`, cambio de dirección desde Apariencia, un EPUB no ofrece cambiar la dirección (regla 40) y un CBZ dañado muestra un error. | P, H |
 | `test/reader/reader_frame_cost_test.dart` | Widget | 3 / 3 | Coste por frame (regla 37): el arrastre no reconstruye la página bajo la transición (como mucho una vez en 12 frames), el deslizado mueve la página entrante frame a frame, y el capítulo vecino se prepara en reposo, no durante el giro. | R |
 | `test/reader/page_curl_test.dart` | Unitaria + widget | 13 / 13 | Controlador del paso de página: anima si hay página de salida, no solapa dos giros, el arrastre completado o cancelado deja la página correcta, deshacer espera al avance lento, deslizado y fundido mueven lo que deben, y cada ajuste de animación tiene su transición. | R |
@@ -313,7 +313,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (535 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (536 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 

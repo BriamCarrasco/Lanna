@@ -21,6 +21,8 @@ import 'page_canvas.dart';
 import 'page_counts.dart';
 import 'paginator.dart';
 
+const _searchLimit = 400;
+
 class NativeEpubView extends StatefulWidget {
   const NativeEpubView({
     super.key,
@@ -125,6 +127,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
   ReaderCapabilities get capabilities => ReaderCapabilities(
     reflowable: true,
     searchable: true,
+    searchLimit: _searchLimit,
     selectable: true,
     bookFontAvailable: widget.source.bookFontFamily != null,
     bookFontUnsupported: widget.source.bookFontUnsupported,
@@ -723,7 +726,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
 
       final haystack = document.text.toLowerCase();
       var from = 0;
-      while (hits.length < 400) {
+      while (hits.length < _searchLimit) {
         final at = haystack.indexOf(lower, from);
         if (at < 0) break;
         hits.add(
@@ -735,7 +738,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
         from = at + needle.length;
       }
       if (borrowed && chapter != _chapter) widget.source.release(chapter);
-      if (hits.length >= 400) break;
+      if (hits.length >= _searchLimit) break;
       await Future<void>.delayed(Duration.zero);
     }
 

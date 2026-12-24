@@ -1272,6 +1272,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       hits: _searchHits,
       busy: _searchBusy,
       query: _searchQuery,
+      limit: _caps.searchLimit,
       onSubmit: _runSearch,
       onSelect: (hit) => _jumpTo(hit.cfi),
       onClose: () => _updatePanels(() => _showSearch = false),

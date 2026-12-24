@@ -15,6 +15,7 @@ class SearchPanel extends StatefulWidget {
     required this.hits,
     required this.busy,
     required this.query,
+    required this.limit,
     required this.onSubmit,
     required this.onSelect,
     required this.onClose,
@@ -24,6 +25,7 @@ class SearchPanel extends StatefulWidget {
   final List<SearchHit> hits;
   final bool busy;
   final String query;
+  final int limit;
   final ValueChanged<String> onSubmit;
   final ValueChanged<SearchHit> onSelect;
   final VoidCallback onClose;
@@ -163,6 +165,7 @@ class _SearchPanelState extends State<SearchPanel> {
     }
     final n = widget.hits.length;
     if (n == 0) return context.l10n.noMatches;
+    if (n >= widget.limit) return context.l10n.matchesLimited(n);
     return context.l10n.matchesCount(n);
   }
 
