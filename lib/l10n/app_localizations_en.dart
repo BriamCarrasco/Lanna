@@ -314,7 +314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteBookBody =>
-      'It will be removed from the library and the imported file will be deleted, along with its progress and bookmarks. This can\'t be undone.';
+      'It will be removed from the library and the imported file will be deleted, along with its progress, bookmarks, highlights, reading time, favorite, series and its place in your collections. This can\'t be undone.';
 
   @override
   String get notStarted => 'Not started';
@@ -644,7 +644,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeFolderBody =>
-      'Its books will no longer appear in the library, along with their progress, bookmarks and highlights. The files aren\'t touched.';
+      'Its books, archived ones included, will leave the library along with their progress, bookmarks, highlights, reading time, favorites, series and their place in your collections. The files aren\'t touched, but if you add the folder again, the books start from scratch.';
 
   @override
   String get noFolderHint =>
@@ -1231,12 +1231,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteFromDeviceBody(String file) {
-    return 'The file “$file” will be deleted and removed from Lanna along with its progress, bookmarks, highlights and reading time. This can\'t be undone.';
+    return 'The file “$file” will be deleted and removed from Lanna along with its progress, bookmarks, highlights, reading time, favorite, series and its place in your collections. This can\'t be undone.';
   }
 
   @override
   String deleteFromFolderBody(String file, String folder) {
-    return 'The file “$file” will be deleted from the folder “$folder” and removed from Lanna along with its progress, bookmarks, highlights and reading time. This can\'t be undone.';
+    return 'The file “$file” will be deleted from the folder “$folder” and removed from Lanna along with its progress, bookmarks, highlights, reading time, favorite, series and its place in your collections. This can\'t be undone.';
   }
 
   @override

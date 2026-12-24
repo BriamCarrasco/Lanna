@@ -887,8 +887,9 @@ se ve también la ruta de cada una.
 
 1. Toca **Quitar carpeta** (la `×` junto a la carpeta). No está disponible mientras Lanna revisa tus
    carpetas.
-2. Lanna pregunta "¿Quitar «*carpeta*»?": "Sus libros dejarán de aparecer en la biblioteca, junto con su
-   progreso, marcadores y subrayados. Los archivos no se tocan."
+2. Lanna pregunta "¿Quitar «*carpeta*»?": "Sus libros, también los archivados, saldrán de la biblioteca
+   junto con su progreso, marcadores, subrayados, tiempo de lectura, favoritos, series y su lugar en tus
+   colecciones. Los archivos no se tocan, pero si vuelves a añadir la carpeta, los libros empiezan de cero."
 3. Toca **Quitar** (o **Cancelar**).
 
 En Android, quitar la carpeta también le devuelve a Android el permiso que le diste a Lanna sobre ella.
@@ -917,10 +918,11 @@ Sin libros archivados: "No hay libros archivados". **Cerrar** cierra la ventana.
 1. Archiva el libro ([§4.2.4](#424-menú-de-un-libro)).
 2. En **Libros archivados**, toca **Eliminar del dispositivo** junto al libro.
 3. Lanna pregunta "¿Eliminar «*título*» del dispositivo?" y dice qué archivo borra: "Se borrará el archivo
-   «*archivo*» de la carpeta «*carpeta*» y se quitará de Lanna junto con su progreso, marcadores, subrayados
-   y tiempo de lectura. No se puede deshacer." Si Lanna no conoce la carpeta, el texto omite esa parte: "Se
-   borrará el archivo «*archivo*» y se quitará de Lanna junto con su progreso, marcadores, subrayados y
-   tiempo de lectura. No se puede deshacer."
+   «*archivo*» de la carpeta «*carpeta*» y se quitará de Lanna junto con su progreso, marcadores, subrayados,
+   tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer." Si Lanna no conoce
+   la carpeta, el texto omite esa parte: "Se borrará el archivo «*archivo*» y se quitará de Lanna junto con su
+   progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se
+   puede deshacer."
 4. Toca **Eliminar** (o **Cancelar**).
 
 **Resultado:** "«*título*» eliminado del dispositivo".
@@ -971,8 +973,9 @@ Lanna nunca borra un archivo por un gesto (como deslizar): siempre hay un botón
 Sobre los libros importados antiguos: las primeras versiones de Lanna copiaban cada libro dentro de la
 app. Si tienes alguno así, su menú dice **Eliminar** en vez de **Archivar**. Al pedirlo, Lanna pregunta
 "¿Eliminar «*título*»?" ("Se quitará de la biblioteca y se borrará el archivo importado, junto con su
-progreso y marcadores. No se puede deshacer.") y, al confirmar, muestra "«*título*» eliminado". Además
-del progreso y los marcadores, también se borran sus subrayados, notas, tiempo de lectura y colecciones.
+progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se
+puede deshacer.") y, al confirmar, muestra "«*título*» eliminado". Las notas van con los subrayados y
+también se borran.
 Si ese mismo libro aparece en una de tus carpetas, Lanna lo enlaza con el archivo de la carpeta y borra la
 copia interna sola, sin perder nada.
 

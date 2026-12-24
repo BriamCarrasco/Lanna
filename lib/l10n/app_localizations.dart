@@ -695,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteBookBody.
   ///
   /// In es, this message translates to:
-  /// **'Se quitará de la biblioteca y se borrará el archivo importado, junto con su progreso y marcadores. No se puede deshacer.'**
+  /// **'Se quitará de la biblioteca y se borrará el archivo importado, junto con su progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer.'**
   String get deleteBookBody;
 
   /// No description provided for @notStarted.
@@ -1343,7 +1343,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeFolderBody.
   ///
   /// In es, this message translates to:
-  /// **'Sus libros dejarán de aparecer en la biblioteca, junto con su progreso, marcadores y subrayados. Los archivos no se tocan.'**
+  /// **'Sus libros, también los archivados, saldrán de la biblioteca junto con su progreso, marcadores, subrayados, tiempo de lectura, favoritos, series y su lugar en tus colecciones. Los archivos no se tocan, pero si vuelves a añadir la carpeta, los libros empiezan de cero.'**
   String get removeFolderBody;
 
   /// No description provided for @noFolderHint.
@@ -1979,13 +1979,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteFromDeviceBody.
   ///
   /// In es, this message translates to:
-  /// **'Se borrará el archivo «{file}» y se quitará de Lanna junto con su progreso, marcadores, subrayados y tiempo de lectura. No se puede deshacer.'**
+  /// **'Se borrará el archivo «{file}» y se quitará de Lanna junto con su progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer.'**
   String deleteFromDeviceBody(String file);
 
   /// No description provided for @deleteFromFolderBody.
   ///
   /// In es, this message translates to:
-  /// **'Se borrará el archivo «{file}» de la carpeta «{folder}» y se quitará de Lanna junto con su progreso, marcadores, subrayados y tiempo de lectura. No se puede deshacer.'**
+  /// **'Se borrará el archivo «{file}» de la carpeta «{folder}» y se quitará de Lanna junto con su progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer.'**
   String deleteFromFolderBody(String file, String folder);
 
   /// No description provided for @removeFolderTitle.

@@ -315,7 +315,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteBookBody =>
-      'Se quitará de la biblioteca y se borrará el archivo importado, junto con su progreso y marcadores. No se puede deshacer.';
+      'Se quitará de la biblioteca y se borrará el archivo importado, junto con su progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer.';
 
   @override
   String get notStarted => 'Sin empezar';
@@ -649,7 +649,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeFolderBody =>
-      'Sus libros dejarán de aparecer en la biblioteca, junto con su progreso, marcadores y subrayados. Los archivos no se tocan.';
+      'Sus libros, también los archivados, saldrán de la biblioteca junto con su progreso, marcadores, subrayados, tiempo de lectura, favoritos, series y su lugar en tus colecciones. Los archivos no se tocan, pero si vuelves a añadir la carpeta, los libros empiezan de cero.';
 
   @override
   String get noFolderHint =>
@@ -1236,12 +1236,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String deleteFromDeviceBody(String file) {
-    return 'Se borrará el archivo «$file» y se quitará de Lanna junto con su progreso, marcadores, subrayados y tiempo de lectura. No se puede deshacer.';
+    return 'Se borrará el archivo «$file» y se quitará de Lanna junto con su progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer.';
   }
 
   @override
   String deleteFromFolderBody(String file, String folder) {
-    return 'Se borrará el archivo «$file» de la carpeta «$folder» y se quitará de Lanna junto con su progreso, marcadores, subrayados y tiempo de lectura. No se puede deshacer.';
+    return 'Se borrará el archivo «$file» de la carpeta «$folder» y se quitará de Lanna junto con su progreso, marcadores, subrayados, tiempo de lectura, favorito, serie y su lugar en tus colecciones. No se puede deshacer.';
   }
 
   @override

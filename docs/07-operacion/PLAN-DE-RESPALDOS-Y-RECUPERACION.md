@@ -226,7 +226,7 @@ Todo lo de esta sección es *Propuesto* o *En revisión*: no describe lo que la 
 | Riesgo | Por qué importa | Mejora propuesta |
 |---|---|---|
 | No hay copias automáticas ni recordatorios | Quien nunca exporta pierde todo al desinstalar en Android o al perder el dispositivo | Recordar exportar cada cierto tiempo, o guardar una copia automática del archivo de progreso en una carpeta que elija el usuario |
-| **Quitar carpeta** es irreversible y borra en cascada | Un toque confundido con «dejar de ver» borra todo el historial de esos libros | Ofrecer exportar antes de quitar, y completar el aviso con sesiones y colecciones (regla 36) |
+| **Quitar carpeta** es irreversible y borra en cascada | Un toque confundido con «dejar de ver» borra todo el historial de esos libros | Ofrecer exportar antes de quitar. El aviso ya nombra todo lo que se borra (regla 36) |
 | El archivo de progreso no lleva preferencias ni dirección de lectura | Al cambiar de dispositivo hay que volver a configurar todo | Añadirlas en una versión 3 del formato |
 | Subrayados de PDF de muchas líneas | Su localizador supera los 512 caracteres que acepta la importación y se descartan sin aviso (*En revisión*) | Subir el límite para subrayados, o contarlos como entradas no válidas |
 | La carpeta Documentos de Windows puede estar sincronizada con OneDrive | La base quedaría dentro de una carpeta sincronizada. Si dos equipos usan la misma cuenta, el mismo archivo SQLite podría pisarse (*No verificable*: no se probó) | Guardar la base en `%APPDATA%` (cambio de ubicación con migración de archivo) |
