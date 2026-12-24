@@ -208,7 +208,7 @@ void main() {
   test(
     'watchContinueReading: empezados y no terminados, por recencia',
     () async {
-      for (final id in ['a', 'b', 'c', 'sin-empezar']) {
+      for (final id in ['a', 'b', 'c', 'd', 'sin-empezar']) {
         await db.upsertBook(sampleBook(id));
       }
       Future<void> progress(String id, double pct, DateTime at) => db
@@ -223,6 +223,9 @@ void main() {
       await progress('a', 0.2, DateTime(2026, 1, 1));
       await progress('b', 0.5, DateTime(2026, 3, 1));
       await progress('c', 0.999, DateTime(2026, 6, 1));
+      await progress('d', 0.3, DateTime(2026, 7, 1));
+      await db.setFinished('c', finished: true);
+      await db.setFinished('d', finished: true);
 
       final list = await db.watchContinueReading().first;
       expect(list.map((e) => e.book.id), ['b', 'a']);

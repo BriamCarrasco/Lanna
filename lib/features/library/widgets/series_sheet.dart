@@ -109,7 +109,7 @@ class _SeriesSheetState extends ConsumerState<SeriesSheet> {
         ref.watch(progressByBookProvider).valueOrNull ??
         const <String, double>{};
     final volumes = volumesOf(library, seriesKey);
-    final finished = volumes.where((b) => (progress[b.id] ?? 0) >= 0.99).length;
+    final finished = volumes.where((b) => b.finishedAt != null).length;
     final size = MediaQuery.sizeOf(context);
     final narrow = size.width < 600;
 

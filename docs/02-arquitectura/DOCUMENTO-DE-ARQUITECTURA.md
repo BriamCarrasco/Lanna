@@ -239,7 +239,7 @@ muestra "El libro no está en la biblioteca" en lugar de abrir el lector.
 | Componente (ruta) | Qué hace | Depende de |
 |---|---|---|
 | `book_repository.dart` (`BookRepository`) | Fachada que usan las pantallas: carpetas, escaneo, apertura de archivos, progreso, marcadores, subrayados, colecciones, archivar, borrar, exportar e importar progreso. | `AppDatabase`, `FolderAccess`, `LibraryScanner`, `ProgressTransfer` |
-| `local/app_database.dart`, `local/tables.dart` | Esquema Drift (versión 20), migraciones incrementales en `onUpgrade`, `PRAGMA foreign_keys = ON`, consultas. | Drift |
+| `local/app_database.dart`, `local/tables.dart` | Esquema Drift (versión 21), migraciones incrementales en `onUpgrade`, `PRAGMA foreign_keys = ON`, consultas. | Drift |
 | `library/folder_access.dart` | Abstracción `FolderAccess` (`pick`, `list`, `open`, `delete`, `release`) con dos implementaciones: `dart:io` y SAF. Entrega `OpenedFile` con un `SourceSpec` (ruta o descriptor). | `file_picker`, canal `lanna/saf` |
 | `library/library_scanner.dart` | Recorre las carpetas, reconoce libros por ruta, tamaño y fecha o por huella, añade, reubica y marca como no disponibles. | `fingerprint.dart`, `book_metadata.dart`, `series.dart` |
 | `library/book_metadata.dart` | Título, autor, serie y portada de cada formato; `openPdfDocument` (ruta o descriptor). | `epub/`, `comic/`, `pdfrx` |
@@ -413,7 +413,7 @@ Los datos viven en el dispositivo (§4). El paso a paso, la firma y la verificac
 
 ### 8.1. Modelo de datos (resumen)
 
-Nueve tablas Drift en `lib/data/local/tables.dart`, esquema versión 20 con migraciones incrementales desde la 1:
+Nueve tablas Drift en `lib/data/local/tables.dart`, esquema versión 21 con migraciones incrementales desde la 1:
 
 - `LibraryFolders` (carpetas elegidas) → `Books` (un libro por archivo; `folderId` con `ON DELETE CASCADE`).
 - De cada libro cuelgan, en cascada: `ReadingProgress` (una fila), `Bookmarks`, `Highlights`, `CollectionEntries` y

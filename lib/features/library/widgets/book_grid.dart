@@ -137,7 +137,7 @@ class LibraryGridSliver extends StatelessWidget {
             book: book,
             onMenu: onMenu,
             progress: switch (progress[book.id]) {
-              final p? when p > 0 && p < 0.99 => p,
+              final p? when p > 0 && book.finishedAt == null => p,
               _ => null,
             },
           ),

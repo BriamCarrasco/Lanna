@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lanna/data/local/app_database.dart';
 import 'package:lanna/data/models/book_format.dart';
@@ -35,18 +36,21 @@ void main() {
     expect(filters.matches(pdf, null), isFalse);
   });
 
-  test('el estado usa los mismos umbrales que el resto de la app', () {
-    bool read(ReadFilter f, double? p) =>
-        LibraryFilters(read: f).matches(epub, p);
+  test('terminado lo decide la marca, no el porcentaje', () {
+    final marked = epub.copyWith(finishedAt: Value(DateTime(2026, 5)));
+    bool read(ReadFilter f, double? p, {Book? book}) =>
+        LibraryFilters(read: f).matches(book ?? epub, p);
 
     expect(read(ReadFilter.unread, null), isTrue);
     expect(read(ReadFilter.unread, 0), isTrue);
     expect(read(ReadFilter.unread, 0.01), isFalse);
+    expect(read(ReadFilter.unread, 0, book: marked), isFalse);
     expect(read(ReadFilter.reading, 0.5), isTrue);
-    expect(read(ReadFilter.reading, 0.99), isFalse);
-    expect(read(ReadFilter.finished, 0.99), isTrue);
-    expect(read(ReadFilter.finished, 1), isTrue);
-    expect(read(ReadFilter.finished, 0.5), isFalse);
+    expect(read(ReadFilter.reading, 0.999), isTrue);
+    expect(read(ReadFilter.reading, 0.5, book: marked), isFalse);
+    expect(read(ReadFilter.finished, 0.5, book: marked), isTrue);
+    expect(read(ReadFilter.finished, 0, book: marked), isTrue);
+    expect(read(ReadFilter.finished, 0.999), isFalse);
   });
 
   test('formato y estado se combinan', () {

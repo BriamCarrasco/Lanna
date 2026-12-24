@@ -205,6 +205,37 @@ void main() {
     expect(await columns(db, 'books'), contains('finished_at'));
   });
 
+  test(
+    'de v20 a v21 los libros leídos hasta el final quedan terminados',
+    () async {
+      final db = await atSchema(20);
+      addTearDown(db.close);
+      for (final id in ['leido', 'a-medias', 'marcado']) {
+        await db.customStatement(
+          'INSERT INTO books '
+          '(id, title, file_path, format, added_at, available, hidden) '
+          "VALUES ('$id', '$id', '/libros/$id.epub', 'epub', 0, 1, 0)",
+        );
+      }
+      final read = DateTime(2026, 3, 4);
+      await db.saveProgress(bookId: 'leido', percent: 0.995);
+      await db.customStatement(
+        'UPDATE reading_progress SET updated_at = ? WHERE book_id = ?',
+        [read.millisecondsSinceEpoch ~/ 1000, 'leido'],
+      );
+      await db.saveProgress(bookId: 'a-medias', percent: 0.5);
+      await db.saveProgress(bookId: 'marcado', percent: 1);
+      final marked = DateTime(2025, 1, 2);
+      await db.updateBook('marcado', BooksCompanion(finishedAt: Value(marked)));
+
+      await db.migration.onUpgrade(Migrator(db), 20, 21);
+
+      expect((await db.findBook('leido'))?.finishedAt, read);
+      expect((await db.findBook('a-medias'))?.finishedAt, isNull);
+      expect((await db.findBook('marcado'))?.finishedAt, marked);
+    },
+  );
+
   test('una base ya en la versión actual no se toca', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

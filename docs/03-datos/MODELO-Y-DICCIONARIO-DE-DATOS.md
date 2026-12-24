@@ -1,6 +1,6 @@
 # Modelo y diccionario de datos — Lanna
 
-**Versión documentada:** `0.1.0+1` (sin versiones publicadas todavía) · **Esquema:** `schemaVersion` 20
+**Versión documentada:** `0.1.0+1` (sin versiones publicadas todavía) · **Esquema:** `schemaVersion` 21
 
 Estado actual de la base de datos local de Lanna (SQLite, a través de Drift), reconstruido desde las 9 tablas de `lib/data/local/tables.dart`, el código generado `lib/data/local/app_database.g.dart` y los 18 bloques de migración de `onUpgrade` (no hay bloque para la versión 4) en `lib/data/local/app_database.dart` (de la versión 1 a la 20). Cubre también los datos que viven fuera de la base (portadas, caché, conteo de páginas) y el formato del archivo de progreso que exporta la app.
 
@@ -213,7 +213,7 @@ Un libro de la biblioteca: dónde está su archivo, sus metadatos y su estado. C
 | `series` | `TEXT` | Sí | — | Serie del libro. Nulo = sin serie; cadena vacía = el usuario separó el libro de su serie y el escaneo no la vuelve a deducir. Solo agrupa en PDF y cómics (`BookFormat.hasSeries`) |
 | `added_at` | `INTEGER` (fecha) | No | `currentDateAndTime` | Cuándo entró en la biblioteca. Ordena la biblioteca (más recientes primero) |
 | `last_opened_at` | `INTEGER` (fecha) | Sí | — | Última vez que se abrió en el lector |
-| `finished_at` | `INTEGER` (fecha) | Sí | — | Cuándo se terminó; nulo = no terminado |
+| `finished_at` | `INTEGER` (fecha) | Sí | — | Cuándo se terminó; nulo = no terminado. Es lo único que decide si un libro está terminado: filtros, **Seguir leyendo**, barra de progreso y recuento de series |
 
 **Claves foráneas:** `folder_id` → `library_folders.id` (`ON DELETE CASCADE`).
 **Índices y restricciones:** PK (`id`). `CHECK ("available" IN (0, 1))`, `CHECK ("hidden" IN (0, 1))`.
@@ -241,7 +241,7 @@ La última posición leída de cada libro. Una fila por libro como máximo. Clas
 |---|---|---|---|---|
 | `book_id` | `TEXT` | No | — | PK y FK → `books.id` (`ON DELETE CASCADE`) |
 | `locator` | `TEXT` | Sí | — | Posición exacta, con el formato del motor del libro (§6.7). Nulo si solo se conoce el porcentaje (por ejemplo, tras importar progreso de otra edición) |
-| `percent` | `REAL` | No | `0` | Avance de 0 a 1. Desde `0.99` el libro cuenta como terminado en filtros y en **Seguir leyendo** (`finishedThreshold` en `lib/features/library/library_filters.dart`) |
+| `percent` | `REAL` | No | `0` | Avance de 0 a 1. No decide si el libro está terminado (eso es `books.finished_at`) |
 | `chapter_index` | `INTEGER` | Sí | — | EPUB: índice del capítulo en el *spine* (desde 0). PDF y cómics: número de la primera página visible menos 1 |
 | `updated_at` | `INTEGER` (fecha) | No | `currentDateAndTime` | Cuándo se guardó. Ordena **Seguir leyendo** y decide qué lectura gana al importar (§10.4) |
 
@@ -460,7 +460,7 @@ Las rutas de `books.cover_path` y `books.file_path` son absolutas. Si la base se
 
 ### 9.1. Historial de migraciones
 
-`schemaVersion` = 20. Las migraciones son incrementales dentro de un único `onUpgrade`: cada bloque `if (from < N)` lleva la base a la versión N. No hay `onCreate` propio: una instalación nueva crea el esquema actual completo con `createAll`.
+`schemaVersion` = 21. Las migraciones son incrementales dentro de un único `onUpgrade`: cada bloque `if (from < N)` lleva la base a la versión N. No hay `onCreate` propio: una instalación nueva crea el esquema actual completo con `createAll`.
 
 | Versión | Cambio | Paso en `onUpgrade` |
 |---|---|---|
@@ -484,6 +484,7 @@ Las rutas de `books.cover_path` y `books.file_path` son absolutas. Si la base se
 | 18 | `books.finished_at`, `reader_prefs.daily_goal_minutes`; se crea `reading_sessions` | `from < 18` |
 | 19 | `reader_prefs.language` | `from < 19` |
 | 20 | `reader_prefs.stats_view` | `from < 20` |
+| 21 | Sin cambios de esquema: los libros con `reading_progress.percent >= 0.99` y sin `finished_at` reciben `finished_at = reading_progress.updated_at` | `from < 21` |
 
 Las columnas nuevas siempre llegan con su valor por defecto o con nulo, así que ninguna migración pierde datos existentes (regla 36 de AGENTS.md).
 
@@ -493,7 +494,7 @@ Las columnas nuevas siempre llegan con su valor por defecto o con nulo, así que
 
 `test/data/migration_test.dart` tiene 10 pruebas (*Observado*; no se ejecutaron para este documento). Simula versiones antiguas quitando columnas y tablas del esquema actual (`atSchema`) y prueba la subida desde las versiones 9, 12, 13, 14, 16, 17 y 19, más el caso de una base ya en la versión actual. *La versión más antigua que se prueba es la 9*: no hay prueba que suba desde la 1 a la 8.
 
-`onUpgrade` no mira el argumento `to`: siempre aplica todos los bloques hasta la versión actual. Por eso una prueba como `de v17 a v18` en realidad sube hasta la 20 (y comprueba `language`, que llega en la 19). En la app no cambia nada, porque `to` siempre es `schemaVersion`.
+`onUpgrade` no mira el argumento `to`: siempre aplica todos los bloques hasta la versión actual. Por eso una prueba como `de v17 a v18` en realidad sube hasta la 21 (y comprueba `language`, que llega en la 19). En la app no cambia nada, porque `to` siempre es `schemaVersion`.
 
 ### 9.3. Particularidades y preguntas abiertas
 

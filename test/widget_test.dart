@@ -225,6 +225,7 @@ void main() {
       );
     }
     await db.saveProgress(bookId: 'Novela leída', percent: 1);
+    await db.setFinished('Novela leída', finished: true);
     await db.saveProgress(bookId: 'Novela a medias', percent: 0.4);
 
     await _pumpApp(tester, db);
@@ -439,6 +440,7 @@ void main() {
       ),
     );
     await db.saveProgress(bookId: 'n1', percent: 1);
+    await db.setFinished('n1', finished: true);
 
     await _pumpApp(tester, db);
 

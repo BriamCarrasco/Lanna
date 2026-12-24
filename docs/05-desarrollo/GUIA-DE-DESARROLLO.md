@@ -300,7 +300,7 @@ Los textos tutean y son directos y breves, como el resto de la app. Si el texto 
 
 ### 6.4. Añadir una tabla o una columna
 
-La base de datos usa Drift. Hoy está en `schemaVersion` 20 (`lib/data/local/app_database.dart`), con migraciones incrementales desde la versión 1 en `onUpgrade`. Ejemplo real: el mismo commit `ea7ba75` pasó de la versión 19 a la 20 para añadir la columna `stats_view`:
+La base de datos usa Drift. Hoy está en `schemaVersion` 21 (`lib/data/local/app_database.dart`), con migraciones incrementales desde la versión 1 en `onUpgrade`. Ejemplo real: el mismo commit `ea7ba75` pasó de la versión 19 a la 20 para añadir la columna `stats_view`:
 
 1. **Tabla:** en `lib/data/local/tables.dart`, añade la columna o la clase de la tabla. Una columna nueva lleva un valor por defecto o es anulable, para que las filas que ya existen sigan siendo válidas:
 

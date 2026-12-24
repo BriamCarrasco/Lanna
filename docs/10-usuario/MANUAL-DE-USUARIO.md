@@ -297,7 +297,7 @@ Es la pantalla con la que abre Lanna. Resume lo que estás leyendo y lo último 
 
 Si todavía no empezaste ningún libro, arriba verás "Elige un libro para empezar a leer."
 
-Un libro sale de **Inicio** cuando llegas al final (99 % o más) o cuando lo archivas.
+Un libro sale de **Inicio** cuando está terminado (llegaste a la última página o lo marcaste con **Marcar como terminado**) o cuando lo archivas.
 
 **Estado vacío:** si tu biblioteca no tiene libros, **Inicio** muestra la bienvenida ([§3.1](#31-elegir-la-carpeta-de-tus-libros)). Si ya
 elegiste una carpeta pero no tiene libros, verás "No encontramos libros en tus carpetas" con el texto
@@ -356,12 +356,11 @@ sección, la búsqueda se borra.
 
 | Estado | Incluye |
 |---|---|
-| **Sin empezar** | Libros que no has abierto o en los que no avanzaste. |
-| **Leyendo** | Libros empezados que no llegaron al final. |
-| **Terminados** | Libros en los que llegaste al 99 % o más. |
+| **Sin empezar** | Libros que no has abierto o en los que no avanzaste, y que no están terminados. |
+| **Leyendo** | Libros empezados que no están terminados. |
+| **Terminados** | Libros terminados: llegaste a la última página o los marcaste con **Marcar como terminado**. |
 
-> **Nota:** **Terminados** se basa en hasta dónde leíste, no en **Marcar como terminado**. Un libro que
-> marcaste a mano sin llegar al final no aparece en ese filtro.
+> **Nota:** **Marcar como no terminado** saca el libro de **Terminados** aunque lo hayas leído entero.
 
 Los filtros, el orden y la vista duran mientras estés en **Biblioteca**. Al salir, vuelven a **Todos**,
 **Recientes** y cuadrícula.
@@ -399,7 +398,7 @@ Mantén presionado un libro (o haz clic derecho) en **Biblioteca**, **Favoritos*
 | **Abrir** | Abre el libro en el lector. |
 | **Detalles** | Abre la ficha del libro ([§4.2.5](#425-detalles-de-un-libro)). |
 | **Añadir a favoritos** / **Quitar de favoritos** | Lo pone o lo quita de **Favoritos**. |
-| **Marcar como terminado** / **Marcar como no terminado** | Guarda o borra la fecha en que lo terminaste. Esa fecha aparece en **Detalles** y cuenta en los libros terminados del año en **Estadísticas**. No mueve tu posición en el libro. |
+| **Marcar como terminado** / **Marcar como no terminado** | Guarda o borra la fecha en que lo terminaste. Decide si el libro está en **Terminados** o en **Leyendo** y en **Inicio**, aparece en **Detalles** y cuenta en los libros terminados del año en **Estadísticas**. No mueve tu posición en el libro. |
 | **Añadir a colección** | Abre la lista de colecciones para marcar en cuáles está ([§4.5.3](#453-añadir-un-libro-a-una-colección-desde-su-menú)). |
 | **Serie…** | Solo PDF y cómics. Pone el libro en una serie, la cambia o lo saca ([§4.2.6](#426-series)). |
 | **Seleccionar** | Solo PDF y cómics, en **Biblioteca**. Empieza a seleccionar tomos con este ya marcado ([§4.2.7](#427-seleccionar-varios-tomos)). |
@@ -1261,11 +1260,6 @@ Lanna los trata como un solo libro (tienen el mismo contenido) y muestra uno.
 
 Archívalo y luego, en **Ajustes › Libros archivados**, toca **Eliminar del dispositivo**
 ([§4.9.5](#495-libros-archivados)). Lanna no borra archivos desde ningún otro lugar.
-
-**Marqué un libro como terminado y no sale en el filtro Terminados.**
-
-El filtro **Terminados** cuenta los libros que leíste hasta el final. **Marcar como terminado** guarda la
-fecha y cuenta para **Estadísticas**, pero no cambia tu posición ([§4.2.2](#422-filtros)).
 
 **No veo los botones de fuente, tamaño o interlínea.**
 

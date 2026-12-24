@@ -3,8 +3,6 @@ import '../../data/local/app_database.dart';
 import '../../data/models/book_format.dart';
 import '../../l10n/l10n.dart';
 
-const finishedThreshold = 0.99;
-
 enum FormatFilter {
   all,
   epub,
@@ -55,12 +53,13 @@ class LibraryFilters {
       FormatFilter.comic => book.format == BookFormat.comic,
     };
     if (!formatOk) return false;
-    final value = progress ?? 0;
+    final started = (progress ?? 0) > 0;
+    final finished = book.finishedAt != null;
     return switch (read) {
       ReadFilter.all => true,
-      ReadFilter.unread => value <= 0,
-      ReadFilter.reading => value > 0 && value < finishedThreshold,
-      ReadFilter.finished => value >= finishedThreshold,
+      ReadFilter.unread => !started && !finished,
+      ReadFilter.reading => started && !finished,
+      ReadFilter.finished => finished,
     };
   }
 }

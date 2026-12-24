@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -108,6 +108,14 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 20) {
         await m.addColumn(readerPrefs, readerPrefs.statsView);
+      }
+      if (from < 21) {
+        await customStatement(
+          'UPDATE books SET finished_at = '
+          '(SELECT updated_at FROM reading_progress WHERE book_id = books.id) '
+          'WHERE finished_at IS NULL AND id IN '
+          '(SELECT book_id FROM reading_progress WHERE percent >= 0.99)',
+        );
       }
     },
     beforeOpen: (details) async {
@@ -235,10 +243,7 @@ class AppDatabase extends _$AppDatabase {
               readingProgress.bookId.equalsExp(books.id),
             ),
           ])
-          ..where(
-            readingProgress.percent.isSmallerThanValue(0.99) &
-                books.hidden.equals(false),
-          )
+          ..where(books.finishedAt.isNull() & books.hidden.equals(false))
           ..orderBy([OrderingTerm.desc(readingProgress.updatedAt)])
           ..limit(limit);
 
