@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 489 declarados (310 unitarios, 178 de widget, 1 de integración) y 543 casos (311 unitarios, 229 de widget, 3 de integración). `flutter test` ejecuta los 540 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 490 declarados (311 unitarios, 178 de widget, 1 de integración) y 544 casos (312 unitarios, 229 de widget, 3 de integración). `flutter test` ejecuta los 541 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -148,7 +148,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 | `test/data/woff_test.dart` | Unitaria | 7 / 7 | Conversión WOFF a sfnt: tablas intactas y alineadas; lo que no es WOFF, un WOFF truncado o uno cuyas tablas pasan del límite se rechazan sin lanzar. | H |
 | `test/data/image_dimensions_test.dart` | Unitaria | 7 / 7 | Lee el tamaño de PNG, JPEG (también progresivo), GIF y WebP sin decodificar; un archivo que no es imagen no tiene tamaño. | H |
 | `test/data/comic_book_test.dart` | Unitaria | 14 / 15 | Cómics: orden natural de páginas, `ComicInfo` (título con serie y número, manga RTL, XML roto), filtro de ocultas y `__MACOSX`, lectura por página de CBZ sin extraer y en paralelo, borrado de extracciones antiguas, mensajes claros para un archivo que no es cómic, un ZIP dañado o sin imágenes, CBR RAR4 y RAR5 con libarchive, y detección ZIP/RAR por firma. Los dos casos CBR se saltan si libarchive no carga en el equipo (ver [§7](#7-cobertura)). | H |
-| `test/data/app_database_test.dart` | Unitaria | 10 / 10 | Repositorio Drift: alta de libros, orden de la biblioteca, una fila de progreso por libro, borrado en cascada de progreso, marcadores, subrayados y colecciones, separar una serie y deshacerlo, archivar en lote y revertir, y "seguir leyendo" (empezados y sin la marca de terminado, por recencia). | M |
+| `test/data/app_database_test.dart` | Unitaria | 11 / 11 | Repositorio Drift: alta de libros, orden de la biblioteca, una fila de progreso por libro, borrado en cascada de progreso, marcadores, subrayados y colecciones, separar una serie y deshacerlo, archivar en lote y revertir, un libro archivado no se ve ni cuenta en sus colecciones hasta restaurarlo, y "seguir leyendo" (empezados y sin la marca de terminado, por recencia). | M |
 | `test/data/migration_test.dart` | Unitaria | 11 / 11 | Migraciones de esquema (regla 18): de v9 a la actual (cae la tabla muerta `book_locations`, llegan las columnas nuevas), sin la tabla muerta no revienta, las tablas vivas siguen ahí, y los pasos v12→v13, v13→v14 (los libros siguen), v14→v15, v16→v17, v17→v18, v19→v20 y v20→v21 (los libros leídos hasta el final sin marca quedan terminados con la fecha de su última lectura); una base en la versión actual no se toca. | M |
 | `test/data/import_dedupe_test.dart` | Unitaria | 4 / 4 | Huella de contenido: distingue contenidos y coincide en copias, en archivos grandes mira tamaño, inicio y final, la migración recalcula las huellas y `findBookByHash` encuentra el libro ya importado. | M |
 | `test/data/library_scanner_test.dart` | Unitaria | 18 / 18 | Biblioteca desde carpetas: libros de subcarpetas, reescanear no duplica, mover o renombrar conserva el progreso, un libro editado en su sitio sigue siendo el mismo (progreso, título nuevo, sin la copia descomprimida vieja), archivo que desaparece queda no disponible y vuelve, libro importado antes pasa a la carpeta, carpeta que ya no existe, quitar la carpeta no toca los archivos, archivar oculta y no vuelve, eliminar borra el archivo, si no se puede borrar el libro sigue archivado, series de cómics y PDF, portadas grandes se achican una vez, una copia idéntica en otra carpeta no roba el lugar, elegir dos veces la misma carpeta no la duplica. | M |
@@ -314,7 +314,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (540 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (541 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 

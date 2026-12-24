@@ -169,6 +169,28 @@ void main() {
     },
   );
 
+  test('un libro archivado no se ve ni cuenta en sus colecciones hasta restaurarlo', () async {
+    await db.upsertBook(sampleBook('a'));
+    await db.upsertBook(sampleBook('b'));
+    await db.createCollection('c1', 'Pendientes');
+    await db.addBookToCollection('c1', 'a');
+    await db.addBookToCollection('c1', 'b');
+
+    await db.setHidden(['a'], hidden: true);
+
+    expect((await db.watchCollections().first).single.bookCount, 1);
+    expect((await db.watchCollectionBooks('c1').first).map((x) => x.id), ['b']);
+    expect(await db.watchCollectionIdsForBook('a').first, {'c1'});
+
+    await db.setHidden(['a'], hidden: false);
+
+    expect((await db.watchCollections().first).single.bookCount, 2);
+    expect(
+      (await db.watchCollectionBooks('c1').first).map((x) => x.id),
+      containsAll(['a', 'b']),
+    );
+  });
+
   test('separar una serie se deshace con los valores originales', () async {
     await db.upsertBook(sampleBook('a').copyWith(series: const Value('Akira')));
     await db.upsertBook(sampleBook('b').copyWith(series: const Value('akira')));

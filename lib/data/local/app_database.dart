@@ -383,12 +383,15 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Stream<List<CollectionWithCount>> watchCollections() {
-    final count = collectionEntries.bookId.count();
+    final count = collectionEntries.bookId.count(
+      filter: books.hidden.equals(false),
+    );
     final query = select(collections).join([
       leftOuterJoin(
         collectionEntries,
         collectionEntries.collectionId.equalsExp(collections.id),
       ),
+      leftOuterJoin(books, books.id.equalsExp(collectionEntries.bookId)),
     ]);
     query
       ..addColumns([count])
@@ -435,7 +438,10 @@ class AppDatabase extends _$AppDatabase {
               collectionEntries.bookId.equalsExp(books.id),
             ),
           ])
-          ..where(collectionEntries.collectionId.equals(collectionId))
+          ..where(
+            collectionEntries.collectionId.equals(collectionId) &
+                books.hidden.equals(false),
+          )
           ..orderBy([OrderingTerm.desc(collectionEntries.addedAt)]);
     return query.watch().map(
       (rows) => rows.map((r) => r.readTable(books)).toList(),

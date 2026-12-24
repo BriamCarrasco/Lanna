@@ -531,6 +531,9 @@ colecciones.
 
 La lista muestra cada colección con cuántos libros tiene ("*N* colecciones" arriba). Toca una para verla.
 
+Los libros archivados no se ven ni cuentan en sus colecciones, pero no pierden su sitio: al restaurarlos
+vuelven a ellas.
+
 **Estado vacío:** "Aún no tienes colecciones", con "Sirven para agrupar libros a tu manera: una saga, lo que
 tienes pendiente, lo que quieres releer." y el botón **Nueva colección**. Si buscas y nada coincide:
 "Ninguna colección coincide con la búsqueda".
@@ -904,7 +907,7 @@ puedes eliminarlos del dispositivo."
 
 Cada libro muestra su carpeta y su ruta. Junto a cada uno:
 
-- **Restaurar**: vuelve a la biblioteca con todo lo que tenía.
+- **Restaurar**: vuelve a la biblioteca y a sus colecciones con todo lo que tenía.
 - **Eliminar del dispositivo** (el icono de papelera): borra el archivo de tu carpeta.
 
 Sin libros archivados: "No hay libros archivados". **Cerrar** cierra la ventana.

@@ -208,7 +208,7 @@ Un libro de la biblioteca: dónde está su archivo, sus metadatos y su estado. C
 | `relative_path` | `TEXT` | Sí | — | Ruta del archivo relativa a su carpeta, con `/`. Es la clave con la que el escaneo reconoce un archivo sin recalcular la huella |
 | `file_modified` | `INTEGER` | Sí | — | Fecha de modificación del archivo, en milisegundos desde 1970 (no en segundos, a diferencia de las columnas de fecha) |
 | `available` | `INTEGER` (bool) | No | `1` | `0` si el último escaneo no encontró el archivo. `CHECK ("available" IN (0, 1))` |
-| `hidden` | `INTEGER` (bool) | No | `0` | `1` = archivado por el usuario: no aparece en la biblioteca pero conserva todo. `CHECK ("hidden" IN (0, 1))` |
+| `hidden` | `INTEGER` (bool) | No | `0` | `1` = archivado por el usuario: no aparece en la biblioteca, en **Favoritos** ni dentro de sus colecciones (ni cuenta en su número de libros), pero conserva todo, también su lugar en `collection_entries`. `CHECK ("hidden" IN (0, 1))` |
 | `favorited_at` | `INTEGER` (fecha) | Sí | — | Cuándo se marcó como favorito; nulo = no es favorito |
 | `series` | `TEXT` | Sí | — | Serie del libro. Nulo = sin serie; cadena vacía = el usuario separó el libro de su serie y el escaneo no la vuelve a deducir. Solo agrupa en PDF y cómics (`BookFormat.hasSeries`) |
 | `added_at` | `INTEGER` (fecha) | No | `currentDateAndTime` | Cuándo entró en la biblioteca. Ordena la biblioteca (más recientes primero) |
