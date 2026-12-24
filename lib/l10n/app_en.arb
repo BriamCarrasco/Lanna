@@ -53,6 +53,8 @@
   "addBooks": "Add books",
   "renameCollection": "Rename collection",
   "deleteCollection": "Delete collection",
+  "deleteCollectionTitle": "Delete the collection “{name}”?",
+  "deleteCollectionBody": "The collection will be deleted. Its books aren't touched: they stay in the library with everything they had. This can't be undone.",
   "emptyCollection": "This collection is empty",
   "emptyCollectionHint": "Add books from here or from any book's menu.",
   "booksInCollection": "Books in the collection",

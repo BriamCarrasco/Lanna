@@ -416,6 +416,18 @@ abstract class AppLocalizations {
   /// **'Eliminar colección'**
   String get deleteCollection;
 
+  /// No description provided for @deleteCollectionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la colección «{name}»?'**
+  String deleteCollectionTitle(String name);
+
+  /// No description provided for @deleteCollectionBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrará la colección. Sus libros no se tocan: siguen en la biblioteca con todo lo suyo. No se puede deshacer.'**
+  String get deleteCollectionBody;
+
   /// No description provided for @emptyCollection.
   ///
   /// In es, this message translates to:

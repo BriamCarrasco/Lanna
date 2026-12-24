@@ -159,6 +159,7 @@ class CollectionScreen extends ConsumerWidget {
                 onSubmit: (n) => repo.renameCollection(collectionId, n),
               );
             } else if (value == 'delete') {
+              if (!await _confirmDeleteCollection(context, name)) return;
               await repo.deleteCollection(collectionId);
               if (context.mounted) context.go('/collections');
             }
@@ -280,6 +281,32 @@ class _AddBooksDialog extends ConsumerWidget {
       ],
     );
   }
+}
+
+Future<bool> _confirmDeleteCollection(BuildContext context, String name) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: LannaColors.surfaceHigh,
+      title: Text(context.l10n.deleteCollectionTitle(name)),
+      content: Text(context.l10n.deleteCollectionBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: LannaColors.danger,
+            foregroundColor: LannaColors.surface,
+          ),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(context.l10n.delete),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }
 
 Future<void> promptName(

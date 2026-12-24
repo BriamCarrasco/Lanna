@@ -53,6 +53,15 @@
   "addBooks": "Añadir libros",
   "renameCollection": "Renombrar colección",
   "deleteCollection": "Eliminar colección",
+  "deleteCollectionTitle": "¿Eliminar la colección «{name}»?",
+  "@deleteCollectionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCollectionBody": "Se borrará la colección. Sus libros no se tocan: siguen en la biblioteca con todo lo suyo. No se puede deshacer.",
   "emptyCollection": "Esta colección está vacía",
   "emptyCollectionHint": "Añade libros desde aquí o desde el menú de cualquier libro.",
   "booksInCollection": "Libros en la colección",

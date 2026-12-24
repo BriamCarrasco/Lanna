@@ -171,6 +171,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteCollection => 'Delete collection';
 
   @override
+  String deleteCollectionTitle(String name) {
+    return 'Delete the collection “$name”?';
+  }
+
+  @override
+  String get deleteCollectionBody =>
+      'The collection will be deleted. Its books aren\'t touched: they stay in the library with everything they had. This can\'t be undone.';
+
+  @override
   String get emptyCollection => 'This collection is empty';
 
   @override

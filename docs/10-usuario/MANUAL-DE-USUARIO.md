@@ -557,8 +557,9 @@ Dentro de una colección:
 libro." y **Añadir libros**. Si no tienes libros en la biblioteca, la ventana de añadir muestra "La
 biblioteca está vacía".
 
-> **Importante:** **Eliminar colección** la borra al instante, sin pedir confirmación ni ofrecer deshacer.
-> Los libros no se tocan: solo se pierde la agrupación.
+> **Importante:** **Eliminar colección** pregunta antes "¿Eliminar la colección «*nombre*»?": "Se borrará la
+> colección. Sus libros no se tocan: siguen en la biblioteca con todo lo suyo. No se puede deshacer." Toca
+> **Eliminar** (o **Cancelar**). Solo se pierde la agrupación.
 
 #### 4.5.3. Añadir un libro a una colección desde su menú
 

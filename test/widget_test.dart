@@ -610,6 +610,58 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   });
 
+  testWidgets(
+    'una colección se elimina solo tras confirmar y sus libros quedan',
+    (tester) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.upsertBook(
+        BooksCompanion.insert(
+          id: 'a',
+          title: 'Rayuela',
+          filePath: '/a.epub',
+          format: BookFormat.epub,
+        ),
+      );
+      await db.createCollection('c1', 'Favoritos del verano');
+      await db.addBookToCollection('c1', 'a');
+
+      await _pumpApp(tester, db);
+      GoRouter.of(tester.element(find.byType(LibraryShell)))
+          .go('/collections/c1');
+      await tester.pumpAndSettle();
+
+      Future<void> pedirEliminar() async {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Eliminar colección'));
+        await tester.pumpAndSettle();
+      }
+
+      await pedirEliminar();
+      expect(
+        find.text('¿Eliminar la colección «Favoritos del verano»?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(await tester.runAsync(() => db.findCollection('c1')), isNotNull);
+
+      await pedirEliminar();
+      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(await tester.runAsync(() => db.findCollection('c1')), isNull);
+      expect(await tester.runAsync(() => db.findBook('a')), isNotNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 50));
+    },
+  );
+
   testWidgets('las series se renombran, se fusionan y se separan a mano', (
     tester,
   ) async {
