@@ -703,7 +703,7 @@ páginas; mientras tanto, la barra muestra el porcentaje.
 
 #### 4.7.6. Índice, marcadores y notas
 
-Toca **Índice**. Se abre un panel lateral con tres pestañas:
+Toca **Índice**. Se abre un panel lateral con tres pestañas (en un cómic, dos: no tiene **Notas**, porque en sus páginas no se puede subrayar):
 
 | Pestaña | Muestra | Si está vacía |
 |---|---|---|

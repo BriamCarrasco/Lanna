@@ -292,7 +292,7 @@ preguntar el formato:
 | `reflowable` | Sí | No | No | Fuente, tamaño, interlínea y números de página en el panel de apariencia. |
 | `searchable` | Sí | Sí | No | Botón y panel de búsqueda. |
 | `searchLimit` | 400 | 200 | 0 | Tope de coincidencias; al llegar a él, el panel dice que muestra solo las primeras. |
-| `selectable` | Sí | Sí | No | Declarada; la pantalla no la consulta (la selección llega por `onTextSelected`). |
+| `selectable` | Sí | Sí | No | La pestaña **Notas** del índice solo aparece si el motor permite seleccionar (la selección en sí llega por `onTextSelected`). |
 | `bookFontAvailable` / `bookFontUnsupported` | Según el libro | No | No | Opción de fuente del libro o aviso de formato de fuente no soportado. |
 | `directional` | No (la dirección sale del libro) | Sí | Sí | Selector de dirección de lectura (derecha a izquierda), guardado por libro en `books.readingDirection`. |
 
@@ -617,7 +617,6 @@ repositorio no registra el motivo, se dice.
 | `prepareEpub` lee el EPUB completo en memoria antes de descomprimir. | Uso de memoria alto con EPUB muy grandes. | `lib/features/reader/reader_prepare.dart` | — |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | El canal SAF expone `closeFd` y `persistedTrees`, que Dart no llama. | Código nativo sin uso. | `MainActivity.kt` | — |
-| La capacidad `selectable` se declara pero la pantalla no la consulta. | Contrato a medias. | `reader_engine.dart`, `reader_screen.dart` | — |
 | `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | — |
 
 ## 12. Diagnóstico: cómo encontrar la causa de un problema

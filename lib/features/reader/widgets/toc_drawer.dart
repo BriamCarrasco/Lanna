@@ -26,6 +26,7 @@ class TocDrawer extends StatefulWidget {
     required this.onBookmarkSelect,
     required this.onBookmarkDelete,
     required this.onClose,
+    this.showNotes = true,
     this.highlights = const [],
     this.highlightColors = const {},
     this.onHighlightSelect,
@@ -44,6 +45,7 @@ class TocDrawer extends StatefulWidget {
   final ValueChanged<Bookmark> onBookmarkSelect;
   final ValueChanged<Bookmark> onBookmarkDelete;
   final VoidCallback onClose;
+  final bool showNotes;
   final List<Highlight> highlights;
   final Map<String, Color> highlightColors;
   final ValueChanged<Highlight>? onHighlightSelect;
@@ -77,6 +79,7 @@ class _TocDrawerState extends State<TocDrawer> {
               Expanded(
                 child: _TabToggle(
                   tab: _tab,
+                  notes: widget.showNotes,
                   chrome: chrome,
                   onChanged: (t) => setState(() => _tab = t),
                 ),
@@ -347,11 +350,13 @@ class _Empty extends StatelessWidget {
 class _TabToggle extends StatelessWidget {
   const _TabToggle({
     required this.tab,
+    required this.notes,
     required this.chrome,
     required this.onChanged,
   });
 
   final _Tab tab;
+  final bool notes;
   final ReaderChrome chrome;
   final ValueChanged<_Tab> onChanged;
 
@@ -395,7 +400,7 @@ class _TabToggle extends StatelessWidget {
         children: [
           cell(context.l10n.chapters, _Tab.chapters),
           cell(context.l10n.bookmarks, _Tab.bookmarks),
-          cell(context.l10n.notes, _Tab.notes),
+          if (notes) cell(context.l10n.notes, _Tab.notes),
         ],
       ),
     );

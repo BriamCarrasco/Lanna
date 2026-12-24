@@ -26,6 +26,17 @@ void main() {
     expect(find.textContaining('palabra'), findsWidgets);
   });
 
+  readerTest('el índice de un EPUB ofrece sus notas', (tester, h) async {
+    await h.seedBook(chapters: ['<h1>Uno</h1><p>${h.words(60)}</p>']);
+    await h.pumpReader(tester);
+    await settleReader(tester, rounds: 4);
+
+    await tester.tap(find.byTooltip('Índice'));
+    await settleReader(tester, rounds: 4);
+
+    expect(find.text('Notas'), findsOneWidget);
+  });
+
   readerTest('un libro que no está en la base avisa', (tester, h) async {
     await h.pumpReader(tester, id: 'fantasma');
 

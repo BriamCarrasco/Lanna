@@ -1259,6 +1259,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       },
       onBookmarkSelect: (bookmark) => _jumpTo(bookmark.cfi),
       onBookmarkDelete: (bookmark) => repo.deleteBookmark(bookmark.id),
+      showNotes: _caps.selectable,
       highlights: _highlights,
       highlightColors: _highlightColors,
       onHighlightSelect: (h) => _jumpTo(h.cfi),

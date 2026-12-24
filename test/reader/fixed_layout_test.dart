@@ -25,6 +25,21 @@ void main() {
     expect(find.byIcon(Icons.search), findsNothing, reason: 'sin texto');
   });
 
+  readerTest('el índice de un cómic no ofrece notas, que no se pueden crear', (
+    tester,
+    h,
+  ) async {
+    await h.seedComic(pages: _pages);
+    await h.pumpReader(tester, id: 'comic');
+    await settleReader(tester, rounds: 4);
+
+    await tester.tap(find.byTooltip('Índice'));
+    await settleReader(tester, rounds: 4);
+
+    expect(find.text('Marcadores'), findsOneWidget);
+    expect(find.text('Notas'), findsNothing);
+  });
+
   readerTest('pasar página en un cómic guarda el progreso', (tester, h) async {
     await h.seedComic(pages: _pages);
     await h.pumpReader(tester, id: 'comic');
