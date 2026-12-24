@@ -701,7 +701,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
   @override
   Future<void> search(String query) async {
     final needle = query.trim();
-    if (needle.length < 2) {
+    if (needle.length < minSearchLength) {
       widget.callbacks.onSearchResults?.call(query, const []);
       return;
     }

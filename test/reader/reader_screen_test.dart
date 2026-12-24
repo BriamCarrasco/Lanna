@@ -251,6 +251,23 @@ void main() {
     });
   }
 
+  readerTest('buscar una sola letra pide más letras', (tester, h) async {
+    await h.seedBook(chapters: ['<p>${h.words(40)}</p>']);
+    await h.pumpReader(tester);
+    await abrirBusqueda(tester);
+    final field = find.descendant(
+      of: find.byType(SearchPanel),
+      matching: find.byType(EditableText),
+    );
+
+    await tester.enterText(field, 'a');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+
+    expect(find.text('Escribe al menos 2 letras'), findsOneWidget);
+    expect(find.text('Sin coincidencias'), findsNothing);
+  });
+
   readerTest('los controles y paneles del lector tienen nombre', (
     tester,
     h,

@@ -964,7 +964,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   void _runSearch(String query) {
     final trimmed = query.trim();
-    if (trimmed.length < 2) {
+    if (trimmed.length < minSearchLength) {
       setState(() {
         _searchQuery = trimmed;
         _searchHits = const [];

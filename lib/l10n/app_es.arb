@@ -170,6 +170,14 @@
   "searching": "Buscando…",
   "typeAndEnter": "Escribe y pulsa Enter",
   "noMatches": "Sin coincidencias",
+  "searchTooShort": "Escribe al menos {count} letras",
+  "@searchTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noToc": "Este libro no trae índice",
   "noBookmarks": "Sin marcadores todavía",
   "noNotes": "Sin notas todavía",

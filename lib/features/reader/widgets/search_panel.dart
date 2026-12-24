@@ -158,6 +158,9 @@ class _SearchPanelState extends State<SearchPanel> {
   String _statusLine() {
     if (widget.busy) return context.l10n.searching;
     if (widget.query.isEmpty) return context.l10n.typeAndEnter;
+    if (widget.query.length < minSearchLength) {
+      return context.l10n.searchTooShort(minSearchLength);
+    }
     final n = widget.hits.length;
     if (n == 0) return context.l10n.noMatches;
     return context.l10n.matchesCount(n);

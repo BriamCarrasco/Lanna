@@ -512,6 +512,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMatches => 'No matches';
 
   @override
+  String searchTooShort(int count) {
+    return 'Type at least $count letters';
+  }
+
+  @override
   String get noToc => 'This book has no table of contents';
 
   @override

@@ -749,7 +749,7 @@ Disponible en EPUB y PDF.
 
 1. Toca **Buscar**. Se abre el panel **Buscar en el libro**.
 2. Escribe una palabra o frase en "Palabra o frase" (al menos 2 letras) y pulsa `Enter`. Antes de buscar,
-   el panel dice "Escribe y pulsa Enter".
+   el panel dice "Escribe y pulsa Enter"; con una sola letra, "Escribe al menos 2 letras".
 3. Mientras busca, verás "Buscando…". Luego, "*N* coincidencias" y la lista de fragmentos, o "Sin
    coincidencias".
 4. Toca un fragmento para ir a esa parte del libro. El panel se cierra.
@@ -1198,7 +1198,8 @@ error).
 | "Este libro trae su fuente en un formato que Lanna todavía no puede abrir (WOFF2)." | **Apariencia** | El EPUB trae su fuente en WOFF2. | Usa **Serif** o **Sans**. |
 | "Escribe y pulsa Enter" | **Buscar en el libro** | Todavía no buscaste. | Escribe al menos 2 letras y pulsa `Enter`. |
 | "Buscando…" | **Buscar en el libro** | Búsqueda en curso. | Espera. |
-| "Sin coincidencias" | **Buscar en el libro** | No se encontró el texto (o escribiste menos de 2 letras). | Revisa lo que escribiste. |
+| "Sin coincidencias" | **Buscar en el libro** | No se encontró el texto. | Revisa lo que escribiste. |
+| "Escribe al menos 2 letras" | **Buscar en el libro** | Escribiste una sola letra. | Escribe al menos dos. |
 
 ### 7.5. Respaldo
 

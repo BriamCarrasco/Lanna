@@ -513,6 +513,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noMatches => 'Sin coincidencias';
 
   @override
+  String searchTooShort(int count) {
+    return 'Escribe al menos $count letras';
+  }
+
+  @override
   String get noToc => 'Este libro no trae índice';
 
   @override

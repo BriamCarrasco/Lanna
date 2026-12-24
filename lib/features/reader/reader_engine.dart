@@ -29,6 +29,8 @@ class ReaderLocation {
   final bool atEnd;
 }
 
+const minSearchLength = 2;
+
 class SearchHit {
   const SearchHit({required this.cfi, required this.excerpt});
 

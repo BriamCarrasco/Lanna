@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Sin coincidencias'**
   String get noMatches;
 
+  /// No description provided for @searchTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos {count} letras'**
+  String searchTooShort(int count);
+
   /// No description provided for @noToc.
   ///
   /// In es, this message translates to:

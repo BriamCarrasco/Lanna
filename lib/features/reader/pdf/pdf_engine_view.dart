@@ -115,7 +115,7 @@ class _PdfEngineViewState extends FixedLayoutEngineState<PdfEngineView>
   Future<void> search(String query) async {
     final trimmed = query.trim();
     final token = ++_searchToken;
-    if (trimmed.length < 2) {
+    if (trimmed.length < minSearchLength) {
       widget.callbacks.onSearchResults?.call(query, const []);
       return;
     }

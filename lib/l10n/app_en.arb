@@ -163,6 +163,7 @@
   "searching": "Searching…",
   "typeAndEnter": "Type and press Enter",
   "noMatches": "No matches",
+  "searchTooShort": "Type at least {count} letters",
   "noToc": "This book has no table of contents",
   "noBookmarks": "No bookmarks yet",
   "noNotes": "No notes yet",
