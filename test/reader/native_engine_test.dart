@@ -1364,6 +1364,11 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(errors, isNotEmpty, reason: 'el fallo no llegó a la pantalla');
     expect(errors.first, contains('capítulo 1'));
+    expect(
+      errors.first.split('\n'),
+      hasLength(1),
+      reason: 'el aviso no debe llevar el texto técnico del error',
+    );
   });
 
   testWidgets('si el capítulo guardado falla, cae al primero', (tester) async {

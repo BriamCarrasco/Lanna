@@ -1949,8 +1949,26 @@ abstract class AppLocalizations {
   /// No description provided for @bookOpenError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo abrir el libro\n{error}'**
-  String bookOpenError(String error);
+  /// **'No se pudo abrir el libro'**
+  String get bookOpenError;
+
+  /// No description provided for @bookOverLimits.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el libro: es demasiado grande o tiene demasiados archivos para abrirlo con seguridad'**
+  String get bookOverLimits;
+
+  /// No description provided for @bookDamaged.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el libro: el archivo está dañado o no es válido'**
+  String get bookDamaged;
+
+  /// No description provided for @bookFileUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el libro: no se pudo leer el archivo'**
+  String get bookFileUnreadable;
 
   /// No description provided for @pageRange.
   ///
@@ -2063,8 +2081,8 @@ abstract class AppLocalizations {
   /// No description provided for @comicReadFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo leer el cómic: {detail}'**
-  String comicReadFailed(String detail);
+  /// **'No se pudo leer el cómic'**
+  String get comicReadFailed;
 
   /// No description provided for @weekdayFirst.
   ///

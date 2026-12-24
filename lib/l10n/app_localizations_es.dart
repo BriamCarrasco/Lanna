@@ -1207,9 +1207,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String bookOpenError(String error) {
-    return 'No se pudo abrir el libro\n$error';
-  }
+  String get bookOpenError => 'No se pudo abrir el libro';
+
+  @override
+  String get bookOverLimits =>
+      'No se pudo abrir el libro: es demasiado grande o tiene demasiados archivos para abrirlo con seguridad';
+
+  @override
+  String get bookDamaged =>
+      'No se pudo abrir el libro: el archivo está dañado o no es válido';
+
+  @override
+  String get bookFileUnreadable =>
+      'No se pudo abrir el libro: no se pudo leer el archivo';
 
   @override
   String pageRange(int first, int last, int total) {
@@ -1301,9 +1311,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String comicReadFailed(String detail) {
-    return 'No se pudo leer el cómic: $detail';
-  }
+  String get comicReadFailed => 'No se pudo leer el cómic';
 
   @override
   String get weekdayFirst => 'L';

@@ -1169,7 +1169,10 @@ Estos mensajes aparecen en lugar de la página, con el botón **Volver**.
 | "El libro no está en la biblioteca" | El libro se quitó de la biblioteca mientras intentabas abrirlo. | Vuelve y actualiza la biblioteca. |
 | "No se encontró el archivo del libro" | El archivo ya no está o no se puede abrir (disco desconectado, permiso perdido en Android). | Revisa la carpeta y actualiza la biblioteca. |
 | "No se pudo leer la estructura del libro" | El EPUB está dañado o mal formado. | Prueba otra copia del libro. |
-| "No se pudo abrir el libro *detalle*" | Error al preparar el libro; debajo va el detalle técnico. | Prueba otra copia. Si el error se repite con un archivo sano, repórtalo ([§8](#8-solución-de-problemas-y-preguntas-frecuentes)). |
+| "No se pudo abrir el libro: es demasiado grande o tiene demasiados archivos para abrirlo con seguridad" | El libro supera los límites con los que Lanna se protege de archivos preparados para hacer daño. | Prueba otra copia o divide el libro con otro programa. |
+| "No se pudo abrir el libro: el archivo está dañado o no es válido" | El archivo está roto o no es del formato que dice su extensión. | Prueba otra copia. |
+| "No se pudo abrir el libro: no se pudo leer el archivo" | El sistema no dejó leer el archivo (disco desconectado, permiso perdido). | Revisa la carpeta y vuelve a intentarlo. |
+| "No se pudo abrir el libro" | Error inesperado al preparar el libro. | Prueba otra copia. Si el error se repite con un archivo sano, repórtalo ([§8](#8-solución-de-problemas-y-preguntas-frecuentes)). |
 | "El libro no tiene capítulos legibles" | El EPUB no trae contenido que mostrar. | Prueba otra copia. |
 | "No se pudo leer el capítulo *N*" | Un capítulo del EPUB está dañado. | Prueba otra copia del libro. |
 | "El libro no tiene páginas" | El PDF o el cómic está vacío. | Prueba otra copia. |
@@ -1179,7 +1182,7 @@ Estos mensajes aparecen en lugar de la página, con el botón **Volver**.
 | "El CBZ está dañado" | El ZIP del cómic está roto. | Prueba otra copia. |
 | "El cómic no tiene páginas" | El cómic no tiene imágenes. | Prueba otra copia. |
 | "No se puede abrir el CBR: falta libarchive en este equipo" | Lanna no encontró la biblioteca con la que lee los RAR. | En Linux, instala `libarchive` ([§2.5](#25-instalar-en-linux)). Si no, convierte el CBR a CBZ con otro programa. |
-| "No se pudo leer el cómic: *detalle*" | Error al leer el archivo del cómic. | Prueba otra copia. |
+| "No se pudo leer el cómic" | Error al leer el archivo del cómic. | Prueba otra copia. |
 | "El lector de cómics se detuvo" | El proceso que lee el cómic terminó de forma inesperada. | Vuelve a abrir el cómic. |
 | "El cómic está cerrado" | Se pidió una página después de cerrar el cómic. | Vuelve a abrirlo. |
 

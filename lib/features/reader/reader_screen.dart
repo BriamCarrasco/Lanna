@@ -23,12 +23,14 @@ import '../../data/library/book_metadata.dart';
 import '../../data/library/folder_access.dart';
 import '../../data/local/app_database.dart';
 import '../../data/models/book_format.dart';
+import '../../data/read_limits.dart';
 import '../../data/storage/random_source.dart';
 import '../../l10n/l10n.dart';
 import '../stats/reading_tracker.dart';
 import 'comic/comic_engine_view.dart';
 import 'epub_view_factory.dart';
 import 'native/book_source.dart';
+import 'open_error.dart';
 import 'pdf/pdf_engine_view.dart';
 import 'reader_engine.dart';
 import 'reader_prepare.dart';
@@ -469,7 +471,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       ComicError.noPages => l10n.comicNoPages,
       ComicError.closed => l10n.comicClosed,
       ComicError.damaged => l10n.comicDamaged,
-      ComicError.readFailed => l10n.comicReadFailed(e.detail),
+      ComicError.readFailed => l10n.comicReadFailed,
     };
   }
 
@@ -516,7 +518,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       if (mounted) setState(() => _error = _comicError(e));
       return;
     } catch (e) {
-      if (mounted) setState(() => _error = context.l10n.bookOpenError('$e'));
+      if (mounted) setState(() => _error = describeOpenError(e, context.l10n));
       return;
     }
 
@@ -555,6 +557,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         spec: spec,
         extractDir: extractDir.path,
       ));
+    } on InputLimitException {
+      rethrow;
     } catch (_) {
       return null;
     } finally {

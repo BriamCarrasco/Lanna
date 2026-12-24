@@ -704,14 +704,10 @@
       }
     }
   },
-  "bookOpenError": "No se pudo abrir el libro\n{error}",
-  "@bookOpenError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "bookOpenError": "No se pudo abrir el libro",
+  "bookOverLimits": "No se pudo abrir el libro: es demasiado grande o tiene demasiados archivos para abrirlo con seguridad",
+  "bookDamaged": "No se pudo abrir el libro: el archivo está dañado o no es válido",
+  "bookFileUnreadable": "No se pudo abrir el libro: no se pudo leer el archivo",
   "pageRange": "Páginas {first}–{last} de {total}",
   "@pageRange": {
     "placeholders": {
@@ -864,14 +860,7 @@
       }
     }
   },
-  "comicReadFailed": "No se pudo leer el cómic: {detail}",
-  "@comicReadFailed": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
+  "comicReadFailed": "No se pudo leer el cómic",
   "weekdayFirst": "L",
   "weekdayThird": "X",
   "weekdayFifth": "V",

@@ -449,8 +449,10 @@ el borrado (error 5 o 13) (`lib/data/library/folder_access.dart`). Las vulnerabi
   motores informan con `onError`.
 - Muchos `catch (_) {}` son deliberados y acotados: una fuente incrustada que no carga, una portada que no se puede
   reducir, un índice de PDF ilegible o una caché dañada no deben impedir leer.
-- Algunos mensajes incluyen el texto técnico de la excepción (por ejemplo "No se pudo abrir el libro\n{error}" o
-  "No se pudo leer el cómic: {detail}"), que puede llegar en inglés.
+- Los avisos del lector nunca llevan el texto técnico de la excepción, que puede estar en inglés.
+  `describeOpenError` (`lib/features/reader/open_error.dart`) convierte un fallo al abrir en un texto propio según su
+  tipo: límites superados (`InputLimitException`), archivo dañado (`FormatException`), archivo ilegible
+  (`FileSystemException`) o error genérico.
 
 ### 8.5. Registro, auditoría y monitoreo
 
@@ -612,7 +614,6 @@ repositorio no registra el motivo, se dice.
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
 | `prepareEpub` lee el EPUB completo en memoria antes de descomprimir. | Uso de memoria alto con EPUB muy grandes. | `lib/features/reader/reader_prepare.dart` | — |
 | La caché de extracción se reutiliza mientras exista `.lanna-complete`; el escaneo la borra cuando cambia la huella del libro. | Un archivo editado en el medio (sin cambiar tamaño, inicio ni final) podría mostrarse con la extracción anterior. | `epub_extractor.dart`, `fingerprint.dart` | — |
-| Algunos errores muestran el texto técnico de la excepción, a veces en inglés. | Mensajes mezclados de idioma. | `bookOpenError`, `comicReadFailed`, `NativeEpubView._fail` | — |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | El canal SAF expone `closeFd` y `persistedTrees`, que Dart no llama. | Código nativo sin uso. | `MainActivity.kt` | — |
 | La capacidad `selectable` se declara pero la pantalla no la consulta. | Contrato a medias. | `reader_engine.dart`, `reader_screen.dart` | — |

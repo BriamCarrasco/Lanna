@@ -113,9 +113,9 @@ class _NativeEpubViewState extends State<NativeEpubView>
     _emitLocation();
   }
 
-  void _fail(String context, Object error) {
+  void _fail(String message) {
     if (!mounted) return;
-    widget.callbacks.onError?.call('$context\n$error');
+    widget.callbacks.onError?.call(message);
   }
 
   void _emitToc() {
@@ -215,7 +215,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
   }) async {
     final token = ++_navToken;
     if (widget.source.chapterCount == 0) {
-      _fail(context.l10n.bookNoChapters, 'empty spine');
+      _fail(context.l10n.bookNoChapters);
       return false;
     }
     final clamped = chapter.clamp(0, widget.source.chapterCount - 1);
@@ -224,7 +224,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
     try {
       document = await widget.source.document(clamped);
     } catch (error) {
-      if (mounted) _fail(context.l10n.chapterReadError(clamped + 1), error);
+      if (mounted) _fail(context.l10n.chapterReadError(clamped + 1));
       return false;
     }
     if (!mounted || token != _navToken) return false;
@@ -638,7 +638,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
     try {
       document = await widget.source.document(chapter);
     } catch (error) {
-      if (mounted) _fail(context.l10n.chapterReadError(chapter + 1), error);
+      if (mounted) _fail(context.l10n.chapterReadError(chapter + 1));
       return;
     }
     if (!mounted) return;
@@ -656,7 +656,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
 
   Future<bool> _goToPercentage(double percentage) async {
     if (widget.source.chapterCount == 0) {
-      _fail(context.l10n.bookNoChapters, 'empty spine');
+      _fail(context.l10n.bookNoChapters);
       return false;
     }
     final (chapter, within) = widget.source.locate(percentage);
@@ -664,7 +664,7 @@ class _NativeEpubViewState extends State<NativeEpubView>
     try {
       document = await widget.source.document(chapter);
     } catch (error) {
-      if (mounted) _fail(context.l10n.chapterReadError(chapter + 1), error);
+      if (mounted) _fail(context.l10n.chapterReadError(chapter + 1));
       return false;
     }
     if (!mounted) return false;

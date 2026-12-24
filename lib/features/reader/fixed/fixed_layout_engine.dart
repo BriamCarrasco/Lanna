@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../data/epub/epub_book.dart';
 import '../../../l10n/l10n.dart';
 import '../engine_support.dart';
+import '../open_error.dart';
 import '../reader_engine.dart';
 import '../reader_theme.dart';
 
@@ -113,7 +114,7 @@ abstract class FixedLayoutEngineState<W extends FixedLayoutEngine>
       await prepare();
     } catch (error) {
       if (!mounted) return;
-      widget.callbacks.onError?.call(context.l10n.bookOpenError('$error'));
+      widget.callbacks.onError?.call(describeOpenError(error, context.l10n));
       return;
     }
     if (!mounted) return;
