@@ -592,7 +592,7 @@ Un libro se exporta si tiene al menos una de estas cosas: progreso, fecha de ter
 | `id` de marcador, subrayado o colección | `^[A-Za-z0-9_-]{1,64}$` | Se descarta el elemento |
 | `color` de subrayado | `^[a-z]{1,20}$` | Queda `yellow` |
 | `content` y `note` de subrayado | Se recortan a 100 000 caracteres (sin partir un emoji) | — |
-| `title`, `author`, `series`, `label` | Texto de 1 a 512 caracteres tras quitar espacios | Se ignora el campo |
+| `title`, `author`, `series`, `label` | Texto de 1 a 512 caracteres tras quitar espacios; `series` también puede ir vacía (libro separado de su serie) | Se ignora el campo |
 | `name` de colección | Texto de 1 a 120 caracteres | Se descarta la colección |
 
 Una entrada dañada no detiene la importación: se cuenta y se sigue con la siguiente. Todos los cambios se aplican en una sola transacción.
@@ -621,4 +621,4 @@ Importar el mismo archivo dos veces no cambia nada la segunda vez (prueba `gana 
 
 - **PDF o cómic emparejado solo por título.** El progreso llega sin localizador. Antes, los motores de PDF y cómic ignoraban el porcentaje: el libro abría en la página 1 y guardaba esa posición encima. Corregido: abren en la página que corresponde al porcentaje importado (prueba en `test/reader/fixed_layout_test.dart`).
 - **Subrayados largos de PDF.** El localizador de un subrayado de PDF guarda un rectángulo por línea (unos 28 caracteres cada uno). Antes, la importación aceptaba 512 caracteres, y un subrayado de más de unas 18 líneas se descartaba sin aviso. Corregido: el límite de los localizadores es de 16 384 caracteres, unas 580 líneas, más que cualquier página (prueba en `test/data/progress_transfer_test.dart`).
-- **Serie separada.** Un libro separado de su serie tiene `series = ''`. La importación descarta los textos vacíos, así que esa separación no viaja.
+- **Serie separada.** Un libro separado de su serie tiene `series = ''`. Antes, la importación descartaba los textos vacíos y esa separación no viajaba. Corregido: una `series` vacía se importa como separación (prueba en `test/data/progress_transfer_test.dart`).

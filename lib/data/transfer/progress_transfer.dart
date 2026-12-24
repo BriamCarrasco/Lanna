@@ -168,7 +168,7 @@ class ProgressEntry {
       ],
       _ => const <ProgressSession>[],
     };
-    final series = _text(json['series'], 512);
+    final series = _series(json['series']);
     final hidden = switch (json['hidden']) {
       final bool value => value,
       _ => null,
@@ -830,6 +830,11 @@ String? _text(Object? value, int max) {
   if (value is! String) return null;
   final text = value.trim();
   return text.isEmpty || text.length > max ? null : text;
+}
+
+String? _series(Object? value) {
+  if (value is String && value.trim().isEmpty) return '';
+  return _text(value, 512);
 }
 
 String? _clipped(Object? value, int max) {

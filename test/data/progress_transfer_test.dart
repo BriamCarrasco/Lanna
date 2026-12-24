@@ -548,6 +548,20 @@ void main() {
     },
   );
 
+  test(
+    'un libro separado a mano de su serie sigue separado al importar',
+    () async {
+      await book(phone, 'p', hash: _hashA, title: 'Serie A 1');
+      await phone.setSeriesById({'p': ''});
+      await book(desktop, 'd', hash: _hashA, title: 'Serie A 1');
+      await desktop.setSeriesById({'d': 'Serie A'});
+
+      await transfer(desktop).import(await transfer(phone).export());
+
+      expect((await desktop.findBook('d'))?.series, '');
+    },
+  );
+
   test('un subrayado de PDF de muchas líneas viaja entero', () async {
     await book(phone, 'p', hash: _hashA, format: BookFormat.pdf);
     await book(desktop, 'd', hash: _hashA, format: BookFormat.pdf);
@@ -573,7 +587,7 @@ void main() {
         {
           'hash': _hashA,
           'format': 'epub',
-          'series': '',
+          'series': 7,
           'hidden': 'sí',
           'bookmarks': [
             null,
