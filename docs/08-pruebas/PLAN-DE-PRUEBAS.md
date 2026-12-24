@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 481 declarados (308 unitarios, 172 de widget, 1 de integración) y 535 casos (309 unitarios, 223 de widget, 3 de integración). `flutter test` ejecuta los 532 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 482 declarados (308 unitarios, 173 de widget, 1 de integración) y 536 casos (309 unitarios, 224 de widget, 3 de integración). `flutter test` ejecuta los 533 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -195,7 +195,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 |---|---|---|---|---|
 | `test/settings/about_licenses_test.dart` | Widget | 1 / 1 | Las licencias se abren desde la versión, sin enlace propio. | — |
 | `test/settings/origin_screen_test.dart` | Widget | 1 / 4 | A 400, 1275, 1919 y 2560 px la pantalla "De dónde viene Lanna" se ve completa. Puede guardar capturas. | W |
-| `test/settings/settings_screen_test.dart` | Widget | 1 / 4 | A 400, 1275, 1919 y 2560 px Ajustes agrupa sus opciones sin cajas. Puede guardar capturas. | W |
+| `test/settings/settings_screen_test.dart` | Widget | 2 / 5 | A 400, 1275, 1919 y 2560 px Ajustes agrupa sus opciones sin cajas. Puede guardar capturas. Importar progreso pregunta antes y cancelar no importa nada. | W |
 | `test/stats/reading_tracker_test.dart` | Unitaria | 6 / 6 | Medida del tiempo de lectura: suma entre actividades, tras 5 minutos sin actividad no cuenta el hueco, descarta sesiones de menos de 10 segundos, corta en la medianoche y pausar dos veces no duplica. | M |
 | `test/stats/reading_stats_test.dart` | Unitaria | 12 / 12 | Estadísticas: totales por mes (también al cambiar de año), racha y mejor racha según la meta, semana desde el lunes, cambio de hora, nivel del calendario, formato del tiempo y estimación que exige datos suficientes (regla 41). | — |
 | `test/stats/diary_view_test.dart` | Unitaria + widget | 5 / 8 | Diario: junta sesiones del mismo libro y día, respeta fecha y límite; a 400, 1275, 1919 y 2560 px es la vista por defecto; la elección se guarda; en pantalla ancha solo se desplaza la lista. Puede guardar capturas. | W |
@@ -313,7 +313,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (532 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (533 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 

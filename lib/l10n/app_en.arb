@@ -207,6 +207,8 @@
   "importProgress": "Import progress",
   "importProgressHint": "Books are recognized by their content; the most recent reading is always kept",
   "import": "Import",
+  "importProgressConfirmTitle": "Import progress?",
+  "importProgressConfirmBody": "The file's bookmarks, highlights, sessions and collections are added, and nothing is deleted. Your reading position only changes if the file's is more recent, but each book's series and archived state come from the file, even if it's old. This can't be undone.",
   "libraryFolders": "Library folders",
   "about": "About",
   "removeFolderBody": "Its books, archived ones included, will leave the library along with their progress, bookmarks, highlights, reading time, favorites, series and their place in your collections. The files aren't touched, but if you add the folder again, the books start from scratch.",

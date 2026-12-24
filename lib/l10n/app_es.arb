@@ -214,6 +214,8 @@
   "importProgress": "Importar progreso",
   "importProgressHint": "Los libros se reconocen por su contenido; se conserva siempre la lectura más reciente",
   "import": "Importar",
+  "importProgressConfirmTitle": "¿Importar progreso?",
+  "importProgressConfirmBody": "Se añaden los marcadores, subrayados, sesiones y colecciones del archivo, sin borrar nada. La posición de lectura solo cambia si la del archivo es más reciente, pero la serie y el archivado de cada libro se toman del archivo, aunque sea antiguo. No se puede deshacer.",
   "libraryFolders": "Carpetas de la biblioteca",
   "about": "Acerca de",
   "removeFolderBody": "Sus libros, también los archivados, saldrán de la biblioteca junto con su progreso, marcadores, subrayados, tiempo de lectura, favoritos, series y su lugar en tus colecciones. Los archivos no se tocan, pero si vuelves a añadir la carpeta, los libros empiezan de cero.",

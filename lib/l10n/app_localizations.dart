@@ -1340,6 +1340,18 @@ abstract class AppLocalizations {
   /// **'Importar'**
   String get import;
 
+  /// No description provided for @importProgressConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Importar progreso?'**
+  String get importProgressConfirmTitle;
+
+  /// No description provided for @importProgressConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añaden los marcadores, subrayados, sesiones y colecciones del archivo, sin borrar nada. La posición de lectura solo cambia si la del archivo es más reciente, pero la serie y el archivado de cada libro se toman del archivo, aunque sea antiguo. No se puede deshacer.'**
+  String get importProgressConfirmBody;
+
   /// No description provided for @libraryFolders.
   ///
   /// In es, this message translates to:

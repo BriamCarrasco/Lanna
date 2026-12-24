@@ -646,6 +646,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import => 'Import';
 
   @override
+  String get importProgressConfirmTitle => 'Import progress?';
+
+  @override
+  String get importProgressConfirmBody =>
+      'The file\'s bookmarks, highlights, sessions and collections are added, and nothing is deleted. Your reading position only changes if the file\'s is more recent, but each book\'s series and archived state come from the file, even if it\'s old. This can\'t be undone.';
+
+  @override
   String get libraryFolders => 'Library folders';
 
   @override

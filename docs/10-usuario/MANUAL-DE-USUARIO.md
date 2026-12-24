@@ -1014,8 +1014,14 @@ progreso. Inténtalo de nuevo."
 
 1. En el otro equipo, instala Lanna y añade la carpeta con tus libros ([§3.1](#31-elegir-la-carpeta-de-tus-libros)). Espera a que termine la revisión.
 2. Ve a **Ajustes › Respaldo**.
-3. En **Importar progreso**, toca **Importar** y elige el archivo `.json` (ventana "Importar progreso de
-   lectura").
+3. En **Importar progreso**, toca **Importar**. Lanna pregunta "¿Importar progreso?": "Se añaden los
+   marcadores, subrayados, sesiones y colecciones del archivo, sin borrar nada. La posición de lectura solo
+   cambia si la del archivo es más reciente, pero la serie y el archivado de cada libro se toman del archivo,
+   aunque sea antiguo. No se puede deshacer." Toca **Importar** (o **Cancelar**).
+4. Elige el archivo `.json` (ventana "Importar progreso de lectura").
+
+> **Importante:** importar un archivo antiguo no deshace una importación. Si te equivocas de archivo, solo
+> puedes volver atrás con una copia de la base de datos.
 
 **Resultado:** un aviso resume lo que pasó, separado por `·`:
 

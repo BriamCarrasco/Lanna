@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../data/book_repository.dart';
 import '../../data/transfer/progress_transfer.dart';
 import '../../l10n/l10n.dart';
@@ -35,6 +36,7 @@ Future<void> importProgressFile(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final repo = ref.read(bookRepositoryProvider);
+  if (!await _confirmImport(context)) return;
   try {
     final file = await FilePicker.pickFile(
       dialogTitle: l10n.importProgressTitle,
@@ -49,6 +51,28 @@ Future<void> importProgressFile(BuildContext context, WidgetRef ref) async {
   } catch (_) {
     _show(messenger, l10n.importFailed);
   }
+}
+
+Future<bool> _confirmImport(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: LannaColors.surfaceHigh,
+      title: Text(context.l10n.importProgressConfirmTitle),
+      content: Text(context.l10n.importProgressConfirmBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(context.l10n.import),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }
 
 String _backupError(ProgressFileError kind, AppLocalizations l10n) =>

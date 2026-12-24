@@ -651,6 +651,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import => 'Importar';
 
   @override
+  String get importProgressConfirmTitle => '¿Importar progreso?';
+
+  @override
+  String get importProgressConfirmBody =>
+      'Se añaden los marcadores, subrayados, sesiones y colecciones del archivo, sin borrar nada. La posición de lectura solo cambia si la del archivo es más reciente, pero la serie y el archivado de cada libro se toman del archivo, aunque sea antiguo. No se puede deshacer.';
+
+  @override
   String get libraryFolders => 'Carpetas de la biblioteca';
 
   @override

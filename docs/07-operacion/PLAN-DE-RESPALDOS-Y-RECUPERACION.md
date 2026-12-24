@@ -77,10 +77,11 @@ Solo se exportan los libros que tienen algo que guardar (progreso, terminado, se
 
 1. Añade las carpetas con tus libros (**Carpetas**, o **Ajustes › Carpetas de la biblioteca**) y espera a que termine el escaneo.
 2. Abre **Ajustes**. En la sección **Respaldo**, junto a **Importar progreso**, pulsa **Importar**.
-3. Elige el archivo `.json` que exportaste.
-4. Lee el mensaje que aparece abajo (tabla siguiente).
-5. Comprueba que un libro que estabas leyendo abre en su posición, y que sus marcadores y subrayados están.
-6. Vuelve a elegir tus preferencias en **Ajustes** y en el panel de apariencia del lector: no viajan en el archivo.
+3. Lee la pregunta **¿Importar progreso?**, que avisa de lo que puede cambiar y de que no se deshace, y pulsa **Importar**.
+4. Elige el archivo `.json` que exportaste.
+5. Lee el mensaje que aparece abajo (tabla siguiente).
+6. Comprueba que un libro que estabas leyendo abre en su posición, y que sus marcadores y subrayados están.
+7. Vuelve a elegir tus preferencias en **Ajustes** y en el panel de apariencia del lector: no viajan en el archivo.
 
 Puedes importar el mismo archivo más de una vez: la segunda vez no cambia nada. También puedes importar después de añadir más carpetas, para completar los libros que faltaban.
 
@@ -99,7 +100,7 @@ Puedes importar el mismo archivo más de una vez: la segunda vez no cambia nada.
 | Marcadores y subrayados | Los de los dos, sin duplicar (mismo identificador o misma posición). Importar no borra ni modifica los que ya tienes: si cambiaste una nota en un dispositivo, el otro conserva la suya |
 | Colecciones | Se juntan: una colección se reconoce por su identificador o por su nombre, y se le añaden los libros que falten. Importar nunca quita libros de una colección ni la renombra |
 
-Importar nunca borra filas (marcadores, subrayados, sesiones, colecciones): solo añade o actualiza. Lo que sí puede pisar es la posición de lectura, la serie y el archivado, según la tabla. Una importación no se deshace volviendo a importar un archivo anterior: solo restaurando una copia de la base (§4.2).
+Importar nunca borra filas (marcadores, subrayados, sesiones, colecciones): solo añade o actualiza. Lo que sí puede pisar es la posición de lectura, la serie y el archivado, según la tabla. Una importación no se deshace volviendo a importar un archivo anterior: solo restaurando una copia de la base (§4.2). La app lo avisa en la pregunta **¿Importar progreso?**, antes de elegir el archivo.
 
 *Mensajes* (`lib/features/settings/progress_backup.dart`, textos de `lib/l10n/app_es.arb`):
 

@@ -102,4 +102,41 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     });
   }
+
+  testWidgets('importar progreso avisa antes y cancelar no importa nada', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('es')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const LannaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ajustes').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Importar'));
+    await tester.tap(find.text('Importar'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('¿Importar progreso?')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text('Cancelar')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(dialog, findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
 }
