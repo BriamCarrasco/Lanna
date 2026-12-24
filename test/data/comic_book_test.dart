@@ -145,9 +145,6 @@ void main() {
         cacheDir: cache,
       );
       await comic.close();
-      for (var i = 0; i < 50 && Directory(cache).existsSync(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
 
       expect(Directory(cache).existsSync(), isFalse);
     });

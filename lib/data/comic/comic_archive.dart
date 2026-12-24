@@ -89,12 +89,19 @@ class ComicFormatException implements Exception {
 enum _Source { zip, rar }
 
 class ComicArchive {
-  ComicArchive._(this.book, this._requests, this._pending, this._exited);
+  ComicArchive._(
+    this.book,
+    this._requests,
+    this._pending,
+    this._exited,
+    this._discarded,
+  );
 
   final ComicBook book;
   final SendPort _requests;
   final Map<int, Completer<Uint8List>> _pending;
   final Completer<void> _exited;
+  final Future<void> _discarded;
   int _nextId = 0;
   bool _closed = false;
 
@@ -119,7 +126,7 @@ class ComicArchive {
         ComicError.invalid,
       ),
     };
-    _discardExtraction(cacheDir);
+    final discarded = _discardExtraction(cacheDir);
 
     final port = ReceivePort();
     final init = Completer<(SendPort, List<String>, String?)>();
@@ -183,6 +190,7 @@ class ComicArchive {
       requests,
       pending,
       exited,
+      discarded,
     );
     if (pages.isEmpty) {
       await archive.close();
@@ -234,13 +242,16 @@ class ComicArchive {
       _recent.clear();
       _requests.send(null);
     }
-    return _exited.future;
+    return Future.wait([_exited.future, _discarded]);
   }
 
-  static void _discardExtraction(String dir) {
+  static Future<void> _discardExtraction(String dir) async {
     final stale = Directory(dir);
-    if (stale.existsSync()) {
-      unawaited(stale.delete(recursive: true).then((_) {}, onError: (_) {}));
+    if (!stale.existsSync()) return;
+    try {
+      await stale.delete(recursive: true);
+    } on FileSystemException {
+      return;
     }
   }
 }
