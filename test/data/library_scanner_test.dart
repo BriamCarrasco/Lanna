@@ -131,6 +131,27 @@ void main() {
     expect((await db.readProgress(id))?.percent, 0.4);
   });
 
+  test('un libro editado en su sitio sigue siendo el mismo libro', () async {
+    epub('1984.epub', '1984');
+    await repo.pickFolder();
+    await repo.scan();
+    final id = (await allBooks()).single.id;
+    await db.saveProgress(bookId: id, percent: 0.4, locator: 'spine:0#10');
+    final extracted = Directory(p.join(tmp.path, 'cache', 'reader', id))
+      ..createSync(recursive: true);
+
+    epub('1984.epub', 'Mil novecientos ochenta y cuatro');
+    final report = await repo.scan();
+
+    expect(report.added, 0);
+    final book = (await allBooks()).single;
+    expect(book.id, id);
+    expect(book.available, isTrue);
+    expect(book.title, 'Mil novecientos ochenta y cuatro');
+    expect((await db.readProgress(id))?.percent, 0.4);
+    expect(extracted.existsSync(), isFalse);
+  });
+
   test('un archivo que desaparece queda no disponible y vuelve', () async {
     final file = epub('1984.epub', '1984');
     final bytes = file.readAsBytesSync();

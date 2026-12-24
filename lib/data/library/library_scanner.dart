@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../import/fingerprint.dart';
 import '../local/app_database.dart';
+import '../models/book_format.dart';
 import '../storage/random_source.dart';
 import 'book_metadata.dart';
 import 'folder_access.dart';
@@ -132,6 +133,10 @@ class LibraryScanner {
       final match = known?.contentHash == hash
           ? known
           : await _db.findBookByHash(hash);
+      if (match == null && known != null && seen.add(known.id)) {
+        await _refreshEdited(known, folder, entry, opened.spec, hash);
+        return _Outcome.unchanged;
+      }
       if (match == null) {
         final id = await _addNew(folder, entry, opened.spec, hash);
         seen.add(id);
@@ -186,6 +191,50 @@ class LibraryScanner {
     if (match.folderId == null) await _discardLegacyCopy(match.filePath);
   }
 
+  Future<void> _refreshEdited(
+    Book known,
+    LibraryFolder folder,
+    FolderEntry entry,
+    SourceSpec spec,
+    String hash,
+  ) async {
+    final dirs = await _dirs();
+    final extracted = Directory(p.join(dirs.cache, 'reader', known.id));
+    if (extracted.existsSync()) await extracted.delete(recursive: true);
+    final meta = await _readMeta(spec, known.format, known.id);
+    await _db.updateBook(
+      known.id,
+      _location(folder, entry, hash).copyWith(
+        title: Value(_titleOf(meta, entry)),
+        author: Value(meta.author),
+        coverPath: Value(meta.coverPath ?? known.coverPath),
+      ),
+    );
+  }
+
+  Future<BookMeta> _readMeta(
+    SourceSpec spec,
+    BookFormat format,
+    String id,
+  ) async {
+    final dirs = await _dirs();
+    await Directory(dirs.covers).create(recursive: true);
+    return readBookMeta(
+      spec: spec,
+      format: format,
+      id: id,
+      coversDir: dirs.covers,
+      cacheDir: dirs.cache,
+    );
+  }
+
+  String _titleOf(BookMeta meta, FolderEntry entry) {
+    final title = meta.title?.trim() ?? '';
+    return title.isNotEmpty
+        ? title
+        : p.posix.basenameWithoutExtension(entry.relativePath);
+  }
+
   Future<String> _addNew(
     LibraryFolder folder,
     FolderEntry entry,
@@ -194,24 +243,11 @@ class LibraryScanner {
   ) async {
     final id = _uuid.v4();
     final format = formatForName(entry.relativePath)!;
-    final dirs = await _dirs();
-    await Directory(dirs.covers).create(recursive: true);
-    final meta = await readBookMeta(
-      spec: spec,
-      format: format,
-      id: id,
-      coversDir: dirs.covers,
-      cacheDir: dirs.cache,
-    );
-    final title = meta.title?.trim() ?? '';
+    final meta = await _readMeta(spec, format, id);
     await _db.upsertBook(
       _location(folder, entry, hash).copyWith(
         id: Value(id),
-        title: Value(
-          title.isNotEmpty
-              ? title
-              : p.posix.basenameWithoutExtension(entry.relativePath),
-        ),
+        title: Value(_titleOf(meta, entry)),
         author: Value(meta.author),
         coverPath: Value(meta.coverPath),
         format: Value(format),

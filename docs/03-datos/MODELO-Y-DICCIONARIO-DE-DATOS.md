@@ -113,6 +113,7 @@ stateDiagram-v2
 |---|---|---|
 | El escaneo encuentra un archivo nuevo | Inserta en `books` con `id` UUID v4, huella, metadatos y portada | `LibraryScanner._addNew` (`lib/data/library/library_scanner.dart`) |
 | El escaneo encuentra un archivo con una huella ya conocida | Actualiza `folder_id`, `relative_path`, `file_path`, tamaño, fecha y `available = 1`; conserva el `id` y, con él, todo su progreso | `LibraryScanner._relocate` |
+| El escaneo encuentra, en la ruta de un libro, un archivo con otra huella que no es de ningún libro (el libro se editó) | Conserva el `id` y todo su progreso; actualiza la huella, tamaño y fecha, relee título, autor y portada (la serie no cambia) y borra la copia descomprimida `<cache>/reader/<id>`. Si el archivo se sustituyó por otro libro con el mismo nombre, ese libro hereda el progreso | `LibraryScanner._refreshEdited` |
 | El archivo no aparece, o la carpeta no se puede listar | `available = 0`; no se borra nada. La biblioteca muestra **No disponible** | `LibraryScanner._markMissing` |
 | **Archivar** (libro o serie) | `hidden = 1`; conserva todo | `AppDatabase.setHidden`, `BookRepository.archiveBooks` / `hideBook` |
 | Restaurar desde **Ajustes › Libros archivados** | `hidden = 0` | `BookRepository.restoreBook` / `restoreBooks` |

@@ -607,13 +607,12 @@ repositorio no registra el motivo, se dice.
 | La regla de capas no se comprueba de forma automática. | Una importación cruzada puede entrar sin que nada falle. | `AGENTS.md` regla 17 | *Propuesto:* un test que recorra los `import` de `lib/`. |
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
 | `prepareEpub` lee el EPUB completo en memoria antes de descomprimir. | Uso de memoria alto con EPUB muy grandes. | `lib/features/reader/reader_prepare.dart` | — |
-| La caché de extracción se reutiliza mientras exista `.lanna-complete`, y el id del libro se conserva mientras la huella parcial coincida. | Un archivo editado en el medio (sin cambiar tamaño, inicio ni final) podría mostrarse con la extracción anterior. | `epub_extractor.dart`, `fingerprint.dart` | — |
+| La caché de extracción se reutiliza mientras exista `.lanna-complete`; el escaneo la borra cuando cambia la huella del libro. | Un archivo editado en el medio (sin cambiar tamaño, inicio ni final) podría mostrarse con la extracción anterior. | `epub_extractor.dart`, `fingerprint.dart` | — |
 | Algunos errores muestran el texto técnico de la excepción, a veces en inglés. | Mensajes mezclados de idioma. | `bookOpenError`, `comicReadFailed`, `NativeEpubView._fail` | — |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | El canal SAF expone `closeFd` y `persistedTrees`, que Dart no llama. | Código nativo sin uso. | `MainActivity.kt` | — |
 | La capacidad `selectable` se declara pero la pantalla no la consulta. | Contrato a medias. | `reader_engine.dart`, `reader_screen.dart` | — |
 | `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | — |
-| Un cambio de comportamiento en lo que se cuenta como libro nuevo frente a reubicado está *En revisión* (ver §12, último caso). | Posible pérdida aparente de progreso. | `library_scanner.dart` | Pendiente de respuesta del mantenedor. |
 
 ## 12. Diagnóstico: cómo encontrar la causa de un problema
 
@@ -632,7 +631,6 @@ repositorio no registra el motivo, se dice.
 | Un libro se abre desde el principio y no donde se dejó | `ReaderLocator.parse`, `pageFromLocator` | Posición en un formato que el motor no reconoce (por ejemplo, de la época de epub.js); se usa el porcentaje. |
 | El tiempo de lectura no sube | `ReadingTracker` | Sesión menor de 10 s, o más de 5 min sin actividad. |
 | Libros "no encontrados" tras actualizar | `LibraryScanner._markMissing`, `ScanReport.unreachable` | La carpeta no estaba accesible (disco desmontado, permiso SAF revocado) o los archivos se movieron fuera. |
-| Tras editar un libro, aparece como libro nuevo y el anterior como no disponible | `LibraryScanner._scanEntry` | Cambió la huella en la misma ruta: se añade un registro nuevo y el progreso queda en el anterior. *En revisión*: no está confirmado si es el comportamiento buscado. |
 
 ## 13. Piezas no obvias (y por qué son así)
 
@@ -643,7 +641,9 @@ repositorio no registra el motivo, se dice.
 - **Solo la página saliente es una imagen.** Capturar al pasar página es caro; la captura se prepara 250 ms después
   de que la página queda quieta (`_refreshSnapshot` → `prime`) y se invalida si cambian ajustes o selección.
 - **El escaneo no compara por ruta solamente.** Primero ruta, tamaño y fecha (barato); si algo cambió, huella. Así un
-  libro renombrado o movido entre carpetas conserva su id y todos sus datos.
+  libro renombrado o movido entre carpetas conserva su id y todos sus datos. Si cambia la huella en la misma ruta (un
+  libro editado) y no es la de otro libro, también es el mismo libro: se releen título, autor y portada y se borra su
+  copia descomprimida (`_refreshEdited`).
 - **La huella no lee todo el archivo.** Tamaño + inicio + final: identifica un libro de 500 MB en milisegundos. El
   test `import_dedupe_test.dart` cubre que copias coinciden y contenidos distintos no.
 - **Las columnas `cfi` no son EPUB CFI.** Guardan `spine:<capítulo>#<desplazamiento>` o `page:<n>#<rectángulos>`; el
