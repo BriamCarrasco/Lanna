@@ -26,9 +26,7 @@ class LannaApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       localeResolutionCallback: resolveAppLocale,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.dark,
+      theme: AppTheme.dark(),
       routerConfig: router,
     );
   }

@@ -228,7 +228,7 @@ Colores, tamaños, espaciados y tipografías salen del tema, no se escriben en l
 | `LannaColors`, `AppFonts`, `AppTheme` | `lib/core/theme/app_theme.dart` | Colores de la interfaz, fuentes (Manrope y Newsreader) y el `ThemeData` |
 | `ReaderThemePreset`, `ReaderChrome` | `lib/features/reader/reader_theme.dart` | Los cuatro temas de lectura (claro, sepia, oscuro y negro) y los colores de las barras del lector derivados de cada uno |
 
-La interfaz de la app usa siempre el tema oscuro: `lib/app.dart` fija `themeMode: ThemeMode.dark`, aunque `AppTheme.light()` existe. Los cuatro temas son del lector: un cambio en el lector tiene que verse bien en los cuatro sin casos especiales.
+La interfaz de la app es siempre oscura (`AppTheme.dark()` en `lib/app.dart`, decisión del mantenedor): no hay tema claro de la app. Los cuatro temas son del lector: un cambio en el lector tiene que verse bien en los cuatro sin casos especiales.
 
 ### 5.3. Accesibilidad
 
@@ -236,7 +236,7 @@ Las reglas 20 a 22 son obligatorias en toda la app. En la práctica:
 
 - Etiqueta para el lector de pantalla en cada control, traducida y empezando por su texto visible: `tooltip`, `semanticLabel` o `Semantics`. Para controles propios, usa `FocusTap` (`label`), `Pressable` (`semanticLabel`) o `TapSemantics` (`label`), de `lib/core/widgets/`.
 - **Teclado en escritorio:** todo se alcanza con Tab y se activa con Enter o Espacio. `FocusTap` y `Pressable` ya lo hacen y dibujan el contorno de foco. Al abrir un panel, el foco se mueve con `FocusNode.requestFocus`; al cerrarlo, vuelve.
-- **Contraste:** 4.5:1 para texto y 3:1 para controles, en los cuatro temas. `test/reader/reader_settings_test.dart` lo comprueba para las barras del lector. El color nunca es la única señal.
+- **Contraste:** 4.5:1 para texto y 3:1 para controles, en la interfaz y en los cuatro temas del lector. `test/reader/reader_settings_test.dart` lo comprueba para las barras del lector. El color nunca es la única señal.
 
 `test/accessibility_test.dart` recorre las secciones de la app a 1400 y 400 px y falla si algo que se puede tocar no tiene nombre. Para tus pruebas, usa los ayudantes de `test/support/semantics.dart` y `test/support/keyboard.dart` ([§7.3](#73-ayudantes-de-testsupport)).
 

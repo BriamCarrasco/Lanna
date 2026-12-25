@@ -135,16 +135,6 @@ abstract final class AppTheme {
     );
   }
 
-  static ThemeData light() {
-    final base = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      colorScheme: ColorScheme.fromSeed(seedColor: LannaColors.accent),
-      fontFamily: AppFonts.ui,
-    );
-    return base.copyWith(textTheme: _serifHeadlines(base.textTheme));
-  }
-
   static TextTheme _serifHeadlines(TextTheme base) => base.copyWith(
     displayLarge: base.displayLarge?.copyWith(fontFamily: AppFonts.serif),
     displayMedium: base.displayMedium?.copyWith(fontFamily: AppFonts.serif),

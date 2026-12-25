@@ -71,7 +71,7 @@ Lo que más suele faltar en un PR. El detalle está en [`AGENTS.md`](AGENTS.md) 
 | Capas | `lib/data/` no importa de `lib/features/` ni de widgets de Flutter; `lib/core/` no importa de `lib/data/` ni de `lib/features/`, salvo `lib/core/router/` | 17 |
 | Base de datos | Un cambio de esquema sube `schemaVersion`, añade su migración y un caso en `test/data/migration_test.dart` | 18 |
 | Comentarios | Solo la cabecera SPDX y, como mucho, un "por qué" que el código no explica | 19 |
-| Accesibilidad | Cada control tiene etiqueta para el lector de pantalla, traducida y que empieza por su texto visible; en escritorio todo se usa con teclado; el contraste cumple en los cuatro temas y el color no es la única señal | 20 a 22 |
+| Accesibilidad | Cada control tiene etiqueta para el lector de pantalla, traducida y que empieza por su texto visible; en escritorio todo se usa con teclado; el contraste cumple en la interfaz y en los cuatro temas del lector, y el color no es la única señal | 20 a 22 |
 | Datos del usuario | Ningún cambio pierde progreso, marcadores, subrayados, notas, colecciones ni estadísticas en silencio | 36 |
 
 ## Traducciones

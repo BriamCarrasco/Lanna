@@ -68,7 +68,7 @@ la fuente escrita del "por qué":
 | Cambios de esquema: subir `schemaVersion`, añadir migración y caso en `test/data/migration_test.dart`; nunca editar una migración publicada; no editar a mano el código generado. | Técnica | `AGENTS.md` regla 18 |
 | `Paragraph` y `TextPainter` solo en el isolate principal; el maquetado largo se reparte entre frames. | Técnica | `AGENTS.md` regla 38 |
 | Una sola pantalla de lectura para todos los formatos; las funciones se piden al motor por capacidades. | Técnica | `AGENTS.md` regla 40 |
-| Accesibilidad: etiqueta de lector de pantalla en cada control, lectura completa con teclado, contraste 4.5:1 / 3:1 en los cuatro temas. | Normativa del proyecto | `AGENTS.md` reglas 20–22 |
+| Accesibilidad: etiqueta de lector de pantalla en cada control, lectura completa con teclado, contraste 4.5:1 / 3:1 en la interfaz y en los cuatro temas del lector. | Normativa del proyecto | `AGENTS.md` reglas 20–22 |
 | Analizador estricto (`strict-casts`, `strict-inference`, `strict-raw-types`); los lints se arreglan, no se silencian. | Técnica | `analysis_options.yaml`, `AGENTS.md` regla 13 |
 
 ## 3. Contexto
@@ -99,7 +99,7 @@ flowchart LR
 
 La sincronización con Google Drive está *Planificada*: el interruptor `driveSyncEnabled = false`
 (`lib/core/features.dart`) oculta sus entradas en la barra lateral y en **Ajustes**, y no existe código de red
-(no hay carpeta `lib/data/drive/`, aunque `AGENTS.md` la nombre). Hoy Lanna no abre ninguna conexión de red propia.
+(todavía no hay carpeta `lib/data/drive/`). Hoy Lanna no abre ninguna conexión de red propia.
 
 ## 4. Contenedores y dependencias
 
@@ -194,8 +194,8 @@ solo `router/app_router.dart` importa pantallas.
    escribe percentiles de build y raster por consola cada 2 s. No envía nada fuera del dispositivo.
 3. `runApp(ProviderScope(child: LannaApp()))`.
 4. `LannaApp` (`lib/app.dart`) construye un `MaterialApp.router` con el `GoRouter` de `appRouterProvider`, el idioma
-   que sale de la preferencia `language` (`readerSettingsProvider`) y el tema de `AppTheme`. La interfaz usa siempre
-   `ThemeMode.dark`; los cuatro temas claro, sepia, oscuro y negro son del lector (§8.11).
+   que sale de la preferencia `language` (`readerSettingsProvider`) y el tema de `AppTheme`. La interfaz es siempre
+   oscura (`AppTheme.dark()`); los cuatro temas claro, sepia, oscuro y negro son del lector (§8.11).
 5. La base de datos se abre de forma perezosa: `appDatabaseProvider` (`lib/data/local/database_provider.dart`) crea
    `AppDatabase` la primera vez que alguien la lee, y la cierra al desecharse el proveedor.
 6. El primer escaneo de carpetas lo lanza `LibraryShell` (el contenedor de todas las secciones, que se monta al
@@ -547,9 +547,8 @@ El pie no estima páginas (`AGENTS.md` regla 41). En `native/native_epub_view.da
 
 - `lib/core/theme/tokens.dart`: `LannaSpacing`, `LannaRadii`, `LannaType`, `LannaElevation`, `LannaScrim` y
   `LannaMotion`. `lib/core/theme/app_theme.dart`: `LannaColors`, `AppFonts` (Manrope para interfaz, Newsreader
-  serif) y `AppTheme.dark()`/`AppTheme.light()`.
-- La interfaz general va siempre en oscuro (`themeMode: ThemeMode.dark` en `lib/app.dart`); `AppTheme.light()`
-  existe pero no se usa.
+  serif) y `AppTheme.dark()`.
+- La interfaz general es siempre oscura, por decisión del mantenedor (2026-12-24): no hay tema claro de la app.
 - El lector tiene cuatro temas (`ReaderThemePreset` en `lib/features/reader/reader_theme.dart`): `light`, `sepia`,
   `dark` y `black`. Los colores de barras y paneles del lector (`ReaderChrome`) se derivan mezclando fondo y texto
   del tema, para que los cuatro funcionen sin casos especiales.
@@ -615,7 +614,6 @@ repositorio no registra el motivo, se dice.
 | `epub_view_factory.dart` es un envoltorio de una línea que quedó de cuando había varios motores WebView. | Indirección sin función. | `lib/features/reader/epub_view_factory.dart` | *Propuesto:* evaluar si se conserva. |
 | Las columnas de posición de marcadores y subrayados se llaman `cfi`, pero guardan `spine:…` o `page:…`, no EPUB CFI. | Nombre engañoso. | `tables.dart` (`Bookmarks.cfi`, `Highlights.cfi`) | Documentado aquí (§13). |
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
-| `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | Nada que hacer en Lanna: `drift_flutter` 0.3.1 ya es la última versión y es quien la trae. Desaparecerá cuando `drift_flutter` la quite (revisado 2026-12-24). |
 
 ## 12. Diagnóstico: cómo encontrar la causa de un problema
@@ -664,8 +662,7 @@ repositorio no registra el motivo, se dice.
   el canal no tiene un método nativo para cerrarlo.
 - **Un cómic se lee en un isolate propio que vive mientras el lector está abierto.** Las páginas viajan como
   `TransferableTypedData` para no copiar bytes; al cerrar el lector se manda `null` al isolate y se espera su salida.
-- **La interfaz es siempre oscura aunque haya `AppTheme.light()`.** Los temas que la persona elige son los del
-  lector, no los de la app.
+- **La interfaz es siempre oscura.** Los temas que la persona elige son los del lector, no los de la app.
 
 ## 14. Glosario técnico
 

@@ -66,8 +66,9 @@ Lanna es **GPL-3.0-or-later**. Todo lo que entra tiene que poder distribuirse co
     - DEBE rechazar rutas que escapan del destino (`../`, rutas absolutas) al extraer.
 13. Los lints se arreglan, no se silencian: nada de `// ignore:` ni cambios en `analysis_options.yaml`
     para que pase el analizador. Si una regla es un falso positivo, se discute aparte.
-14. Colores, tamaños, espaciados y tipografías DEBERÍAN salir de `lib/core/theme/tokens.dart`, para
-    que los cuatro temas (claro, sepia, oscuro, negro) funcionen sin casos especiales.
+14. Colores, tamaños, espaciados y tipografías DEBERÍAN salir de `lib/core/theme/tokens.dart` y
+    `lib/core/theme/app_theme.dart`. La interfaz es siempre oscura; el lector tiene cuatro temas
+    (claro, sepia, oscuro, negro) que DEBEN funcionar sin casos especiales.
 15. Todo texto visible DEBE pasar por `lib/l10n/` (ARB). Un cambio añade la clave en `app_es.arb`
     (la plantilla) y en `app_en.arb`. Nada de cadenas escritas en los widgets.
 16. No presentes como hecho lo que no funciona: si un formato, una función o una opción no está
@@ -96,7 +97,8 @@ cumple es un bug y se arregla en cambios propios, no de paso.
 21. Se DEBE poder leer con teclado en escritorio: pasar página, abrir y cerrar menús y paneles, sin
     quedar atrapado en ningún sitio. El foco se mueve de verdad (`FocusNode.requestFocus`), no solo
     se pinta.
-22. Contraste mínimo: 4.5:1 para texto y 3:1 para controles, en los cuatro temas. El color NO DEBE
+22. Contraste mínimo: 4.5:1 para texto y 3:1 para controles, en la interfaz y en los cuatro temas
+    del lector. El color NO DEBE
     ser la única señal (un marcador también lleva icono o texto).
 
 ## Tests
@@ -170,8 +172,8 @@ publicar en una plataforma nueva, revisa las licencias de lo que se incluye en e
 - `lib/core/`: tema (`theme/tokens.dart`, `theme/app_theme.dart`), router, widgets compartidos,
   búsqueda de texto y licencias incluidas.
 - `lib/data/`: lectura de formatos (`epub/`, `comic/`), importación, biblioteca (también desde
-  carpetas, con SAF en Android), base de datos Drift (`local/`), almacenamiento, Google Drive
-  (`drive/`) y transferencia de progreso.
+  carpetas, con SAF en Android), base de datos Drift (`local/`), almacenamiento y
+  transferencia de progreso. Google Drive está planificado y aún no tiene carpeta.
 - `lib/features/`: pantallas por área (`home`, `library`, `reader`, `settings`, `stats`), con
   Riverpod para el estado y go_router para la navegación.
 - `lib/l10n/`: traducciones ARB; `app_es.arb` es la plantilla.
