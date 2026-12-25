@@ -38,9 +38,9 @@ salvo lo marcado. No se ejecutó la app para escribirlo.
 - Lee tus libros en su carpeta, en solo lectura. No los copia, mueve, renombra ni reescribe
   (regla 35). Solo borra un archivo si pulsas **Eliminar del dispositivo** y lo confirmas.
 - Lo que sí guarda puede decir mucho de ti: qué lees, cuándo y cuánto, y lo que escribes en tus notas.
-- Los datos pueden salir del dispositivo de tres formas, ninguna por iniciativa de Lanna: el archivo
-  que tú exportas, la copia de seguridad de Android si la tienes activada, y la carpeta Documentos en
-  Windows si la sincronizas con la nube ([§5](#5-qué-sale-del-dispositivo)).
+- Los datos pueden salir del dispositivo de dos formas, ninguna por iniciativa de Lanna: el archivo
+  que tú exportas y la carpeta Documentos en Windows si la sincronizas con la nube
+  ([§5](#5-qué-sale-del-dispositivo)). La copia de seguridad de Android no los incluye.
 
 ## 2. Responsables
 
@@ -111,12 +111,13 @@ Las rutas exactas las decide `path_provider` según el sistema (hecho compartido
 | Vía | Qué sale | Quién lo decide | Evidencia |
 |---|---|---|---|
 | **Exportar progreso** | El archivo JSON descrito en [§6](#6-el-archivo-de-progreso-exportado), al sitio que elijas | Tú, cada vez | `lib/features/settings/progress_backup.dart:10-31` |
-| Copia de seguridad de Android | La base de datos y las portadas, si tienes activada la copia de seguridad del dispositivo. La caché queda fuera | El sistema, según tus ajustes de Android | Observado: el manifiesto no declara `android:allowBackup`, cuyo valor por defecto en Android es `true`, ni reglas de exclusión |
 | Sincronización de Documentos en Windows | `lanna.sqlite`, si tu carpeta Documentos se sincroniza con un servicio en la nube | Tus ajustes de Windows | Consecuencia de la ubicación de [§4](#4-dónde-se-guardan) |
 | Enlaces de **Ajustes** | Al pulsar **Código fuente** o el enlace de versiones, se abre la página del repositorio en tu navegador; es el navegador el que se conecta | Tú, al pulsar | `lib/features/settings/settings_screen.dart:24-36` |
 
-**En revisión:** dejar activa la copia de seguridad de Android no es intencionado; no se ha decidido
-(mantenedor, 2026-12-19). Se resolverá en un cambio propio.
+**La copia de seguridad de Android no incluye nada de Lanna** (decisión del mantenedor, 2026-12-24): ni la
+copia en la nube ni la transferencia directa a un móvil nuevo. El manifiesto declara
+`android:allowBackup="false"` y unas reglas de extracción (`res/xml/data_extraction_rules.xml`) que excluyen
+todo. Para llevar tu progreso a otro dispositivo, usa **Exportar progreso**.
 
 ## 6. El archivo de progreso exportado
 
@@ -157,7 +158,7 @@ datos se quedan hasta que tú los borras.
 | **Quitar carpeta** | De cada libro de esa carpeta: su registro, progreso, marcadores, subrayados, notas, entradas en colecciones y sesiones de lectura (en cascada); también su portada y su caché. En Android suelta el permiso sobre la carpeta | Tus archivos, intactos. La interfaz avisa antes | `book_repository.dart:61-70`; `ON DELETE CASCADE` en `tables.dart` |
 | **Eliminar del dispositivo** | El archivo del libro y todos sus datos en Lanna, como al quitar carpeta | Nada de ese libro. No se puede deshacer; pide confirmación | `book_repository.dart:281-288` |
 | Borrar un libro importado en una versión antigua (**Eliminar** en su ficha) | Su copia interna, su portada, su caché y todos sus datos en Lanna, en cascada, como al quitar carpeta. En un libro que está en una carpeta, ese mismo botón solo lo archiva | — | `book_repository.dart:267-279` |
-| Desinstalar en Android | El sistema borra el almacenamiento privado de la app: base de datos, portadas y caché | Tus libros. Una copia de seguridad de Android previa puede restaurar los datos al reinstalar | Comportamiento de Android |
+| Desinstalar en Android | El sistema borra el almacenamiento privado de la app: base de datos, portadas y caché | Tus libros. Al reinstalar no vuelve nada: Android no copia los datos de Lanna | Comportamiento de Android y `AndroidManifest.xml` |
 | Desinstalar en Windows | Los archivos del programa | `lanna.sqlite` en Documentos, las portadas en `%APPDATA%\Lanna\Lanna` y la caché en `%LOCALAPPDATA%\Lanna\Lanna`: el instalador no tiene sección `[UninstallDelete]` (`windows/installer/lanna.iss`). Bórralos a mano si quieres | `lanna.iss` |
 | Quitar Lanna en Linux | Lo que borres tú (se distribuye como `.tar.gz` y AppImage, sin desinstalador) | La base de datos y los datos en los directorios XDG | `scripts/release-linux.sh` |
 
@@ -168,7 +169,7 @@ Lo que no se puede hacer desde la app hoy:
 - Borrar de forma segura: SQLite marca como libre el espacio de las filas borradas, pero no lo
   sobrescribe en el acto, y Lanna no ejecuta `VACUUM` ni activa `secure_delete`. Restos de lo borrado
   pueden seguir en el archivo `lanna.sqlite` hasta que se reutilice ese espacio.
-- Retirar datos de un archivo de progreso que ya exportaste o de una copia de seguridad de Android.
+- Retirar datos de un archivo de progreso que ya exportaste.
 
 ## 8. Permisos del dispositivo
 

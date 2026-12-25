@@ -1003,6 +1003,10 @@ idioma). En el otro equipo tienes que tener los mismos libros en una carpeta de 
 > **Nota:** el archivo contiene los títulos y autores de tus libros, tus subrayados y tus notas. Guárdalo
 > donde no lo vean otros.
 
+> **Importante:** en Android, la copia de seguridad del sistema y la transferencia a un móvil nuevo no
+> llevan nada de Lanna, para que tus datos no salgan del dispositivo sin que lo decidas. Antes de cambiar
+> de móvil o de desinstalar, exporta tu progreso.
+
 #### 4.11.1. Exportar
 
 1. Ve a **Ajustes › Respaldo**.
