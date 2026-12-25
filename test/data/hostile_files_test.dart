@@ -5,11 +5,14 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lanna/core/theme/app_theme.dart';
 import 'package:lanna/data/comic/comic_archive.dart';
 import 'package:lanna/data/comic/comic_book.dart';
 import 'package:lanna/data/epub/epub_document.dart';
 import 'package:lanna/data/epub/epub_extractor.dart';
 import 'package:lanna/data/epub/epub_package.dart';
+import 'package:lanna/data/library/book_metadata.dart';
+import 'package:lanna/data/models/book_format.dart';
 import 'package:lanna/data/read_limits.dart';
 import 'package:lanna/data/storage/random_source.dart';
 import 'package:lanna/features/reader/native/book_source.dart';
@@ -200,4 +203,123 @@ void main() {
       await expectLater(comic.page(0), throwsA(isA<ComicFormatException>()));
     },
   );
+
+  test('una página BMP desmesurada o una que no se puede medir no se entrega, '
+      'y una BMP normal sí', () async {
+    Uint8List bmp(int width, int height) {
+      final bytes = Uint8List(64);
+      bytes
+        ..[0] = 0x42
+        ..[1] = 0x4D;
+      ByteData.sublistView(bytes)
+        ..setUint32(14, 40, Endian.little)
+        ..setInt32(18, width, Endian.little)
+        ..setInt32(22, height, Endian.little);
+      return bytes;
+    }
+
+    final cbz = File(p.join(tmp.path, 'bmp.cbz'))
+      ..writeAsBytesSync(
+        buildComicZip(
+          pages: ['p1.bmp', 'p2.bmp', 'p3.png'],
+          images: {
+            'p1.bmp': bmp(100000, -100000),
+            'p2.bmp': bmp(4, 4),
+            'p3.png': utf8.encode('esto no es una imagen'),
+          },
+        ),
+      );
+
+    final comic = await ComicArchive.open(
+      pathSpec(cbz.path),
+      cacheDir: p.join(tmp.path, 'cache'),
+    );
+    addTearDown(comic.close);
+
+    await expectLater(comic.page(0), throwsA(isA<ComicFormatException>()));
+    expect(await comic.page(1), isNotEmpty);
+    await expectLater(comic.page(2), throwsA(isA<ComicFormatException>()));
+  });
+
+  test('una portada que no se puede decodificar no se guarda', () async {
+    final epub = zipOf({
+      'META-INF/container.xml': utf8.encode(
+        '<container><rootfiles>'
+        '<rootfile full-path="OEBPS/content.opf"/>'
+        '</rootfiles></container>',
+      ),
+      'OEBPS/content.opf': utf8.encode(
+        '<package><metadata/><manifest>'
+        '<item id="c" href="c.xhtml" media-type="application/xhtml+xml"/>'
+        '<item id="portada" href="portada.jpg" media-type="image/jpeg" '
+        'properties="cover-image"/>'
+        '</manifest><spine><itemref idref="c"/></spine></package>',
+      ),
+      'OEBPS/c.xhtml': utf8.encode('<html><body><p>uno</p></body></html>'),
+      'OEBPS/portada.jpg': utf8.encode('esto no es una imagen'),
+    });
+    final file = File(p.join(tmp.path, 'libro.epub'))..writeAsBytesSync(epub);
+    final covers = Directory(p.join(tmp.path, 'covers'))..createSync();
+
+    final meta = await readBookMeta(
+      spec: pathSpec(file.path),
+      format: BookFormat.epub,
+      id: 'libro',
+      coversDir: covers.path,
+      cacheDir: p.join(tmp.path, 'cache'),
+    );
+
+    expect(meta.coverPath, isNull);
+    expect(covers.listSync(), isEmpty);
+  });
+
+  test('una fuente del libro con el nombre de una de la interfaz no la '
+      'sustituye', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final font = File('assets/fonts/Newsreader.ttf').readAsBytesSync();
+    final epub = zipOf({
+      'META-INF/container.xml': utf8.encode(
+        '<container><rootfiles>'
+        '<rootfile full-path="OEBPS/content.opf"/>'
+        '</rootfiles></container>',
+      ),
+      'OEBPS/content.opf': utf8.encode(
+        '<package><manifest>'
+        '<item id="c" href="c.xhtml" media-type="application/xhtml+xml"/>'
+        '<item id="css" href="estilo.css" media-type="text/css"/>'
+        '<item id="f" href="letra.ttf" media-type="font/ttf"/>'
+        '</manifest><spine><itemref idref="c"/></spine></package>',
+      ),
+      'OEBPS/c.xhtml': utf8.encode('<html><body><p>uno</p></body></html>'),
+      'OEBPS/estilo.css': utf8.encode(
+        '@font-face { font-family: "${AppFonts.ui}"; src: url(letra.ttf); }'
+        'body { font-family: "${AppFonts.ui}"; }',
+      ),
+      'OEBPS/letra.ttf': font,
+    });
+    final dest = Directory(p.join(tmp.path, 'extract'));
+    EpubExtractor.extract(decodeZip(InputMemoryStream(epub)), dest);
+    final source = NativeBookSource(root: dest, book: EpubPackage.parse(epub));
+
+    await source.loadFonts();
+
+    expect(source.bookFontFamily, isNotNull);
+    expect(source.bookFontFamily, isNot(anyOf(AppFonts.ui, AppFonts.serif)));
+  });
+
+  test('un archivo más grande que el límite no se lee entero', () {
+    final file = File(p.join(tmp.path, 'grande.epub'))
+      ..writeAsBytesSync(Uint8List(4096));
+    final source = openSource(pathSpec(file.path));
+    addTearDown(source.close);
+
+    expect(
+      () => source.readAllWithin(const ReadLimits(fileBytes: 1024)),
+      throwsA(isA<InputLimitException>()),
+    );
+    expect(
+      source.readAllWithin(const ReadLimits(fileBytes: 8192)),
+      hasLength(4096),
+    );
+  });
 }

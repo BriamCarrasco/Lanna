@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
+import '../read_limits.dart';
+
 typedef SourceSpec = ({String? path, int? fd});
 
 SourceSpec pathSpec(String path) => (path: path, fd: null);
@@ -31,6 +33,11 @@ extension RandomSourceRead on RandomSource {
   }
 
   Uint8List readAll() => read(0, length);
+
+  Uint8List readAllWithin([ReadLimits limits = ReadLimits.standard]) {
+    limits.checkFileSize(length);
+    return readAll();
+  }
 }
 
 RandomSource openSource(SourceSpec spec) {

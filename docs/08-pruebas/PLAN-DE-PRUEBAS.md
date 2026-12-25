@@ -113,7 +113,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 493 declarados (311 unitarios, 181 de widget, 1 de integración) y 547 casos (312 unitarios, 232 de widget, 3 de integración). `flutter test` ejecuta los 544 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 498 declarados (315 unitarios, 182 de widget, 1 de integración) y 552 casos (316 unitarios, 233 de widget, 3 de integración). `flutter test` ejecuta los 549 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -139,7 +139,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 
 | Archivo | Nivel | Tests | Qué protege | Riesgo |
 |---|---|---|---|---|
-| `test/data/hostile_files_test.dart` | Unitaria | 9 / 9 | Archivos hostiles (regla 12): una entrada que se infla por encima del límite se rechaza aunque el ZIP declare un tamaño pequeño; un ZIP con demasiadas entradas se rechaza; un EPUB cuyo manifiesto apunta fuera de su carpeta (`../` o ruta absoluta) no lee ese archivo, y una ruta de red (`//servidor/…` o `\\servidor\…`) no se convierte en archivo; la extracción se corta al pasar el total y no deja la carpeta a medias; `container.xml`, un capítulo o un `ComicInfo.xml` demasiado anidados no se procesan; una página de cómic con dimensiones desmesuradas no se entrega. | H |
+| `test/data/hostile_files_test.dart` | Unitaria | 13 / 13 | Archivos hostiles (regla 12): una entrada que se infla por encima del límite se rechaza aunque el ZIP declare un tamaño pequeño; un ZIP con demasiadas entradas se rechaza; un EPUB cuyo manifiesto apunta fuera de su carpeta (`../` o ruta absoluta) no lee ese archivo, y una ruta de red (`//servidor/…` o `\\servidor\…`) no se convierte en archivo; la extracción se corta al pasar el total y no deja la carpeta a medias; `container.xml`, un capítulo o un `ComicInfo.xml` demasiado anidados no se procesan; una página de cómic con dimensiones desmesuradas no se entrega, tampoco una BMP desmesurada ni una que no se puede medir (y una BMP normal sí); una portada que no se puede decodificar no se guarda; una fuente del libro con el nombre de una de la interfaz no la sustituye; un archivo más grande que el límite no se lee entero. | H |
 | `test/data/epub_extractor_test.dart` | Unitaria | 6 / 6 | Extracción de EPUB: conserva rutas, no reextrae el mismo libro si terminó, reextrae si el libro cambió por dentro (y borra sus conteos), reextrae si quedó a medias, deja el marcador al terminar e ignora entradas con `../` (zip slip). | H |
 | `test/data/epub_package_test.dart` | Unitaria | 4 / 4 | Paquete OPF: EPUB 3 (metadatos, portada, manifest, spine, índice por documento nav), EPUB 2 (portada por `meta`, índice NCX, `linear="no"`), libros sin portada ni índice, y bytes que no son ZIP lanzan `FormatException`. | H |
 | `test/data/epub_document_test.dart` | Unitaria | 38 / 38 | Conversión de XHTML a bloques y tramos: estructura, marcas en línea, enlaces, espacios y `br`, desplazamientos contiguos, anclas, imágenes (también dentro de SVG y con escapes), listas, alineación, entidades, marcado mal cerrado, BOM, charset declarado (también `windows-1252`) y rutas con `%` suelto sin tumbar el capítulo. | H, P |
@@ -196,7 +196,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 |---|---|---|---|---|
 | `test/settings/about_licenses_test.dart` | Widget | 1 / 1 | Las licencias se abren desde la versión, sin enlace propio. | — |
 | `test/settings/origin_screen_test.dart` | Widget | 1 / 4 | A 400, 1275, 1919 y 2560 px la pantalla "De dónde viene Lanna" se ve completa. Puede guardar capturas. | W |
-| `test/settings/settings_screen_test.dart` | Widget | 2 / 5 | A 400, 1275, 1919 y 2560 px Ajustes agrupa sus opciones sin cajas. Puede guardar capturas. Importar progreso pregunta antes y cancelar no importa nada. | W |
+| `test/settings/settings_screen_test.dart` | Widget | 3 / 6 | A 400, 1275, 1919 y 2560 px Ajustes agrupa sus opciones sin cajas. Puede guardar capturas. Importar progreso pregunta antes y cancelar no importa nada; un archivo de progreso de más de 32 MB se rechaza sin leerlo. | W |
 | `test/stats/reading_tracker_test.dart` | Unitaria | 6 / 6 | Medida del tiempo de lectura: suma entre actividades, tras 5 minutos sin actividad no cuenta el hueco, descarta sesiones de menos de 10 segundos, corta en la medianoche y pausar dos veces no duplica. | M |
 | `test/stats/reading_stats_test.dart` | Unitaria | 12 / 12 | Estadísticas: totales por mes (también al cambiar de año), racha y mejor racha según la meta, semana desde el lunes, cambio de hora, nivel del calendario, formato del tiempo y estimación que exige datos suficientes (regla 41). | — |
 | `test/stats/diary_view_test.dart` | Unitaria + widget | 5 / 8 | Diario: junta sesiones del mismo libro y día, respeta fecha y límite; a 400, 1275, 1919 y 2560 px es la vista por defecto; la elección se guarda; en pantalla ancha solo se desplaza la lista. Puede guardar capturas. | W |
@@ -314,7 +314,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (544 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (549 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 
@@ -385,7 +385,7 @@ Todo lo de esta sección es *Propuesto*: son huecos vistos al leer las pruebas, 
 |---|---|---|
 | El lector de PDF no tiene ninguna prueba | Es uno de los cuatro formatos publicados; un PDF hostil o un cambio en pdfrx no lo detecta nadie. | MAN-08 en cada release; valorar una prueba de integración que abra un PDF creado para el test. |
 | La prueba de rendimiento mide `slide`, `fade` y `none`, pero no `curl` | El curl es el paso de página más costoso y el que más cambia (shader `shaders/page_curl.frag`). | Añadir `curl` al bucle de animaciones de `integration_test/page_turn_perf_test.dart`, o confirmar por qué se dejó fuera. |
-| No se prueba el límite de 32 MB del archivo de progreso (`maxProgressFileBytes`) | Es un límite de la regla 12 sin test que lo proteja. | Un caso en `test/data/progress_transfer_test.dart` o en `hostile_files_test.dart`. |
+| El límite de 32 MB del archivo de progreso (`maxProgressFileBytes`) solo se prueba en la pantalla (`settings_screen_test.dart`), no en `decodeProgressFile` | La segunda comprobación, la que protege a cualquier otro llamador, no tiene test. | Un caso en `test/data/progress_transfer_test.dart` o en `hostile_files_test.dart`. |
 | El zip slip solo se prueba con `../` | La regla 12 también pide rechazar rutas absolutas. | Un caso con una entrada de ruta absoluta en `test/data/epub_extractor_test.dart`. |
 | Las migraciones se prueban sobre un esquema reconstruido desde el actual | Si una versión antigua tenía columnas con otro tipo o tablas que ya no existen, el test no lo vería. Tampoco hay casos para v1 a v9. | Guardar un volcado SQL de cada esquema publicado (a partir del primer release) y migrar desde él en `test/data/migration_test.dart`. |
 | Las pruebas de accesibilidad solo exigen que la etiqueta no esté vacía | La regla 20 pide que empiece por el texto visible. | Ampliar `unlabeledTapTargets` en `test/support/semantics.dart` para comparar con el texto visible. |

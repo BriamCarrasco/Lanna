@@ -307,8 +307,9 @@ no consulta el formato.
    y CRC32 de cada entrada, sacados del índice del ZIP sin descomprimir): si el libro cambió por dentro, se borra la
    carpeta y se vuelve a extraer.
 2. `NativeBookSource` carga cada capítulo como `EpubDocument` (bloques e *inline runs* sacados del XHTML), mide
-   imágenes, registra las fuentes incrustadas con `FontLoader` (convierte WOFF a SFNT; WOFF2, EOT y SVG no se
-   soportan) y mantiene en memoria solo los capítulos cercanos (`keepNear`, radio 2).
+   imágenes, registra las fuentes incrustadas con `FontLoader` bajo un nombre propio de cada libro
+   (`lanna-book-<n>-<familia>`, para que no sustituyan las de la interfaz; convierte WOFF a SFNT; WOFF2, EOT y SVG
+   no se soportan) y mantiene en memoria solo los capítulos cercanos (`keepNear`, radio 2).
 3. `Paginator` (`native/paginator.dart`) crea un `PaginationJob` por capítulo que maqueta con `TextPainter` en el
    isolate principal, por tramos con presupuesto de tiempo (`step(budget: 6 ms)` por defecto) entre frames. Es
    reanudable: para abrir una posición solo pagina hasta alcanzarla y sigue en segundo plano (`_pump`).
@@ -474,7 +475,8 @@ modo profile en un dispositivo real.
 | Total descomprimido | 2 GB | `EpubExtractor` (si se pasa, borra la extracción a medias) |
 | Anidamiento XML/XHTML | 256 niveles | `parseXml` (recorrido por eventos antes de construir el árbol) y `EpubDocumentParser` |
 | Imagen | 67 108 864 píxeles de área (8192 × 8192; ancho por alto, no por lado) | `fitsImage` en portadas, imágenes de EPUB y páginas de cómic |
-| Archivo de progreso | 32 MB | `ProgressTransfer` |
+| Archivo de progreso | 32 MB | `importProgressFile` (antes de leer) y `ProgressTransfer` |
+| Archivo EPUB | 512 MB | `readAllWithin` en `prepareEpub` y en la lectura de datos del libro (antes de leerlo entero) |
 
 Además, `EpubExtractor` ignora entradas cuya ruta normalizada sale del destino (`p.isWithin`). Al leer, toda ruta de
 un capítulo, hoja de estilo, fuente o imagen pasa por `NativeBookSource.fileFor`, que devuelve `null` si sale de la
@@ -614,7 +616,6 @@ repositorio no registra el motivo, se dice.
 | Las columnas de posición de marcadores y subrayados se llaman `cfi`, pero guardan `spine:…` o `page:…`, no EPUB CFI. | Nombre engañoso. | `tables.dart` (`Bookmarks.cfi`, `Highlights.cfi`) | Documentado aquí (§13). |
 | La regla de capas no se comprueba de forma automática. | Una importación cruzada puede entrar sin que nada falle. | `AGENTS.md` regla 17 | *Propuesto:* un test que recorra los `import` de `lib/`. |
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
-| `prepareEpub` lee el EPUB completo en memoria antes de descomprimir. | Uso de memoria alto con EPUB muy grandes. | `lib/features/reader/reader_prepare.dart` | — |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | El canal SAF expone `closeFd` y `persistedTrees`, que Dart no llama. | Código nativo sin uso. | `MainActivity.kt` | — |
 | `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | — |

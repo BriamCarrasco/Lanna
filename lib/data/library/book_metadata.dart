@@ -51,7 +51,7 @@ Future<PdfDocument> openPdfDocument(
 EpubMetadata _readEpubMetadata(SourceSpec spec) {
   final source = openSource(spec);
   try {
-    return EpubPackage.parse(source.readAll()).metadata;
+    return EpubPackage.parse(source.readAllWithin()).metadata;
   } finally {
     source.close();
   }
@@ -80,13 +80,7 @@ Future<BookMeta> readBookMeta({
       if (meta.coverBytes case final bytes?) {
         try {
           coverPath = await _renderImageCover(bytes, id, coversDir);
-        } on InputLimitException catch (_) {
-        } catch (_) {
-          final ext = p.extension(meta.coverFileName ?? 'cover.jpg');
-          final dest = File(p.join(coversDir, '$id$ext'));
-          await dest.writeAsBytes(bytes);
-          coverPath = dest.path;
-        }
+        } catch (_) {}
       }
       return BookMeta(
         title: meta.title,

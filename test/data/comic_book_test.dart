@@ -112,8 +112,10 @@ void main() {
       final archive = Archive();
       for (var i = 1; i <= 6; i++) {
         archive.addFile(
-          ArchiveFile.bytes('$i.jpg', List<int>.filled(5000, i))
-            ..compression = CompressionType.deflate,
+          ArchiveFile.bytes('$i.png', [
+            ...tinyPng,
+            ...List<int>.filled(5000, i),
+          ])..compression = CompressionType.deflate,
         );
       }
       final cbz = File(p.join(tmp.path, 'd.cbz'))
@@ -129,7 +131,7 @@ void main() {
         for (var i = 5; i >= 0; i--) comic.page(i),
       ]);
       for (var i = 0; i < 6; i++) {
-        expect(pages[5 - i], List<int>.filled(5000, i + 1));
+        expect(pages[5 - i], [...tinyPng, ...List<int>.filled(5000, i + 1)]);
       }
     });
 

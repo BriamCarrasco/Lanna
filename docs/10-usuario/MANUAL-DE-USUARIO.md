@@ -1202,9 +1202,10 @@ Estos mensajes aparecen en lugar de la página, con el botón **Volver**.
 | "El lector de cómics se detuvo" | El proceso que lee el cómic terminó de forma inesperada. | Vuelve a abrir el cómic. |
 | "El cómic está cerrado" | Se pidió una página después de cerrar el cómic. | Vuelve a abrirlo. |
 
-Lanna pone límites a lo que lee para que un archivo dañado o malicioso no la cuelgue: hasta 20 000
-archivos dentro de un EPUB o un cómic, 256 MB por archivo interno y 2 GB en total descomprimido, e
-imágenes de hasta 8192 × 8192 píxeles de superficie. Un libro que supera los límites de archivos no
+Lanna pone límites a lo que lee para que un archivo dañado o malicioso no la cuelgue: EPUB de hasta
+512 MB, hasta 20 000 archivos dentro de un EPUB o un cómic, 256 MB por archivo interno y 2 GB en total
+descomprimido, e imágenes de hasta 8192 × 8192 píxeles de superficie. Una página de cómic cuyo tamaño
+no se puede leer también da error. Un libro que supera los límites de archivos no
 se abre; una imagen demasiado grande no se muestra (en un EPUB se omite, y en un cómic esa página da
 error).
 

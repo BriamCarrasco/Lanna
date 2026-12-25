@@ -9,6 +9,7 @@ ImageDimensions? imageDimensions(Uint8List bytes) {
   if (_startsWith(bytes, const [0x89, 0x50, 0x4E, 0x47])) return _png(data);
   if (bytes[0] == 0xFF && bytes[1] == 0xD8) return _jpeg(bytes, data);
   if (_startsWith(bytes, const [0x47, 0x49, 0x46])) return _gif(data);
+  if (_startsWith(bytes, const [0x42, 0x4D])) return _bmp(data);
   if (_startsWith(bytes, const [0x52, 0x49, 0x46, 0x46]) &&
       _startsWith(bytes.sublist(8), const [0x57, 0x45, 0x42, 0x50])) {
     return _webp(bytes, data);
@@ -30,6 +31,20 @@ ImageDimensions? _valid(int width, int height) =>
 ImageDimensions? _png(ByteData data) {
   if (data.lengthInBytes < 24) return null;
   return _valid(data.getUint32(16), data.getUint32(20));
+}
+
+ImageDimensions? _bmp(ByteData data) {
+  if (data.lengthInBytes < 26) return null;
+  if (data.getUint32(14, Endian.little) == 12) {
+    return _valid(
+      data.getUint16(18, Endian.little),
+      data.getUint16(20, Endian.little),
+    );
+  }
+  return _valid(
+    data.getInt32(18, Endian.little),
+    data.getInt32(22, Endian.little).abs(),
+  );
 }
 
 ImageDimensions? _gif(ByteData data) =>

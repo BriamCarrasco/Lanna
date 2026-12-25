@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,53 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lanna/app.dart';
 import 'package:lanna/data/local/app_database.dart';
 import 'package:lanna/data/local/database_provider.dart';
+import 'package:lanna/data/transfer/progress_transfer.dart';
+
+final class _HugeFile extends PlatformFile {
+  bool read = false;
+
+  @override
+  String get name => 'progreso.json';
+
+  @override
+  Uri get uri => Uri.file('progreso.json');
+
+  @override
+  Future<int> length() async => maxProgressFileBytes + 1;
+
+  @override
+  Future<Uint8List> readAsBytes() async {
+    read = true;
+    return Uint8List(0);
+  }
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(Uint8List(0));
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => null;
+}
+
+class _PickerReturning extends FilePickerPlatform {
+  _PickerReturning(this.file);
+
+  final PlatformFile file;
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    void Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async => file;
+}
 
 void main() {
   final shotsDir = Platform.environment['LANNA_SHOTS'];
@@ -136,6 +184,44 @@ void main() {
 
     expect(dialog, findsNothing);
     expect(find.byType(SnackBar), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('un archivo de progreso demasiado grande se rechaza sin leerlo', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('es')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final previous = FilePickerPlatform.instance;
+    addTearDown(() => FilePickerPlatform.instance = previous);
+    final file = _HugeFile();
+    FilePickerPlatform.instance = _PickerReturning(file);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const LannaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ajustes').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Importar'));
+    await tester.tap(find.text('Importar'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Importar'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(file.read, isFalse);
+    expect(find.text('El archivo es demasiado grande'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 50));
   });

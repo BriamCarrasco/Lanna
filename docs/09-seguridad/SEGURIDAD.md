@@ -52,8 +52,8 @@ exista una prueba quiere decir que existe, no que pasa.
 - No hay secretos en el repositorio. La clave de firma de Android vive fuera de git
   (`android/key.properties`, ignorado).
 - Hallazgos abiertos más relevantes ([§11](#11-hallazgos-y-mejoras)): la libarchive que se compila para
-  Android es una versión antigua; un EPUB se carga entero en memoria sin tope de tamaño; hay
-  descargas de herramientas de compilación sin verificación de huella.
+  Android es una versión antigua; hay descargas de herramientas de compilación sin verificación de
+  huella.
 
 ## 2. Autenticación y autorización
 
@@ -95,9 +95,9 @@ No hay matriz de roles y permisos para este proyecto, porque no hay roles.
 - **Enlaces:** `url_launcher` solo se usa en `lib/features/settings/settings_screen.dart:27`, para abrir
   **Código fuente** y la página de versiones del repositorio con `LaunchMode.externalApplication`. Los
   enlaces que hay dentro de un libro se pintan con otro color, pero no se encontró código que los abra.
-- Queda en `android/app/src/main/res/xml/network_security_config.xml` una excepción que permite tráfico
-  sin cifrar a `127.0.0.1` y `localhost`. Es de cuando el lector usaba un servidor local, que ya no
-  existe. Sin permiso `INTERNET` no tiene efecto, pero sobra ([§11](#11-hallazgos-y-mejoras), H-06).
+- `android/app/src/main/res/xml/network_security_config.xml` prohíbe el tráfico sin cifrar sin
+  excepciones. La que había para `127.0.0.1` y `localhost`, de cuando el lector usaba un servidor local,
+  se quitó (H-06).
 
 ### Lo que Lanna no expone
 
@@ -125,13 +125,14 @@ o el disco, escribir fuera de la carpeta de Lanna, ejecutar código o leer datos
 | XML con anidamiento profundo | `container.xml`, OPF, NCX, nav, ComicInfo | Se cuenta la profundidad con un parser por eventos antes de construir el árbol; más de 256 niveles se rechaza | `read_limits.dart:126-137`; prueba `hostile_files_test.dart:148`, `:172` | Bajo |
 | XHTML con anidamiento profundo | Capítulos de EPUB | Tras parsear con `package:html` se recorre el árbol sin recursión y se rechaza si pasa de 256 niveles | `epub_document.dart:155`, `:172-181`; prueba `hostile_files_test.dart:160` | Bajo: el parser construye el árbol antes de la comprobación, acotado por los 256 MB de la entrada |
 | Entidades XML (*billion laughs*, entidades externas) | Parser XML | `package:xml` solo decodifica entidades predefinidas y numéricas con su tabla fija; no expande entidades declaradas en un DTD ni carga recursos externos | `package:xml` 7.0.1, `XmlDefaultEntityMapping` | Bajo |
-| Imágenes enormes | Páginas de cómic, imágenes de EPUB, portadas | Se lee el tamaño de la cabecera antes de decodificar; más de 8192 × 8192 píxeles en total se rechaza | `comic_archive.dart:390-398`; `book_source.dart:172-177`; `book_metadata.dart:168`; prueba `hostile_files_test.dart:182` | Medio en cómics: `image_dimensions.dart` mide PNG, JPEG, GIF y WebP; una página `.bmp` no se mide y pasa sin tope de píxeles |
+| Imágenes enormes | Páginas de cómic, imágenes de EPUB, portadas | Se lee el tamaño de la cabecera antes de decodificar; más de 8192 × 8192 píxeles en total se rechaza. `image_dimensions.dart` mide PNG, JPEG, GIF, WebP y BMP, y una página de cómic que no se puede medir se rechaza. Una portada que no se puede decodificar no se guarda | `comic_archive.dart` (`_checkedPage`); `book_source.dart`; `book_metadata.dart`; prueba `hostile_files_test.dart` (imagen desmesurada, BMP, portada) | Bajo |
 | Fuente WOFF mal formada o bomba | Fuentes incrustadas | Conversor propio: suma de tablas acotada a 256 MB, inflado acotado y cualquier error devuelve `null` (se usa la fuente del lector) | `woff.dart:15-25`, `:47-50`; prueba `woff_test.dart:133`, `:138` | Las fuentes TTF/OTF/TTC y el resultado del WOFF los parsea el motor de texto de Flutter (código nativo) |
 | Scripts en el EPUB | Capítulos | El lector no usa WebView: un parser propio convierte el XHTML en bloques de texto y descarta `script`, `style`, `link`, `meta`, `noscript` y `template`. No hay motor de JavaScript | `epub_document.dart:254-263`; `lib/features/reader/native/` | Bajo |
 | Recursos remotos en el EPUB (imágenes, fuentes, CSS por URL) | Capítulos, CSS | No hay código de red; las imágenes `http(s)` se saltan al medir y no se pintan | `book_source.dart:161`; `page_canvas.dart:360-373` | Bajo |
 | JavaScript en PDF | PDFium | El binario de PDFium que se descarga es la variante sin V8 (sin motor JavaScript) | `pdfium_dart` 0.2.5, `hook/build.dart` (`pdfium-<plataforma>-<arch>.tgz`, release `chromium/7811`) | Bajo |
 | PDF o RAR que explota un fallo de memoria | PDFium, libarchive | Ninguno propio: es código de terceros. En cómics, la lectura corre en un isolate aparte, que no aísla un fallo nativo | `comic_archive.dart:173`, `:406` | **Medio**: un fallo nativo cierra la app (incumple la regla 12 sin que Lanna pueda evitarlo). Ver [§6](#6-código-nativo-de-terceros) |
-| Archivo enorme (varios GB) | EPUB | Ninguno: el EPUB se lee entero en memoria antes de abrir el ZIP | `reader_prepare.dart:20`; `book_metadata.dart:54` | **Medio**: puede agotar la memoria (H-02) |
+| Archivo enorme (varios GB) | EPUB | El EPUB se lee entero en memoria, pero antes se comprueba su tamaño: más de 512 MB se rechaza sin leerlo (`readAllWithin`) | `reader_prepare.dart`; `book_metadata.dart`; prueba `hostile_files_test.dart` | Bajo: hasta 512 MB en memoria por libro abierto |
+| Fuente incrustada con el nombre de una de la interfaz | Fuentes del EPUB | Cada libro registra sus fuentes con un nombre propio (`lanna-book-<n>-<familia>`), así que no puede sustituir Manrope ni Newsreader ni chocar con otro libro | `book_source.dart` (`_fontPrefix`); prueba `hostile_files_test.dart` | Bajo |
 | Archivo truncado o que no es lo que dice | Todos | Se detecta por firma (`sniffSource`) y los errores se convierten en mensajes: **No se pudo abrir el libro**, **No se pudo leer la estructura del libro**, **No se puede abrir el CBR: falta libarchive en este equipo** | `comic_archive.dart:29-46`, `:59-67`; `epub_archive.dart` | Bajo |
 
 > **Nota:** las valoraciones de riesgo (bajo, medio, en revisión) son una valoración de quien escribe este documento, no una
@@ -149,7 +150,8 @@ Los valores salen de `ReadLimits.standard` (`lib/data/read_limits.dart:11-56`). 
 | Total descomprimido | 2 GB | Solo la extracción de un EPUB a la caché (`epub_extractor.dart:42`) |
 | Anidamiento XML / XHTML | 256 niveles | `parseXml` (contenedor, OPF, NCX, nav, ComicInfo) y capítulos (`_checkNesting`) |
 | Píxeles por imagen | 67 108 864 (8192 × 8192) en total, ancho por alto | Páginas de cómic medibles, imágenes de EPUB, portadas |
-| Archivo de progreso | 32 MB | `decodeProgressFile` (`progress_transfer.dart:12`, `:790`) |
+| Archivo de progreso | 32 MB | `importProgressFile` comprueba el tamaño antes de leer; `decodeProgressFile` lo vuelve a comprobar (`progress_transfer.dart:12`) |
+| Archivo EPUB | 512 MB | `readAllWithin` al abrir (`prepareEpub`) y al leer sus datos (`book_metadata.dart`) |
 
 Si añades un lector de un formato nuevo, pásale un `ReadLimits` y usa `decodeZip`, `readEntry`,
 `inflate` y `parseXml` en vez de las funciones del paquete `archive` o `xml` directamente. Si una
@@ -247,9 +249,8 @@ La app no tiene forma de deshacer una importación: volver a importar un archivo
 añadido. Solo restaurar una copia de la base hecha antes la revierte
 ([Plan de respaldos §4.2](../07-operacion/PLAN-DE-RESPALDOS-Y-RECUPERACION.md#42-copiar-la-base-completa-a-mano-procedimiento-propuesto)).
 
-> **Nota:** `importProgressFile` (`lib/features/settings/progress_backup.dart:45`) lee el archivo entero
-> antes de comprobar los 32 MB. El selector solo deja elegir `.json`, pero un JSON enorme se carga en
-> memoria antes de rechazarse (H-05).
+> **Nota:** `importProgressFile` (`lib/features/settings/progress_backup.dart`) comprueba el tamaño del
+> archivo antes de leerlo: uno de más de 32 MB se rechaza sin cargarlo en memoria.
 
 ## 9. Gestión de secretos
 
@@ -293,11 +294,13 @@ confirmado el mantenedor.
 | ID | Hallazgo | Evidencia | Recomendación (Propuesto) | Estado |
 |---|---|---|---|---|
 | H-01 | La libarchive de Android se compila desde la versión 3.7.2 (2023). Las versiones posteriores corrigieron fallos de seguridad en el lector RAR | Observado (`rar-0.3.0/android/CMakeLists.txt`) | Comprobar los avisos de libarchive posteriores a 3.7.2 y, si aplican, pedir al paquete que suba la versión o compilar una libarchive actual | Corregido: se retira el paquete `rar` y Lanna compila libarchive 3.8.11 con huella fija (`android/app/src/main/cpp/CMakeLists.txt`). Al subir de versión, revisar los avisos de libarchive |
-| H-02 | Un EPUB se lee entero en memoria antes de abrir el ZIP, sin tope de tamaño de archivo | Observado (`reader_prepare.dart:20`, `book_metadata.dart:54`) | Leer el ZIP desde el archivo (como ya hace CBZ con `_SourceHandle`) o rechazar archivos por encima de un tamaño | Abierto |
-| H-03 | Las páginas de cómic `.bmp` y otros formatos que `image_dimensions.dart` no mide pasan sin tope de píxeles | Observado (`comic_archive.dart:390-398`, `comic_book.dart:74`) | Medir BMP o rechazar la página cuando no se puede medir | Abierto |
+| H-02 | Un EPUB se lee entero en memoria antes de abrir el ZIP, sin tope de tamaño de archivo | Observado (`reader_prepare.dart:20`, `book_metadata.dart:54`) | Leer el ZIP desde el archivo (como ya hace CBZ con `_SourceHandle`) o rechazar archivos por encima de un tamaño | Corregido: se rechazan los EPUB de más de 512 MB antes de leerlos (`ReadLimits.fileBytes`). Leer el ZIP desde el archivo queda como mejora |
+| H-03 | Las páginas de cómic `.bmp` y otros formatos que `image_dimensions.dart` no mide pasan sin tope de píxeles | Observado (`comic_archive.dart:390-398`, `comic_book.dart:74`) | Medir BMP o rechazar la página cuando no se puede medir | Corregido: se mide BMP y una página que no se puede medir se rechaza |
 | H-04 | El camino de reserva `Rar.extractRarFile` extrae a disco con código del paquete `rar` que no activa las opciones de libarchive contra rutas `../` y enlaces simbólicos, ni tiene tope de tamaño. Hoy no se alcanza en la práctica ([§6](#6-código-nativo-de-terceros)) | Observado (`comic_archive.dart:258-276`; `rar-0.3.0/src/rar_native.c`) | Quitar el camino de reserva o validar las rutas antes de usarlo | Corregido: el camino de reserva desaparece con el paquete `rar` |
-| H-05 | El archivo de progreso se lee entero antes de comprobar los 32 MB | Observado (`progress_backup.dart:45`) | Comprobar el tamaño antes de leer | Abierto |
-| H-06 | `network_security_config.xml` permite tráfico sin cifrar a `localhost`, que ya no se usa | Observado | Quitar la excepción | Abierto |
+| H-05 | El archivo de progreso se lee entero antes de comprobar los 32 MB | Observado (`progress_backup.dart:45`) | Comprobar el tamaño antes de leer | Corregido |
+| H-06 | `network_security_config.xml` permite tráfico sin cifrar a `localhost`, que ya no se usa | Observado | Quitar la excepción | Corregido |
+| H-11 | Las fuentes de un EPUB se registraban con el nombre del CSS, así que un libro podía sustituir la tipografía de la interfaz durante la sesión | Observado (`book_source.dart`) | Registrarlas con un nombre propio de cada libro | Corregido |
+| H-12 | Si una portada no se podía decodificar, se guardaba con sus bytes crudos y se mostraba sin comprobar sus dimensiones | Observado (`book_metadata.dart`) | No guardarla | Corregido: el libro queda sin portada |
 | H-07 | Descargas de compilación sin verificación de huella (PDFium, libarchive de Android, appimagetool) | Observado ([§10](#10-dependencias-y-cadena-de-suministro)) | Fijar versiones y verificar SHA-256 donde dependa de Lanna (appimagetool); pedirlo aguas arriba en el resto | Abierto |
 | H-08 | Los binarios de Windows no van firmados | Observado ([§9](#9-gestión-de-secretos)) | Valorar la firma de código | Abierto |
 | H-09 | Un fallo nativo en PDFium o libarchive cierra la app entera | Observado ([§6](#6-código-nativo-de-terceros)) | Valorar procesos separados para el parseo nativo en escritorio | Abierto |

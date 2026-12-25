@@ -342,7 +342,10 @@ class _RarReader implements _EntryReader {
 
 Uint8List _checkedPage(Uint8List bytes) {
   final size = imageDimensions(bytes);
-  if (size != null && !ReadLimits.standard.fitsImage(size.width, size.height)) {
+  if (size == null) {
+    throw const InputLimitException('The page size could not be read');
+  }
+  if (!ReadLimits.standard.fitsImage(size.width, size.height)) {
     throw InputLimitException(
       'The page measures ${size.width}×${size.height} pixels',
     );

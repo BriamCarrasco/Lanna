@@ -17,7 +17,7 @@ Future<EpubBook> prepareEpub(PrepareArgs args) async {
   final source = openSource(args.spec);
   final Uint8List bytes;
   try {
-    bytes = source.readAll();
+    bytes = source.readAllWithin();
   } finally {
     source.close();
   }

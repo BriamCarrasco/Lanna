@@ -15,6 +15,7 @@ final class ReadLimits {
     this.totalBytes = 2 * 1024 * 1024 * 1024,
     this.nesting = 256,
     this.imagePixels = 8192 * 8192,
+    this.fileBytes = 512 * 1024 * 1024,
   });
 
   static const standard = ReadLimits();
@@ -24,6 +25,7 @@ final class ReadLimits {
   final int totalBytes;
   final int nesting;
   final int imagePixels;
+  final int fileBytes;
 
   void checkEntries(int count) {
     if (count > entries) {
@@ -46,6 +48,14 @@ final class ReadLimits {
   void checkNesting(int depth) {
     if (depth > nesting) {
       throw InputLimitException('Content nested more than $nesting levels');
+    }
+  }
+
+  void checkFileSize(int bytes) {
+    if (bytes > fileBytes) {
+      throw InputLimitException(
+        'The file is larger than ${_megabytes(fileBytes)}',
+      );
     }
   }
 

@@ -14,7 +14,11 @@ import '../../../data/epub/woff.dart';
 import '../../../data/read_limits.dart';
 
 class NativeBookSource {
-  NativeBookSource({required this.root, required this.book});
+  NativeBookSource({required this.root, required this.book})
+    : _fontPrefix = 'lanna-book-${_nextFontPrefix++}-';
+
+  static int _nextFontPrefix = 0;
+  final String _fontPrefix;
 
   final Directory root;
   final EpubBook book;
@@ -61,7 +65,8 @@ class NativeBookSource {
     for (final entry in byFamily.entries) {
       if (await _registerFamily(entry.key, entry.value)) registered = true;
     }
-    if (registered) _bookFont = sheet.preferred;
+    final preferred = sheet.preferred;
+    if (registered && preferred != null) _bookFont = '$_fontPrefix$preferred';
   }
 
   EpubStyles? _styles;
@@ -86,7 +91,7 @@ class NativeBookSource {
   }
 
   Future<bool> _registerFamily(String family, List<FontFace> faces) async {
-    final loader = FontLoader(family);
+    final loader = FontLoader('$_fontPrefix$family');
     var added = 0;
     for (final face in faces) {
       final file = fileFor(face.href);

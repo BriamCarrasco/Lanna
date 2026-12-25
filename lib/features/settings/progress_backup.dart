@@ -44,6 +44,9 @@ Future<void> importProgressFile(BuildContext context, WidgetRef ref) async {
       allowedExtensions: const ['json'],
     );
     if (file == null) return;
+    if (await file.length() > maxProgressFileBytes) {
+      throw const ProgressFileException(ProgressFileError.tooLarge);
+    }
     final report = await repo.importProgress(await file.readAsBytes());
     _show(messenger, describeImport(report, l10n));
   } on ProgressFileException catch (e) {
