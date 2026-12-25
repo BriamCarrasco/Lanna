@@ -4,11 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lanna/features/reader/pdf/pdf_engine_view.dart';
 import 'package:lanna/features/reader/widgets/search_panel.dart';
 
+import '../support/pdfium.dart';
 import '../support/reader_harness.dart';
 
 const _pages = ['Primera hoja', 'Segunda hoja', 'Tercera hoja'];
 
 void main() {
+  setUpAll(usePdfiumBuiltForTests);
+
   readerTest('un PDF abre en la misma pantalla de lectura', (tester, h) async {
     await h.seedPdf(pages: _pages);
     await h.pumpReader(tester, id: 'pdf');

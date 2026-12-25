@@ -217,6 +217,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 |---|---|
 | `test/support/reader_harness.dart` | `setUpReader()` y `readerTest()` (prueba de widget con base en memoria, `FakePathProvider` y `FakeWakelock`, que limpia todo al terminar); `seedBook`, `seedPdf`, `seedComic`, `corrupt`, `setAnimation`, `turnForward` (flechas), `pumpReader` (tamaño de ventana, opción de abrir desde una pantalla anterior), `settleReader`; generadores `buildReaderEpub`, `buildComicZip`, `tinyPng`, `solidPng`. También lo usa `integration_test/page_turn_perf_test.dart`. |
 | `test/support/keyboard.dart` | `focusIsIn` (el foco está dentro de un widget), `tabTo` (pulsa Tab hasta llegar, con tope de 40) y `press`. |
+| `test/support/pdfium.dart` | `usePdfiumBuiltForTests`: lee `build/native_assets/<sistema>/native_assets.json`, que deja `flutter test`, y le pasa a pdfrx la ruta de PDFium. En Linux, `pdfium_dart` solo la busca junto al ejecutable, y sin esto los tests de PDF no abren nada. |
 | `test/support/semantics.dart` | `tappableNodes`, `unlabeledTapTargets` (nodos que se pueden tocar sin etiqueta, valor ni tooltip), `labelsNotStartingWithVisibleText` (nodos que se pueden tocar cuyo nombre no empieza por su primer texto visible, sin contar iconos) y `tapBySemantics`. |
 | `test_driver/perf_driver.dart` | Conductor de `flutter drive`: `integrationDriver()`. |
 ## 5. Pruebas manuales

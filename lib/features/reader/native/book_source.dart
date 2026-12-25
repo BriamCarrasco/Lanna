@@ -115,7 +115,7 @@ class NativeBookSource {
 
   File? fileFor(String href) {
     final base = p.normalize(root.absolute.path);
-    final target = p.normalize(p.join(base, href));
+    final target = p.normalize(p.join(base, href.replaceAll('\\', '/')));
     return p.isWithin(base, target) ? File(target) : null;
   }
 
