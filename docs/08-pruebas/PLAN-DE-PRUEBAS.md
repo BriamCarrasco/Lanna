@@ -222,7 +222,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 
 Lo que las pruebas automáticas no cubren. La columna `Origen` dice de dónde sale cada caso: una regla de `AGENTS.md` (*Observado* en ese archivo) o este plan (*Propuesto*: el mantenedor tiene que confirmarlo).
 
-> **Pregunta abierta (responde: mantenedor):** ¿qué pruebas manuales se hacen hoy antes de un release, quién las hace y con qué lector de pantalla y qué distribución de Linux? El repositorio no tiene plantilla de PR ni lista de comprobación de release; las reglas 21, 29 y 37 de `AGENTS.md` sugieren MAN-01, MAN-03 y MAN-04 como obligatorias.
+Antes de cada release, el mantenedor hace MAN-01, MAN-03 y MAN-04, las que piden las reglas 21, 29 y 37 de `AGENTS.md` (decisión del mantenedor, 2026-12-24). El resto, cuando un cambio toca lo que prueban.
 
 | ID | Caso | Pasos | Resultado esperado | Cuándo | Origen |
 |---|---|---|---|---|---|

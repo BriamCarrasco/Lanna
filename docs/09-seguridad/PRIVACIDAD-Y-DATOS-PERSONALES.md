@@ -47,8 +47,8 @@ salvo lo marcado. No se ejecutó la app para escribirlo.
 Lanna no recoge datos: no hay servidor ni ninguna vía por la que tus datos lleguen al mantenedor. Los
 datos los generas tú y los guardas tú en tu dispositivo.
 
-No verificable: si el proyecto tiene un contacto para consultas de privacidad distinto del canal de
-[`SECURITY.md`](../../SECURITY.md) — responde: mantenedor.
+Las consultas de privacidad van por el mismo canal privado de [`SECURITY.md`](../../SECURITY.md)
+(decisión del mantenedor, 2026-12-24): no hay otro contacto.
 
 ## 3. Datos que guarda Lanna
 
@@ -215,8 +215,9 @@ relevantes, por ejemplo, el RGPD en la Unión Europea o, en Chile, la Ley 19.628
 Algunas tiendas de apps piden además una declaración de datos o un enlace a una política de
 privacidad.
 
-No verificable: si se necesita una política de privacidad pública (por ejemplo, para publicar en
-Google Play) y si alguien con formación legal revisó qué normas aplican — responde: mantenedor.
+Hoy no hay política de privacidad pública. Se escribirá antes de publicar en Google Play, en la web
+de Lanna (decisión del mantenedor, 2026-12-24). Nadie con formación legal ha revisado qué normas
+aplican.
 
 ## 12. Historial del documento
 

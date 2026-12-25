@@ -74,6 +74,23 @@ Lo que más suele faltar en un PR. El detalle está en [`AGENTS.md`](AGENTS.md) 
 | Accesibilidad | Cada control tiene etiqueta para el lector de pantalla, traducida y que empieza por su texto visible; en escritorio todo se usa con teclado; el contraste cumple en los cuatro temas y el color no es la única señal | 20 a 22 |
 | Datos del usuario | Ningún cambio pierde progreso, marcadores, subrayados, notas, colecciones ni estadísticas en silencio | 36 |
 
+## Traducciones
+
+Se aceptan idiomas nuevos por PR. Lanna está en español (la plantilla, `lib/l10n/app_es.arb`) e
+inglés; para añadir otro idioma:
+
+1. Copia `lib/l10n/app_es.arb` como `app_<código>.arb` (por ejemplo, `app_pt.arb`) y traduce
+   **todas** las claves. Respeta los marcadores (`{count}`, `{title}`…) y las formas de plural.
+2. Añade el código a `resolveAppLocale` (`lib/l10n/l10n.dart`), que hoy solo reconoce `es` y deja
+   el inglés como reserva.
+3. Añade el idioma, con su nombre en ese idioma, al selector de **Ajustes › Idioma**
+   (`lib/features/settings/settings_screen.dart`).
+4. Comprueba la app a 400, 1275, 1919 y 2560 px: los textos traducidos pueden ser más largos
+   (regla 29).
+
+Mantener un idioma significa traducir también las claves nuevas: un PR que añade texto lo añade en
+todos los ARB.
+
 ## Commits
 
 Mensajes en español, en presente y con prefijo: `Feat:`, `Fix:`, `Refactor:`, `Test:`, `Docs:`, `Build:`, `CI:` o `Chore:`. La primera línea dice qué cambia para quien usa la app (regla 30). Por ejemplo:
@@ -95,7 +112,7 @@ Lanna es software libre bajo [GPL-3.0-or-later](LICENSE). Todo lo que entra tien
 - **Secretos y datos personales.** Nunca en el código, los logs, las pruebas ni los commits (regla 11).
 
 Al enviar un cambio, aceptas que se distribuya bajo GPL-3.0-or-later, la licencia del proyecto.
-TODO: decidir si se exige DCO (`Signed-off-by`), plantillas de issue y PR y código de conducta; hoy no hay ninguno — responde: mantenedor. El nombre y el logo de Lanna son marca del proyecto y quedan fuera de la GPL (ver `ATTRIBUTION.md`).
+No se pide DCO (`Signed-off-by`) ni hay plantillas de issue y PR ni código de conducta. El nombre y el logo de Lanna son marca del proyecto y quedan fuera de la GPL (ver `ATTRIBUTION.md`).
 
 ## Contribuciones hechas con agentes de IA
 

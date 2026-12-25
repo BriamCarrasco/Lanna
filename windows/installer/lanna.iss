@@ -1,3 +1,6 @@
+#if Ver < EncodeVer(6, 7, 0)
+  #error Lanna necesita Inno Setup 6.7.0 o posterior
+#endif
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif

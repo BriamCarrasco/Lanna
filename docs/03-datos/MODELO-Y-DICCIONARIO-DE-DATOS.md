@@ -500,8 +500,7 @@ Como cada bloque solo corre hasta `to`, una prueba como `de v17 a v18` sube exac
 
 - **Nombres históricos.** `bookmarks.cfi` y `highlights.cfi` ya no guardan un CFI de EPUB sino el localizador de §6.7. La tabla `book_locations` existió hasta la versión 9 y la migración 10 la borra.
 - **Subir desde la versión 1.** El bloque de la 2 crea `reader_prefs` con `m.createTable`, que en Drift usa la definición *actual* de la tabla. Antes, los bloques siguientes volvían a añadir esas columnas y SQLite respondía `duplicate column name`. Corregido (2026-12-24): `_addMissing` salta las columnas que ya existen, y la prueba `de v1 a la actual` lo protege.
-- **Versión 4 sin migración.** No hay bloque `step(4)`.
-  > **Pregunta abierta:** ¿la versión 4 no cambió el esquema? El código sugiere que no hubo cambio de tablas en esa versión (responde: mantenedor).
+- **Versión 4 sin migración.** No hay bloque `step(4)`. El mantenedor no recuerda qué cambió (2026-12-24) y el repositorio no lo registra. No hay riesgo práctico: nunca se publicó una versión con ese esquema, y una base en la versión 3 sube a la 5 sin pasar por ningún bloque de la 4.
 - **`reader_prefs.engine` retirada** (2026-12-24, migración 22). Era del lector antiguo y nadie la leía. En la misma migración, el interlineado por defecto de la columna pasó de `1.6` a `1.7`, el de `ReaderSettings` (el de la columna no se usaba: la fila siempre se escribe entera desde `toCompanion`).
 - **Avisos al borrar.** Antes, los avisos de **Quitar carpeta**, **Eliminar** (libro importado) y **Eliminar del dispositivo** no nombraban todo lo que se borra en cascada. Corregido: los cuatro textos (`removeFolderBody`, `deleteBookBody`, `deleteFromDeviceBody`, `deleteFromFolderBody`) nombran progreso, marcadores, subrayados, tiempo de lectura (sesiones), favorito, serie y el lugar en las colecciones. El de **Quitar carpeta** dice además que incluye los libros archivados y que, al volver a añadir la carpeta, los libros empiezan de cero (regla 36).
 - **Sin índices secundarios.** Las búsquedas por `content_hash`, `folder_id` o `book_id` recorren la tabla entera. Con bibliotecas personales no se ha medido que sea un problema (*No verificable*).
@@ -614,7 +613,7 @@ Una entrada dañada no detiene la importación: se cuenta y se sigue con la sigu
 
 Importar el mismo archivo dos veces no cambia nada la segunda vez (prueba `gana la lectura más reciente y reimportar no cambia nada`).
 
-> **Pregunta abierta:** el archivado es el único dato en el que gana el archivo y no el valor más reciente ni el local. ¿Es lo que se quiere? El código sugiere que es intencionado para llevar el estado de un dispositivo a otro, pero puede desarchivar un libro que el usuario archivó después de exportar (responde: mantenedor).
+El archivado es el único dato en el que gana el archivo y no el valor más reciente ni el local. Es intencionado (decisión del mantenedor, 2026-12-24): el respaldo lleva el estado de un dispositivo a otro tal cual, aunque eso desarchive un libro que se archivó después de exportar.
 
 ### 10.5. Posibles problemas observados
 

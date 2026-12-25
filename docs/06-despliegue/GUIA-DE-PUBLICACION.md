@@ -90,8 +90,9 @@ campo de versión): solo aparece en el nombre de los archivos.
 3. Haz commit del cambio (una persona: regla 3). Los scripts no aceptan cambios sin commit, salvo
    para builds de prueba (§5.4).
 
-> **Pregunta abierta (responde: mantenedor):** qué política se sigue para `x.y.z` (cuándo se sube
-> el menor y cuándo el parche) y si `n` crece de uno en uno. El código solo exige el formato.
+Política de versiones (decisión del mantenedor, 2026-12-24): SemVer, en beta mientras la versión
+empiece por `0.`. El número menor (`0.2.0`) sube con funciones nuevas o cambios que se notan; el
+parche (`0.1.1`), solo con arreglos. `n` sube de uno en uno con cada versión publicada.
 
 ### 2.3. Tags
 
@@ -101,11 +102,9 @@ Crear un tag necesita permiso del mantenedor (regla 3) y un agente de IA no los 
 
 ### 2.4. CHANGELOG
 
-El repositorio no tiene `CHANGELOG.md`.
-
-> **Pregunta abierta (responde: mantenedor):** dónde se escriben los cambios de cada versión: en un
-> `CHANGELOG.md` en la raíz (que se actualizaría en el mismo commit que sube la versión) o solo en
-> las notas del release de GitHub.
+Los cambios de cada versión van en `CHANGELOG.md`, en la raíz (decisión del mantenedor,
+2026-12-24). Su sección se escribe en el mismo commit que sube la versión en `pubspec.yaml`, y las
+notas del release en GitHub copian esa sección.
 
 ## 3. Requisitos de la máquina que publica
 
@@ -125,14 +124,14 @@ Windows; `release-linux.sh` corre en Linux (o en el CI) y genera Linux.
 | Memoria | Gradle arranca con `-Xmx8G` | `android/gradle.properties` |
 | `android/local.properties` con `flutter.sdk` | Lo genera Flutter. Sin el archivo, Gradle falla al leerlo; si no tiene la clave, para con `flutter.sdk not set in local.properties` | `android/settings.gradle.kts` |
 | `android/key.properties` y el keystore | Sin ellos el script para (§4) | `scripts/release.ps1` |
-| Inno Setup 6 (`ISCC.exe`) | En el `PATH` o en una de estas rutas: `%LOCALAPPDATA%\Programs\Inno Setup 6`, `%ProgramFiles(x86)%\Inno Setup 6`, `%ProgramFiles%\Inno Setup 6`. Si no, para con `No se encontró ISCC.exe` | `scripts/release.ps1` |
+| Inno Setup 6.7.0 o posterior (`ISCC.exe`) | En el `PATH` o en una de estas rutas: `%LOCALAPPDATA%\Programs\Inno Setup 6`, `%ProgramFiles(x86)%\Inno Setup 6`, `%ProgramFiles%\Inno Setup 6`. Si no, para con `No se encontró ISCC.exe` | `scripts/release.ps1` |
 | git | El script comprueba el árbol con `git status --porcelain` | `scripts/release.ps1` |
 | Internet | Gradle descarga dependencias y el paquete `pdfium_dart` descarga PDFium al compilar (§9) | `android/build.gradle.kts`, `pdfium_dart` |
 
-> **Pregunta abierta (responde: mantenedor):** qué versión mínima de Inno Setup 6 hace falta. El
-> instalador usa el estilo `WizardStyle=modern dynamic`, las directivas `…DynamicDark` e
-> `IsDarkInstallMode`, que solo existen en versiones recientes; el script busca solo carpetas
-> `Inno Setup 6`.
+Hace falta **Inno Setup 6.7.0 o posterior**: es la versión que añadió `WizardBackColor` y
+`WizardBackColorDynamicDark` (las otras opciones de tema oscuro, como `WizardStyle=modern dynamic`,
+son de la 6.6.0). Con una versión anterior, `lanna.iss` para con `Lanna necesita Inno Setup 6.7.0 o
+posterior`. Probado con la 6.7.3.
 
 ### 3.2. Linux
 
@@ -145,8 +144,9 @@ Windows; `release-linux.sh` corre en Linux (o en el CI) y genera Linux.
 | `git`, `tar`, `sha256sum` | Comprobación del árbol, tarball y checksums | `scripts/release-linux.sh` |
 | Internet | Descarga de PDFium al compilar y, si faltan, de `appimagetool` y del runtime | `scripts/release-linux.sh`, `pdfium_dart` |
 
-> **Pregunta abierta (responde: mantenedor):** dónde se compila el Linux de un release: en el CI
-> (lo que sugiere el workflow, que se dispara con el tag) o en una máquina Linux propia.
+El Linux de un release se compila en el CI (decisión del mantenedor, 2026-12-24): al subir el tag
+`v<x.y.z>`, `linux.yml` corre `release-linux.sh` y deja el artefacto `lanna-linux`. Correr el
+script en un Linux propio sirve para probar, no para publicar.
 
 ## 4. Firma y configuración
 
@@ -257,6 +257,7 @@ bash scripts/release-linux.sh
 5. Empaqueta `build/linux/x64/release/bundle`, con `LICENSE`, como `Lanna/` en `lanna-<v>-linux-x64.tar.gz`.
 6. Arma el AppImage en `build/release-linux/Lanna.AppDir`:
    - el bundle va a `usr/lib/lanna/`, con `LICENSE`;
+   - las licencias del runtime (`linux/packaging/licenses/`) van a `usr/share/licenses/appimage-runtime/`;
    - `linux/packaging/AppRun` lanza `usr/lib/lanna/lanna` con los argumentos recibidos;
    - `linux/packaging/com.lanna.reader.desktop` y `linux/packaging/com.lanna.reader.png` (icono de
      256×256, también como `.DirIcon`);
@@ -314,8 +315,9 @@ Los builds se compilan con `--obfuscate`, así que una traza de error de un usua
 con los símbolos de esa misma versión (`flutter symbolize`). Por eso
 `lanna-<v>-symbols.zip` y `lanna-<v>-linux-symbols.tar.gz` se guardan sin publicar.
 
-> **Pregunta abierta (responde: mantenedor):** dónde se guardan los símbolos de cada versión. El
-> código solo dice que no se publican.
+Los guarda el mantenedor en una carpeta privada fuera del repositorio, una por versión (decisión
+del mantenedor, 2026-12-24): `lanna-<v>-symbols.zip` de `dist/<v>/` y `lanna-<v>-linux-symbols.tar.gz`
+del artefacto `lanna-linux-symbols` del CI.
 
 ## 6. Publicar
 
@@ -353,19 +355,16 @@ Los cambios en `.github/workflows/` y en `scripts/release*` van en commits o PRs
 
 ### 6.3. Crear el release en GitHub
 
-Ningún archivo del repositorio describe este paso. Lo que se sigue de los scripts:
+Se crea a mano (decisión del mantenedor, 2026-12-24), en la web de GitHub Releases o con
+`gh release create`, como prerelease mientras no haya versión estable (`SECURITY.md`):
 
 1. Comprueba que el tag `v<x.y.z>` apunta al mismo commit desde el que se corrió `release.ps1`: el
    CI compila Linux desde el tag y Windows y Android salen de la copia local.
 2. Crea el release sobre ese tag.
 3. Sube los archivos que listan las líneas `Publicar:` de los dos scripts: el APK, el instalador, el
    zip, `SHA256SUMS.txt`, el AppImage, el tarball y `SHA256SUMS-linux.txt`.
-4. No subas los dos archivos de símbolos.
-
-> **Pregunta abierta (responde: mantenedor):** cómo se crea el release. Aún no está decidido
-> (mantenedor, 2026-12-19). El código sugiere crearlo a mano en GitHub Releases (interfaz web o
-> `gh release create`) sobre un tag `v<x.y.z>`, como prerelease mientras no haya versión estable
-> (`SECURITY.md`).
+4. Pega como notas la sección de la versión de `CHANGELOG.md`.
+5. No subas los dos archivos de símbolos: se guardan aparte (§5.5).
 
 ## 7. Verificar después de publicar
 
@@ -402,8 +401,9 @@ Hazlo con los archivos descargados del release, no con los de `dist/`:
   con una base de datos de esquema más nuevo es *No verificable*. Recomienda exportar el progreso
   antes.
 
-> **Pregunta abierta (responde: mantenedor):** cómo se avisa a los usuarios de una versión nueva o
-> retirada. En la app solo está **Buscar actualizaciones**, que abre la página de releases.
+Las versiones nuevas o retiradas solo se anuncian en GitHub Releases (decisión del mantenedor,
+2026-12-24): la app no consulta nada por su cuenta (regla 34), y quien quiera comprobarlo pulsa
+**Buscar actualizaciones**. Una versión retirada se marca en las notas de su release.
 
 ## 9. Licencias que viajan con cada plataforma
 
@@ -418,9 +418,9 @@ plataformas. Las licencias de los paquetes de Dart las añade Flutter a la misma
 | PDFium (binarios de pdfium-binaries) y sus dependencias | Incluido | Incluido | Incluido | BSD-3-Clause, MIT, Apache-2.0 y otras; 19 textos en `assets/licenses/pdfium/` |
 | libarchive | Incluida: 3.8.11, compilada por Lanna como `liblanna_archive.so` (`android/app/src/main/cpp/CMakeLists.txt`) | No se incluye: usa `archiveint.dll` del sistema (Windows 10/11) | No se incluye: usa `libarchive.so.13` del sistema | BSD-2-Clause; `assets/licenses/libarchive/COPYING.txt` |
 | Manrope y Newsreader | En la app | En la app y en el instalador (solo para el asistente) | En la app | SIL OFL 1.1; `assets/licenses/Manrope/OFL.txt`, `assets/licenses/Newsreader/OFL.txt` |
-| Runtime de Visual C++ (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) | — | Copiado del sistema de la máquina que compila al zip y al instalador | — | Ver pregunta abajo |
+| Runtime de Visual C++ (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) | — | Copiado del sistema de la máquina que compila al zip y al instalador | — | Licencia de Microsoft para el «código distribuible» de Visual Studio, aprobada por el mantenedor (2026-12-24, `ATTRIBUTION.md`) |
 | Logo de Lanna | En la app | En la app y en el instalador | En la app y en el AppImage | Marca del proyecto, fuera de la GPL (`ATTRIBUTION.md`) |
-| Runtime del AppImage (`type2-runtime` `20251108`, con squashfuse, zstd, zlib, libfuse3, mimalloc y musl enlazados de forma estática) | — | — | En el AppImage | MIT el runtime; BSD-2-Clause, BSD-3-Clause, zlib, LGPL-2.1 y MIT sus partes. Sin texto incluido: ver pregunta abajo |
+| Runtime del AppImage (`type2-runtime` `20251108`, con squashfuse, zstd, zlib, libfuse3, mimalloc y musl enlazados de forma estática) | — | — | En el AppImage | MIT el runtime; BSD-2-Clause, BSD-3-Clause, zlib, LGPL-2.1 y MIT sus partes. Textos en `linux/packaging/licenses/`, copiados al AppImage en `usr/share/licenses/appimage-runtime/` |
 | `LICENSE` (GPL-3.0-or-later) | En `NOTICES`, dentro de la app (pantalla de licencias, entrada `lanna`) | El instalador lo muestra antes de instalar; el zip lo lleva en `Lanna/LICENSE`; también en `NOTICES` | En el tarball (`Lanna/LICENSE`) y en el AppImage (`usr/lib/lanna/LICENSE`); también en `NOTICES` | Texto de la licencia de Lanna |
 
 **PDFium se descarga al compilar.** El paquete `pdfium_dart` (dependencia de `pdfrx`) trae un *build
@@ -433,14 +433,8 @@ que se incluye (regla 6).
 licencia y la de sus dependencias van a `assets/licenses/`, se declaran en `pubspec.yaml` y se
 anotan en `ATTRIBUTION.md` en el mismo cambio (regla 9).
 
-> **Pregunta abierta (responde: mantenedor):** las DLL del runtime de Visual C++ están en
-> `ATTRIBUTION.md` con la licencia de Microsoft para el «código distribuible» de Visual Studio, que
-> no está en la lista de la regla 6. Falta que el mantenedor apruebe distribuirlas, o elegir otra vía
-> (pedir el Visual C++ Redistributable al instalar).
-
-> **Pregunta abierta (responde: mantenedor):** el runtime del AppImage lleva código BSD y MIT cuyos
-> avisos de copyright no viajan con el AppImage. Falta decidir si se añaden sus textos dentro del
-> AppDir.
+Si se actualiza el runtime del AppImage (`runtime_version` en `release-linux.sh`), revisa que los
+textos de `linux/packaging/licenses/` y su `LEEME.txt` sigan correspondiendo a sus partes.
 
 ## 10. Pasos que necesitan permiso del mantenedor
 
@@ -466,7 +460,7 @@ Compilar un paquete sin firma de release (por ejemplo, `flutter build windows` o
 - [ ] El trabajo de la versión está en `main` y no hay nada pendiente que deba entrar.
 - [ ] `version:` de `pubspec.yaml` tiene la `x.y.z` nueva y el número de compilación `n` es mayor
       que el de la última versión publicada.
-- [ ] Los cambios de la versión están escritos donde se decida (§2.4).
+- [ ] Los cambios de la versión están escritos en `CHANGELOG.md` (§2.4).
 - [ ] El commit de versión está hecho y el árbol está limpio.
 - [ ] Corrieron, sin errores:
       `dart format --output=none --set-exit-if-changed lib test integration_test`,
@@ -480,7 +474,7 @@ Compilar un paquete sin firma de release (por ejemplo, `flutter build windows` o
 - [ ] Linux generado (CI con el tag `v<x.y.z>` o `release-linux.sh`) desde el mismo commit:
       AppImage, tarball, `SHA256SUMS-linux.txt` y `lanna-<v>-linux-symbols.tar.gz`.
 - [ ] Release creado en GitHub con los siete archivos publicables y sin los símbolos.
-- [ ] Símbolos guardados donde corresponda (§5.5).
+- [ ] Símbolos guardados en la carpeta privada de versiones (§5.5).
 - [ ] Verificación con los archivos descargados (§7) en Android, Windows y Linux.
 
 ## 12. Riesgos y mejoras propuestas
@@ -491,4 +485,3 @@ Todo lo de esta sección es *Propuesto*: no describe el sistema actual.
 |---|---|---|
 | PDFium se descarga al compilar desde el *build hook* de `pdfium_dart`, sin checksum | Depende de la red y de un tercero en cada build limpio | Revisar la versión de PDFium al actualizar `pdfrx` y anotarla en el release |
 | Windows sin firma de código | SmartScreen avisa al instalar | Decidir si se firma (§4.2) |
-| Sin `CHANGELOG.md` ni release creado por el CI | El paso de publicar depende de la memoria de una persona | Decidir el flujo de §6.3 y documentarlo aquí |

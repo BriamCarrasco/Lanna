@@ -101,6 +101,8 @@ mkdir -p "$appdir/usr/lib/lanna" \
   "$appdir/usr/share/icons/hicolor/256x256/apps"
 cp -a "$bundle/." "$appdir/usr/lib/lanna/"
 install -m 644 LICENSE "$appdir/usr/lib/lanna/LICENSE"
+mkdir -p "$appdir/usr/share/licenses"
+cp -a linux/packaging/licenses "$appdir/usr/share/licenses/appimage-runtime"
 install -m 755 linux/packaging/AppRun "$appdir/AppRun"
 install -m 644 linux/packaging/com.lanna.reader.desktop "$appdir/com.lanna.reader.desktop"
 install -m 644 linux/packaging/com.lanna.reader.desktop "$appdir/usr/share/applications/"
