@@ -1,5 +1,5 @@
 name: lanna
-description: "Lanna — lector de EPUB y PDF open source, multiplataforma."
+description: "Lanna — lector de EPUB, PDF y cómics (CBZ/CBR) open source, multiplataforma."
 publish_to: 'none'
 
 # version (semver) + build number. Android: versionName / versionCode.

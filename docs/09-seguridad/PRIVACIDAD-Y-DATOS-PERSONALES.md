@@ -188,7 +188,7 @@ El detalle del canal que usa Android para las carpetas está en
 ## 9. Funciones planificadas
 
 - **Sincronización con Google Drive:** *Planificado*. Existe el interruptor `driveSyncEnabled = false`
-  en `lib/core/features.dart` y una carpeta `lib/data/drive/` vacía. No aparece en la interfaz y no
+  en `lib/core/features.dart`. No aparece en la interfaz y no
   hay código que se conecte a Drive.
 - La regla 34 de [`AGENTS.md`](../../AGENTS.md) fija cómo tendrá que ser: solo se conectará a internet
   si tú la activas, y solo para esa función. Cuando llegue, este documento tendrá que decir qué datos

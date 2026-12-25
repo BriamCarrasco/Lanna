@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -35,18 +34,11 @@ class MainActivity : FlutterActivity() {
                 contentResolver.openFileDescriptor(Uri.parse(call.arguments as String), "r")!!
                     .detachFd()
             }
-            "closeFd" -> background(result) {
-                ParcelFileDescriptor.adoptFd(call.arguments as Int).close()
-                null
-            }
             "releaseTree" -> background(result) {
                 releaseTree(Uri.parse(call.arguments as String))
                 null
             }
             "deleteDocument" -> deleteDocument(Uri.parse(call.arguments as String), result)
-            "persistedTrees" -> result.success(
-                contentResolver.persistedUriPermissions.map { it.uri.toString() },
-            )
             else -> result.notImplemented()
         }
     }

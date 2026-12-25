@@ -99,7 +99,7 @@ flowchart LR
 
 La sincronización con Google Drive está *Planificada*: el interruptor `driveSyncEnabled = false`
 (`lib/core/features.dart`) oculta sus entradas en la barra lateral y en **Ajustes**, y no existe código de red
-(la carpeta `lib/data/drive/` está vacía y no está en git). Hoy Lanna no abre ninguna conexión de red propia.
+(no hay carpeta `lib/data/drive/`, aunque `AGENTS.md` la nombre). Hoy Lanna no abre ninguna conexión de red propia.
 
 ## 4. Contenedores y dependencias
 
@@ -568,7 +568,7 @@ sistema operativo son:
 
 | Pieza | Plataforma | Mecanismo | Qué pasa si falla |
 |---|---|---|---|
-| SAF (`lanna/saf`) | Android | `MethodChannel`; Kotlin con un `Executor` de un hilo para `listTree`, `openFd`, `closeFd`, `releaseTree` y `deleteDocument` | Carpeta inaccesible: el escaneo la informa y marca sus libros como no disponibles. Sin permiso de escritura: `FolderWriteDenied` al borrar. |
+| SAF (`lanna/saf`) | Android | `MethodChannel`; Kotlin con un `Executor` de un hilo para `listTree`, `openFd`, `releaseTree` y `deleteDocument` | Carpeta inaccesible: el escaneo la informa y marca sus libros como no disponibles. Sin permiso de escritura: `FolderWriteDenied` al borrar. |
 | libarchive | Android, Windows, Linux | `DynamicLibrary.open` en `lib/data/comic/libarchive.dart`, con callbacks nativos de lectura y búsqueda | No carga: "No se puede abrir el CBR: falta libarchive en este equipo". |
 | PDFium | Todas | `pdfrx` (`pdfrxFlutterInitialize`, `PdfDocument.openFile`/`openCustom`) | "No se pudo abrir el PDF" o "PDF protegido con contraseña". |
 | libc | Android | FFI a `pread64`, `lseek64`, `close` en `lib/data/storage/random_source.dart` | El libro no se abre ("No se encontró el archivo del libro"). |
@@ -617,8 +617,7 @@ repositorio no registra el motivo, se dice.
 | La regla de capas no se comprueba de forma automática. | Una importación cruzada puede entrar sin que nada falle. | `AGENTS.md` regla 17 | *Propuesto:* un test que recorra los `import` de `lib/`. |
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
-| El canal SAF expone `closeFd` y `persistedTrees`, que Dart no llama. | Código nativo sin uso. | `MainActivity.kt` | — |
-| `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | — |
+| `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | Nada que hacer en Lanna: `drift_flutter` 0.3.1 ya es la última versión y es quien la trae. Desaparecerá cuando `drift_flutter` la quite (revisado 2026-12-24). |
 
 ## 12. Diagnóstico: cómo encontrar la causa de un problema
 
@@ -661,7 +660,7 @@ repositorio no registra el motivo, se dice.
   guarda conteos por disposición. Borrar la carpeta `reader/<bookId>` es
   seguro.
 - **El descriptor SAF se cierra desde Dart.** `OpenedFile.close` llama a `FdSource.release`, que hace `close` por FFI;
-  el método nativo `closeFd` existe pero no se usa.
+  el canal no tiene un método nativo para cerrarlo.
 - **Un cómic se lee en un isolate propio que vive mientras el lector está abierto.** Las páginas viajan como
   `TransferableTypedData` para no copiar bytes; al cerrar el lector se manda `null` al isolate y se espera su salida.
 - **La interfaz es siempre oscura aunque haya `AppTheme.light()`.** Los temas que la persona elige son los del

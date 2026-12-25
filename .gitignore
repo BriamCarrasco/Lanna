@@ -61,7 +61,6 @@ app.*.map.json
 /lib/curl_lab/
 /test/curl_lab/
 /integration_test/curl_lab_*.dart
-/test_driver/perf_driver.dart
 /test_driver/screenshot_driver.dart
 /test_driver/png_report_driver.dart
 /assets/curl_lab/

@@ -200,11 +200,9 @@ tienen acceso.
 |---|---|---|
 | `pickTree` | Abre `ACTION_OPEN_DOCUMENT_TREE` y guarda un permiso persistente sobre la carpeta elegida | Pide lectura y escritura; guarda las que el sistema concede (`MainActivity.kt:71-95`) |
 | `listTree` | Recorre la carpeta y devuelve URI, ruta relativa, tamaño y fecha de cada archivo | Lectura |
-| `openFd` | Abre un documento en modo `"r"` y entrega el descriptor a Dart | Lectura |
-| `closeFd` | Cierra ese descriptor | — |
+| `openFd` | Abre un documento en modo `"r"` y entrega el descriptor a Dart, que lo cierra con `close` por FFI | Lectura |
 | `releaseTree` | Suelta el permiso persistente al quitar la carpeta | — |
 | `deleteDocument` | Borra un archivo del usuario | Escritura. Si falta, responde `denied` y la interfaz muestra «Lanna no tiene permiso para borrar en esa carpeta. Vuelve a añadir la carpeta desde la Biblioteca para concederlo.» |
-| `persistedTrees` | Lista las carpetas con permiso guardado | — |
 
 - Los libros se abren siempre en solo lectura (`"r"`), lo que cumple la regla 35 de
   [`AGENTS.md`](../../AGENTS.md).

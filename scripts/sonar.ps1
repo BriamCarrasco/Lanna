@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Analiza Lanna con el SonarQube local (http://localhost:9000).
 #
 # Uso:
