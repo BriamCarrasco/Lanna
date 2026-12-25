@@ -203,6 +203,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
 
     expect(unlabeledTapTargets(tester), isEmpty);
+    expect(labelsNotStartingWithVisibleText(tester), isEmpty);
     final sepia = tappableNodes(tester).singleWhere((n) => n.label == 'Sepia');
     final dark = tappableNodes(tester).singleWhere((n) => n.label == 'Oscuro');
     expect(dark.getSemanticsData().flagsCollection.isSelected, Tristate.isTrue);

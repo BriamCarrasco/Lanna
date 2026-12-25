@@ -104,4 +104,16 @@ void main() {
 
     expect(File(p.join(tmp.path, 'fuera.txt')).existsSync(), isFalse);
   });
+
+  test('ignora entradas con ruta absoluta', () {
+    final dest = Directory(p.join(tmp.path, 'book'));
+    final outside = File(p.join(tmp.path, 'absoluto.txt'));
+    final absolute = outside.absolute.path.replaceAll('\\', '/');
+    EpubExtractor.extract(
+      Archive()..addFile(ArchiveFile.string(absolute, 'malicioso')),
+      dest,
+    );
+
+    expect(outside.existsSync(), isFalse);
+  });
 }

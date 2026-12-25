@@ -221,6 +221,24 @@ void main() {
     await rejects(utf8.encode('{"kind": "$progressFileKind", "books": {}}'));
   });
 
+  test('un respaldo de más de 32 MB se rechaza por tamaño', () {
+    final padding = ' ' * maxProgressFileBytes;
+    final huge = utf8.encode(
+      '{"kind": "$progressFileKind", "version": 2, "books": []}$padding',
+    );
+
+    expect(
+      () => decodeProgressFile(Uint8List.fromList(huge)),
+      throwsA(
+        isA<ProgressFileException>().having(
+          (e) => e.kind,
+          'kind',
+          ProgressFileError.tooLarge,
+        ),
+      ),
+    );
+  });
+
   Future<void> session(
     AppDatabase db,
     String id,

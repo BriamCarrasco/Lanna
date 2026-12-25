@@ -155,6 +155,7 @@ void main() {
           tappableNodes(tester).firstWhere((n) => n.label == yesterday);
 
       expect(unlabeledTapTargets(tester), isEmpty);
+      expect(labelsNotStartingWithVisibleText(tester), isEmpty);
       expect(
         day().getSemanticsData().flagsCollection.isSelected,
         Tristate.isFalse,

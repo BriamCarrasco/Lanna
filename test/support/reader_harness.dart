@@ -170,6 +170,42 @@ Uint8List buildComicZip({
   return Uint8List.fromList(ZipEncoder().encode(archive));
 }
 
+Uint8List buildPdf(List<String> pages) {
+  final objects = <String>[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [${[for (var i = 0; i < pages.length; i++) '${4 + i * 2} 0 R'].join(' ')}] '
+        '/Count ${pages.length} >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  for (var i = 0; i < pages.length; i++) {
+    final stream = 'BT /F1 24 Tf 72 720 Td (${pages[i]}) Tj ET';
+    objects
+      ..add(
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] '
+        '/Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>',
+      )
+      ..add('<< /Length ${stream.length} >>\nstream\n$stream\nendstream');
+  }
+  final out = StringBuffer('%PDF-1.4\n');
+  final offsets = <int>[];
+  for (var i = 0; i < objects.length; i++) {
+    offsets.add(out.length);
+    out.write('${i + 1} 0 obj\n${objects[i]}\nendobj\n');
+  }
+  final xref = out.length;
+  out
+    ..write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n')
+    ..writeAll([
+      for (final offset in offsets)
+        '${offset.toString().padLeft(10, '0')} 00000 n \n',
+    ])
+    ..write(
+      'trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\n'
+      'startxref\n$xref\n%%EOF\n',
+    );
+  return Uint8List.fromList(latin1.encode(out.toString()));
+}
+
 class ReaderHarness {
   ReaderHarness._(this.root, this.db, this.wakelock);
 
@@ -237,6 +273,27 @@ extension ReaderHarnessX on ReaderHarness {
     );
     if (percent > 0 || locator != null) {
       await db.saveProgress(bookId: id, percent: percent, locator: locator);
+    }
+    return id;
+  }
+
+  Future<String> seedPdf({
+    required List<String> pages,
+    String id = 'pdf',
+    String? locator,
+  }) async {
+    final file = File(p.join(root.path, '$id.pdf'))
+      ..writeAsBytesSync(buildPdf(pages));
+    await db.upsertBook(
+      BooksCompanion.insert(
+        id: id,
+        title: 'PDF de prueba',
+        filePath: file.path,
+        format: BookFormat.pdf,
+      ),
+    );
+    if (locator != null) {
+      await db.saveProgress(bookId: id, percent: 0, locator: locator);
     }
     return id;
   }

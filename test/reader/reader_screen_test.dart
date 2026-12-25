@@ -262,6 +262,48 @@ void main() {
     });
   }
 
+  for (final size in const [
+    Size(400, 800),
+    Size(1275, 800),
+    Size(1919, 1000),
+    Size(2560, 1400),
+  ]) {
+    readerTest('a ${size.width.toInt()}px los paneles del lector caben en la '
+        'ventana', (tester, h) async {
+      await h.seedBook(chapters: ['<p>${h.words(40)}</p>']);
+      await h.pumpReader(tester, size: size);
+      final window = Offset.zero & size;
+
+      Future<void> expectFits(Finder panel, String name) async {
+        expect(panel, findsOneWidget, reason: name);
+        expect(tester.takeException(), isNull, reason: name);
+        final rect = tester.getRect(panel);
+        expect(rect.width, greaterThan(0), reason: name);
+        expect(window.contains(rect.topLeft), isTrue, reason: name);
+        expect(
+          window.contains(rect.bottomRight - const Offset(1, 1)),
+          isTrue,
+          reason: name,
+        );
+      }
+
+      await tester.tap(find.byTooltip('Índice'));
+      await settleReader(tester, rounds: 4);
+      await expectFits(find.byType(TocDrawer), 'índice');
+      await tester.tap(find.byIcon(Icons.close).first);
+      await settleReader(tester, rounds: 4);
+
+      await tester.tap(find.widgetWithText(ReaderBarButton, 'Aa'));
+      await settleReader(tester, rounds: 4);
+      await expectFits(find.byType(AppearancePanel), 'apariencia');
+      await tester.tap(find.widgetWithText(ReaderBarButton, 'Aa'));
+      await settleReader(tester, rounds: 4);
+
+      await abrirBusqueda(tester);
+      await expectFits(find.byType(SearchPanel), 'búsqueda');
+    });
+  }
+
   readerTest('buscar una sola letra pide más letras', (tester, h) async {
     await h.seedBook(chapters: ['<p>${h.words(40)}</p>']);
     await h.pumpReader(tester);
@@ -317,17 +359,32 @@ void main() {
       await h.seedBook(chapters: ['<p>${h.words(60)}</p>']);
       await h.pumpReader(tester);
       expect(unlabeledTapTargets(tester), isEmpty, reason: 'barra');
+      expect(
+        labelsNotStartingWithVisibleText(tester),
+        isEmpty,
+        reason: 'barra',
+      );
 
       await tester.tap(find.byIcon(Icons.format_list_bulleted));
       await settleReader(tester, rounds: 4);
       expect(find.byType(TocDrawer), findsOneWidget);
       expect(unlabeledTapTargets(tester), isEmpty, reason: 'índice');
+      expect(
+        labelsNotStartingWithVisibleText(tester),
+        isEmpty,
+        reason: 'índice',
+      );
       await tester.tap(find.byIcon(Icons.close).first);
       await settleReader(tester, rounds: 4);
 
       await abrirBusqueda(tester);
       expect(find.byType(SearchPanel), findsOneWidget);
       expect(unlabeledTapTargets(tester), isEmpty, reason: 'búsqueda');
+      expect(
+        labelsNotStartingWithVisibleText(tester),
+        isEmpty,
+        reason: 'búsqueda',
+      );
     } finally {
       semantics.dispose();
     }

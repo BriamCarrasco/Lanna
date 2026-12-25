@@ -50,6 +50,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(unlabeledTapTargets(tester), isEmpty, reason: 'Biblioteca');
+      expect(
+        labelsNotStartingWithVisibleText(tester),
+        isEmpty,
+        reason: 'Biblioteca',
+      );
 
       for (final label in _sections) {
         if (find.text(label).evaluate().isEmpty) {
@@ -65,6 +70,11 @@ void main() {
         await tester.tap(find.text(label).first);
         await tester.pumpAndSettle();
         expect(unlabeledTapTargets(tester), isEmpty, reason: label);
+        expect(
+          labelsNotStartingWithVisibleText(tester),
+          isEmpty,
+          reason: label,
+        );
       }
 
       await tester.pumpWidget(const SizedBox.shrink());
