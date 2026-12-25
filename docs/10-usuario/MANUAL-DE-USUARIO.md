@@ -179,7 +179,7 @@ Desinstalar nunca borra tus libros: están en tus carpetas y Lanna no los toca.
 | Plataforma | Cómo | Qué pasa con tus datos de lectura |
 |---|---|---|
 | Android | Desinstala la app como cualquier otra. | Android borra los datos de Lanna (progreso, marcadores, estadísticas). Exporta tu progreso antes si lo quieres conservar. |
-| Windows (instalador) | `Configuración` de Windows › `Aplicaciones` › Lanna › `Desinstalar`. | El desinstalador quita el programa. Tus datos de lectura se quedan en tu equipo ([§4.12](#412-dónde-guarda-lanna-tus-datos)); bórralos a mano si no los quieres. |
+| Windows (instalador) | `Configuración` de Windows › `Aplicaciones` › Lanna › `Desinstalar`. | El desinstalador quita el programa y la caché, y pregunta "¿Borrar también tus datos de Lanna?". Si respondes **No** (lo que propone), tus datos de lectura se quedan en tu equipo y vuelven al reinstalar. Si respondes **Sí**, se borran sin vuelta atrás. |
 | Windows (portable) y Linux | Borra la carpeta o el archivo AppImage. | Igual: tus datos de lectura se quedan en tu carpeta personal ([§4.12](#412-dónde-guarda-lanna-tus-datos)). |
 
 ---
@@ -1075,6 +1075,14 @@ Tus libros se quedan en tus carpetas. Lanna guarda aparte su propia información
 > ([§4.11](#411-respaldar-tu-progreso-y-llevarlo-a-otro-dispositivo)).
 
 La caché se puede borrar sin perder nada: Lanna la vuelve a crear al abrir cada libro.
+
+**Borrar todos tus datos de Lanna:** la app no tiene un botón para esto. Tus libros nunca se borran.
+
+- **Android:** `Ajustes` del sistema › `Aplicaciones` › Lanna › `Almacenamiento` › `Borrar datos`, o
+  desinstala la app.
+- **Windows (instalador):** desinstala Lanna y responde **Sí** a "¿Borrar también tus datos de Lanna?".
+- **Windows (portable) y Linux:** cierra Lanna y borra `lanna.sqlite` y las carpetas de portadas y caché
+  de la tabla de arriba.
 
 ---
 

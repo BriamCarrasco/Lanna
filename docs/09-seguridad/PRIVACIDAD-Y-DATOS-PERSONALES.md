@@ -159,13 +159,15 @@ datos se quedan hasta que tú los borras.
 | **Eliminar del dispositivo** | El archivo del libro y todos sus datos en Lanna, como al quitar carpeta | Nada de ese libro. No se puede deshacer; pide confirmación | `book_repository.dart:281-288` |
 | Borrar un libro importado en una versión antigua (**Eliminar** en su ficha) | Su copia interna, su portada, su caché y todos sus datos en Lanna, en cascada, como al quitar carpeta. En un libro que está en una carpeta, ese mismo botón solo lo archiva | — | `book_repository.dart:267-279` |
 | Desinstalar en Android | El sistema borra el almacenamiento privado de la app: base de datos, portadas y caché | Tus libros. Al reinstalar no vuelve nada: Android no copia los datos de Lanna | Comportamiento de Android y `AndroidManifest.xml` |
-| Desinstalar en Windows | Los archivos del programa | `lanna.sqlite` en Documentos, las portadas en `%APPDATA%\Lanna\Lanna` y la caché en `%LOCALAPPDATA%\Lanna\Lanna`: el instalador no tiene sección `[UninstallDelete]` (`windows/installer/lanna.iss`). Bórralos a mano si quieres | `lanna.iss` |
+| Desinstalar en Windows | Los archivos del programa y la caché. Si respondes **Sí** a "¿Borrar también tus datos de Lanna?", también `lanna.sqlite` en Documentos y las portadas en `%APPDATA%\Lanna\Lanna` | Tus libros. Si respondes **No** (lo propuesto), la base de datos y las portadas | `windows/installer/lanna.iss` (`[UninstallDelete]`, `CurUninstallStepChanged`) |
 | Quitar Lanna en Linux | Lo que borres tú (se distribuye como `.tar.gz` y AppImage, sin desinstalador) | La base de datos y los datos en los directorios XDG | `scripts/release-linux.sh` |
 
 Lo que no se puede hacer desde la app hoy:
 
 - Borrar solo las estadísticas o las sesiones de lectura de un libro sin quitar el libro.
-- Borrar todos los datos de Lanna de una vez.
+- Borrar todos los datos de Lanna de una vez. Se hace desde el sistema: en Android con **Borrar datos** de
+  la app o desinstalando; en Windows, desinstalando y respondiendo **Sí** a la pregunta; en Linux, a mano
+  (decisión del mantenedor, 2026-12-24: sin botón en la app por ahora).
 - Borrar de forma segura: SQLite marca como libre el espacio de las filas borradas, pero no lo
   sobrescribe en el acto, y Lanna no ejecuta `VACUUM` ni activa `secure_delete`. Restos de lo borrado
   pueden seguir en el archivo `lanna.sqlite` hasta que se reutilice ese espacio.
@@ -199,8 +201,9 @@ Como los datos solo están en tu dispositivo, los controlas tú:
 - **Ver tus datos:** en la app (biblioteca, marcadores, subrayados, **Estadísticas**) o exportándolos
   con **Exportar progreso**, que da un JSON legible.
 - **Corregirlos:** editando notas, colecciones, series y el estado de terminado desde la app.
-- **Borrarlos:** con las acciones de [§7](#7-retención-y-borrado). Para borrarlo todo, desinstala y,
-  en Windows o Linux, borra además los archivos de [§4](#4-dónde-se-guardan).
+- **Borrarlos:** con las acciones de [§7](#7-retención-y-borrado). Para borrarlo todo: en Android,
+  **Borrar datos** de la app o desinstalar; en Windows, desinstalar y responder **Sí** a la pregunta; en
+  Linux, borrar los archivos de [§4](#4-dónde-se-guardan).
 - **Llevártelos:** **Exportar progreso** e **Importar progreso** en otro dispositivo.
 
 El mantenedor no tiene tus datos, así que no puede consultarlos ni borrarlos por ti.

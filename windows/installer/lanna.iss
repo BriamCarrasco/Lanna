@@ -98,6 +98,8 @@ english.WelcomeLabel2=This wizard installs [name/ver] on your computer.
 
 [CustomMessages]
 spanish.LaunchProgram=Abrir %1
+spanish.DeleteUserData=¿Borrar también tus datos de Lanna?%n%nSe borran tu progreso, marcadores, subrayados, notas, colecciones y estadísticas, y las copias de los libros importados en versiones antiguas. Los libros de tus carpetas no se tocan.%n%nNo se puede deshacer. Si no estás seguro, pulsa No: al volver a instalar Lanna, todo seguirá ahí.
+english.DeleteUserData=Also delete your Lanna data?%n%nThis deletes your progress, bookmarks, highlights, notes, collections and statistics, and the copies of books imported in older versions. The books in your folders are not touched.%n%nThis can't be undone. If you're not sure, choose No: if you reinstall Lanna, everything will still be there.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -114,6 +116,10 @@ Name: "{autodesktop}\Lanna"; Filename: "{app}\lanna.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\lanna.exe"; Description: "{cm:LaunchProgram,Lanna}"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\Lanna\Lanna"
+Type: dirifempty; Name: "{localappdata}\Lanna"
 
 [Code]
 const
@@ -436,4 +442,26 @@ procedure DeinitializeSetup;
 begin
   if SyncTimer <> 0 then
     KillTimer(0, SyncTimer);
+end;
+
+procedure DeleteUserData;
+var
+  Database: String;
+begin
+  DelTree(ExpandConstant('{userappdata}\Lanna\Lanna'), True, True, True);
+  RemoveDir(ExpandConstant('{userappdata}\Lanna'));
+  Database := ExpandConstant('{userdocs}\lanna.sqlite');
+  DeleteFile(Database);
+  DeleteFile(Database + '-journal');
+  DeleteFile(Database + '-wal');
+  DeleteFile(Database + '-shm');
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep <> usPostUninstall then
+    Exit;
+  if SuppressibleMsgBox(CustomMessage('DeleteUserData'), mbConfirmation,
+    MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
+    DeleteUserData;
 end;

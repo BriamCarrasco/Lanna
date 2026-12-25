@@ -194,14 +194,14 @@ Si no hay ni archivo de progreso ni copia de la base:
 | Borrar una colección | La colección y la lista de sus libros | Los libros y sus datos | Importar un archivo de progreso que la tenga |
 | Actualizar Lanna | Nada: las migraciones añaden columnas y tablas sin tocar los datos (regla 36 de AGENTS.md) | Todo | — |
 | Desinstalar en *Android* | Todo: Android borra el directorio privado de la app (base, portadas, caché). Los libros de tus carpetas no se tocan | Los archivos de los libros | Reinstalar, añadir las carpetas e importar el último archivo de progreso. La copia de seguridad de Android no guarda los datos de Lanna (§3) |
-| Desinstalar en *Windows* | Nada de los datos: el instalador (`windows/installer/lanna.iss`) no tiene sección `[UninstallDelete]`, así que solo quita los archivos del programa | `Documentos\lanna.sqlite`, `%APPDATA%\Lanna\Lanna` y `%LOCALAPPDATA%\Lanna\Lanna` | Reinstalar: la app vuelve a abrir la misma base. Para borrar todo, eliminar esas tres ubicaciones a mano |
+| Desinstalar en *Windows* | Siempre la caché (`%LOCALAPPDATA%\Lanna\Lanna`, `[UninstallDelete]`). Al final pregunta "¿Borrar también tus datos de Lanna?" (por defecto **No**; en una desinstalación silenciosa, **No**). Con **Sí** borra `Documentos\lanna.sqlite` (y sus `-journal`, `-wal`, `-shm`) y `%APPDATA%\Lanna\Lanna` (`DeleteUserData` en `windows/installer/lanna.iss`) | Con **No**: la base y las portadas. Siempre: los libros | Con **No**, reinstalar abre la misma base. Con **Sí**, como «cambiar de dispositivo» |
 | Quitar Lanna en *Linux* | Nada de los datos: se distribuye como `.tar.gz` y AppImage, sin desinstalador | `lanna.sqlite` en el directorio XDG `DOCUMENTS`, `$XDG_DATA_HOME/com.lanna.reader` y `$XDG_CACHE_HOME/com.lanna.reader` | Volver a instalar: abre la misma base. Para borrar todo, eliminar esas ubicaciones a mano |
 | Cambiar de dispositivo | Las preferencias y la dirección de lectura por libro (no viajan en el archivo) | Lo que tenga el archivo de progreso | En el dispositivo viejo: **Exportar progreso**. En el nuevo: añadir las carpetas con *los mismos archivos*, esperar el escaneo e **Importar progreso** (§4.1). Con otra edición de un libro solo viaja el porcentaje |
 | Dispositivo perdido o roto | Todo lo de ese dispositivo | Lo que esté en un archivo de progreso o en una copia de la base guardados fuera de él | Como «cambiar de dispositivo», desde el último archivo guardado fuera |
 | La base se borra o se daña | Todo lo de la base | Los libros | Lanna crea una base vacía si no encuentra el archivo. Restaurar una copia (§4.2) o reconstruir e importar (§4.4). Qué hace la app con una base dañada no se ha comprobado (*No verificable*) |
 | Se borra la caché del sistema | Nada | Todo | Se regenera al abrir cada libro |
 
-> **Pregunta abierta:** ¿desinstalar en Windows debe conservar los datos (como hoy) o preguntar si se borran? El instalador sugiere que se conservan a propósito o por omisión, sin que lo diga en ninguna parte (responde: mantenedor).
+> **Decidido (mantenedor, 2026-12-24):** el desinstalador de Windows pregunta si borrar los datos, proponiendo conservarlos. Los datos son del usuario de Windows que desinstala: en una instalación para todos los usuarios, los de otras cuentas no se tocan.
 
 ## 6. Pruebas de restauración
 
