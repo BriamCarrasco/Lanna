@@ -156,7 +156,7 @@ class ReaderPrefs extends Table {
 
   TextColumn get fontFamily => text().withDefault(const Constant('serif'))();
 
-  RealColumn get lineHeight => real().withDefault(const Constant(1.6))();
+  RealColumn get lineHeight => real().withDefault(const Constant(1.7))();
 
   TextColumn get columns => text().withDefault(const Constant('auto'))();
 
@@ -167,8 +167,6 @@ class ReaderPrefs extends Table {
   BoolColumn get keepAwake => boolean().withDefault(const Constant(false))();
 
   BoolColumn get pageNumbers => boolean().withDefault(const Constant(true))();
-
-  TextColumn get engine => text().withDefault(const Constant('webview'))();
 
   IntColumn get dailyGoalMinutes => integer().withDefault(const Constant(20))();
 

@@ -68,6 +68,23 @@ void main() {
         'ALTER TABLE reader_prefs DROP COLUMN stats_view',
       );
     }
+    if (version >= 9 && version < 22) {
+      await db.customStatement(
+        "ALTER TABLE reader_prefs ADD COLUMN engine TEXT NOT NULL DEFAULT 'webview'",
+      );
+    }
+    if (version < 8) await db.customStatement('DROP TABLE highlights');
+    if (version < 7) {
+      await db.customStatement('DROP TABLE collection_entries');
+      await db.customStatement('DROP TABLE collections');
+    }
+    if (version < 6) await db.customStatement('DROP TABLE bookmarks');
+    if (version < 2) {
+      await db.customStatement('DROP TABLE reader_prefs');
+      await db.customStatement(
+        'ALTER TABLE reading_progress DROP COLUMN chapter_index',
+      );
+    }
     if (withDeadTable) {
       await db.customStatement(
         'CREATE TABLE book_locations ('
@@ -201,9 +218,51 @@ void main() {
 
     expect(await hasTable(db, 'reading_sessions'), isTrue);
     expect(await columns(db, 'reader_prefs'), contains('daily_goal_minutes'));
-    expect(await columns(db, 'reader_prefs'), contains('language'));
+    expect(await columns(db, 'reader_prefs'), isNot(contains('language')));
     expect(await columns(db, 'books'), contains('finished_at'));
   });
+
+  test('de v1 a la actual: no repite columnas que ya creó', () async {
+    final db = await atSchema(1);
+    addTearDown(db.close);
+    expect(await hasTable(db, 'reader_prefs'), isFalse);
+
+    await db.migration.onUpgrade(Migrator(db), 1, db.schemaVersion);
+
+    expect(await columns(db, 'books'), containsAll(_allNewColumns));
+    expect(await columns(db, 'reading_progress'), contains('chapter_index'));
+    expect(
+      await columns(db, 'reader_prefs'),
+      containsAll(['columns', 'page_numbers', 'language', 'stats_view']),
+    );
+    for (final name in const ['bookmarks', 'collections', 'highlights']) {
+      expect(await hasTable(db, name), isTrue, reason: 'falta $name');
+    }
+  });
+
+  test(
+    'de v21 a v22 se retira engine y se conservan las preferencias',
+    () async {
+      final db = await atSchema(21);
+      addTearDown(db.close);
+      await db.customStatement(
+        'INSERT INTO reader_prefs (id, font_scale, line_height, language) '
+        "VALUES (0, 1.3, 2.0, 'en')",
+      );
+
+      await db.migration.onUpgrade(Migrator(db), 21, 22);
+
+      expect(await columns(db, 'reader_prefs'), isNot(contains('engine')));
+      final row = await db
+          .customSelect(
+            'SELECT font_scale, line_height, language FROM reader_prefs',
+          )
+          .getSingle();
+      expect(row.data['font_scale'], 1.3);
+      expect(row.data['line_height'], 2.0);
+      expect(row.data['language'], 'en');
+    },
+  );
 
   test(
     'de v20 a v21 los libros leídos hasta el final quedan terminados',

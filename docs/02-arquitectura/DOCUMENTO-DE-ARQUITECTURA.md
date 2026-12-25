@@ -239,7 +239,7 @@ muestra "El libro no está en la biblioteca" en lugar de abrir el lector.
 | Componente (ruta) | Qué hace | Depende de |
 |---|---|---|
 | `book_repository.dart` (`BookRepository`) | Fachada que usan las pantallas: carpetas, escaneo, apertura de archivos, progreso, marcadores, subrayados, colecciones, archivar, borrar, exportar e importar progreso. | `AppDatabase`, `FolderAccess`, `LibraryScanner`, `ProgressTransfer` |
-| `local/app_database.dart`, `local/tables.dart` | Esquema Drift (versión 21), migraciones incrementales en `onUpgrade`, `PRAGMA foreign_keys = ON`, consultas. | Drift |
+| `local/app_database.dart`, `local/tables.dart` | Esquema Drift (versión 22), migraciones incrementales en `onUpgrade`, `PRAGMA foreign_keys = ON`, consultas. | Drift |
 | `library/folder_access.dart` | Abstracción `FolderAccess` (`pick`, `list`, `open`, `delete`, `release`) con dos implementaciones: `dart:io` y SAF. Entrega `OpenedFile` con un `SourceSpec` (ruta o descriptor). | `file_picker`, canal `lanna/saf` |
 | `library/library_scanner.dart` | Recorre las carpetas, reconoce libros por ruta, tamaño y fecha o por huella, añade, reubica y marca como no disponibles. | `fingerprint.dart`, `book_metadata.dart`, `series.dart` |
 | `library/book_metadata.dart` | Título, autor, serie y portada de cada formato; `openPdfDocument` (ruta o descriptor). | `epub/`, `comic/`, `pdfrx` |
@@ -414,7 +414,7 @@ Los datos viven en el dispositivo (§4). El paso a paso, la firma y la verificac
 
 ### 8.1. Modelo de datos (resumen)
 
-Nueve tablas Drift en `lib/data/local/tables.dart`, esquema versión 21 con migraciones incrementales desde la 1:
+Nueve tablas Drift en `lib/data/local/tables.dart`, esquema versión 22 con migraciones incrementales desde la 1:
 
 - `LibraryFolders` (carpetas elegidas) → `Books` (un libro por archivo; `folderId` con `ON DELETE CASCADE`).
 - De cada libro cuelgan, en cascada: `ReadingProgress` (una fila), `Bookmarks`, `Highlights`, `CollectionEntries` y
@@ -611,7 +611,6 @@ repositorio no registra el motivo, se dice.
 
 | Riesgo o deuda | Impacto | Dónde está | Mitigación o plan |
 |---|---|---|---|
-| La columna `ReaderPrefs.engine` (por defecto `'webview'`) se añadió en el mismo commit que retiró epub.js y ningún código la lee. | Columna muerta; confunde a quien lee el esquema. | `lib/data/local/tables.dart:171`, migración `from < 9` | *Propuesto:* retirarla con una migración nueva, sin editar la publicada. |
 | `epub_view_factory.dart` es un envoltorio de una línea que quedó de cuando había varios motores WebView. | Indirección sin función. | `lib/features/reader/epub_view_factory.dart` | *Propuesto:* evaluar si se conserva. |
 | Las columnas de posición de marcadores y subrayados se llaman `cfi`, pero guardan `spine:…` o `page:…`, no EPUB CFI. | Nombre engañoso. | `tables.dart` (`Bookmarks.cfi`, `Highlights.cfi`) | Documentado aquí (§13). |
 | La regla de capas no se comprueba de forma automática. | Una importación cruzada puede entrar sin que nada falle. | `AGENTS.md` regla 17 | *Propuesto:* un test que recorra los `import` de `lib/`. |

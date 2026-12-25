@@ -1,6 +1,6 @@
 # Modelo y diccionario de datos — Lanna
 
-**Versión documentada:** `0.1.0+1` (sin versiones publicadas todavía) · **Esquema:** `schemaVersion` 21
+**Versión documentada:** `0.1.0+1` (sin versiones publicadas todavía) · **Esquema:** `schemaVersion` 22
 
 Estado actual de la base de datos local de Lanna (SQLite, a través de Drift), reconstruido desde las 9 tablas de `lib/data/local/tables.dart`, el código generado `lib/data/local/app_database.g.dart` y los 18 bloques de migración de `onUpgrade` (no hay bloque para la versión 4) en `lib/data/local/app_database.dart` (de la versión 1 a la 20). Cubre también los datos que viven fuera de la base (portadas, caché, conteo de páginas) y el formato del archivo de progreso que exporta la app.
 
@@ -315,13 +315,12 @@ Preferencias del lector y de la app. Tiene una sola fila, con `id = 0`: `saveRea
 | `theme` | `TEXT` | No | `'dark'` | Tema del lector: `light`, `sepia`, `dark`, `black` (§6.2). Un valor desconocido se lee como `dark` |
 | `font_scale` | `INTEGER` | No | `110` | Tamaño de letra en porcentaje. El código lo limita entre `70` y `220` (`minScale`, `maxScale`) |
 | `font_family` | `TEXT` | No | `'serif'` | Fuente: `serif`, `sans` o `book` (la del propio libro, si la trae) (§6.4) |
-| `line_height` | `REAL` | No | `1.6` | Interlineado. La interfaz ofrece `1.45`, `1.7` y `2.0` y marca el más cercano al valor guardado. El valor por defecto del código (`ReaderSettings`) es `1.7`, distinto del de la columna (§9.3) |
+| `line_height` | `REAL` | No | `1.7` | Interlineado. La interfaz ofrece `1.45`, `1.7` y `2.0` y marca el más cercano al valor guardado. Mismo valor por defecto que `ReaderSettings` (desde la migración 22) |
 | `columns` | `TEXT` | No | `'auto'` | Columnas o páginas por pantalla: `auto`, `single`, `double` (§6.5) |
 | `page_animation` | `TEXT` | No | `'slide'` | Paso de página: `curl`, `slide`, `fade`, `none` (§6.5). Un valor desconocido se lee como `slide` |
 | `edge_taps` | `INTEGER` (bool) | No | `1` | Pasar página tocando los bordes. `CHECK ("edge_taps" IN (0, 1))` |
 | `keep_awake` | `INTEGER` (bool) | No | `0` | Mantener la pantalla encendida mientras se lee. `CHECK ("keep_awake" IN (0, 1))` |
 | `page_numbers` | `INTEGER` (bool) | No | `1` | Mostrar el número de página. `CHECK ("page_numbers" IN (0, 1))` |
-| `engine` | `TEXT` | No | `'webview'` | **Sin uso.** Ninguna parte del código lo lee ni lo escribe salvo la migración 9 que lo creó. Queda de cuando el lector de EPUB usaba un WebView. Ver la pregunta abierta en §9.3 |
 | `daily_goal_minutes` | `INTEGER` | No | `20` | Meta diaria de lectura en minutos. La interfaz ofrece `10`, `20`, `30`, `45` y `60` |
 | `language` | `TEXT` | No | `'system'` | Idioma de la app: `system`, `es`, `en` (§6.8) |
 | `stats_view` | `TEXT` | No | `'diary'` | Vista de estadísticas: `diary` o `summary` (§6.9). Un valor desconocido se lee como `diary` |
@@ -460,52 +459,50 @@ Las rutas de `books.cover_path` y `books.file_path` son absolutas. Si la base se
 
 ### 9.1. Historial de migraciones
 
-`schemaVersion` = 21. Las migraciones son incrementales dentro de un único `onUpgrade`: cada bloque `if (from < N)` lleva la base a la versión N. No hay `onCreate` propio: una instalación nueva crea el esquema actual completo con `createAll`.
+`schemaVersion` = 22. Las migraciones son incrementales dentro de un único `onUpgrade`: cada bloque `if (step(N))` lleva la base a la versión N, y solo corre si `from < N <= to`. Las columnas se añaden con `_addMissing`, que no hace nada si la columna ya existe (por ejemplo, porque un `createTable` anterior ya creó la tabla con su definición actual). No hay `onCreate` propio: una instalación nueva crea el esquema actual completo con `createAll`.
 
 | Versión | Cambio | Paso en `onUpgrade` |
 |---|---|---|
 | 1 | Esquema inicial: `books` y `reading_progress`. El repositorio no guarda su definición. Las columnas que ninguna migración añade (`books`: `id`, `title`, `author`, `file_path`, `format`, `cover_path`, `file_size_bytes`, `added_at`, `last_opened_at`; `reading_progress`: `book_id`, `locator`, `percent`, `updated_at`) tienen que venir de ahí | — |
-| 2 | `reading_progress.chapter_index`; se crea `reader_prefs` | `from < 2` |
-| 3 | `reader_prefs.columns` | `from < 3` |
-| 4 | Ningún cambio: no hay bloque `from < 4` | — |
-| 5 | `reader_prefs.page_animation`, `edge_taps`, `keep_awake` | `from < 5` |
-| 6 | Se crea `bookmarks` | `from < 6` |
-| 7 | Se crean `collections` y `collection_entries` | `from < 7` |
-| 8 | Se crea `highlights` | `from < 8` |
-| 9 | `reader_prefs.engine` (hoy sin uso) | `from < 9` |
-| 10 | `DROP TABLE IF EXISTS book_locations`: borra la caché de posiciones de la época de epub.js | `from < 10` |
-| 11 | `books.content_hash` | `from < 11` |
-| 12 | Migración de datos: calcula la huella de cada libro leyendo su `file_path` (`refreshFingerprints`); queda nula si el archivo no existe | `from < 12` |
-| 13 | `books.reading_direction` | `from < 13` |
-| 14 | Se crea `library_folders`; `books.folder_id`, `relative_path`, `file_modified`, `available`, `hidden` | `from < 14` |
-| 15 | `books.favorited_at` | `from < 15` |
-| 16 | `books.series` | `from < 16` |
-| 17 | `reader_prefs.page_numbers` | `from < 17` |
-| 18 | `books.finished_at`, `reader_prefs.daily_goal_minutes`; se crea `reading_sessions` | `from < 18` |
-| 19 | `reader_prefs.language` | `from < 19` |
-| 20 | `reader_prefs.stats_view` | `from < 20` |
-| 21 | Sin cambios de esquema: los libros con `reading_progress.percent >= 0.99` y sin `finished_at` reciben `finished_at = reading_progress.updated_at` | `from < 21` |
+| 2 | `reading_progress.chapter_index`; se crea `reader_prefs` | `step(2)` |
+| 3 | `reader_prefs.columns` | `step(3)` |
+| 4 | Ningún cambio: no hay bloque `step(4)` | — |
+| 5 | `reader_prefs.page_animation`, `edge_taps`, `keep_awake` | `step(5)` |
+| 6 | Se crea `bookmarks` | `step(6)` |
+| 7 | Se crean `collections` y `collection_entries` | `step(7)` |
+| 8 | Se crea `highlights` | `step(8)` |
+| 9 | Añadía `reader_prefs.engine`, del lector antiguo. El bloque se quitó (2026-12-24, sin versiones publicadas): la columna no se usaba y la migración 22 la retira | — |
+| 10 | `DROP TABLE IF EXISTS book_locations`: borra la caché de posiciones de la época de epub.js | `step(10)` |
+| 11 | `books.content_hash` | `step(11)` |
+| 12 | Migración de datos: calcula la huella de cada libro leyendo su `file_path` (`refreshFingerprints`); queda nula si el archivo no existe | `step(12)` |
+| 13 | `books.reading_direction` | `step(13)` |
+| 14 | Se crea `library_folders`; `books.folder_id`, `relative_path`, `file_modified`, `available`, `hidden` | `step(14)` |
+| 15 | `books.favorited_at` | `step(15)` |
+| 16 | `books.series` | `step(16)` |
+| 17 | `reader_prefs.page_numbers` | `step(17)` |
+| 18 | `books.finished_at`, `reader_prefs.daily_goal_minutes`; se crea `reading_sessions` | `step(18)` |
+| 19 | `reader_prefs.language` | `step(19)` |
+| 20 | `reader_prefs.stats_view` | `step(20)` |
+| 21 | Sin cambios de esquema: los libros con `reading_progress.percent >= 0.99` y sin `finished_at` reciben `finished_at = reading_progress.updated_at` | `step(21)` |
+| 22 | Se recrea `reader_prefs` con su definición actual (`alterTable(TableMigration(readerPrefs))`): desaparece `engine` y `line_height` pasa a `1.7` por defecto. Los valores guardados se copian | `step(22)` |
 
 Las columnas nuevas siempre llegan con su valor por defecto o con nulo, así que ninguna migración pierde datos existentes (regla 36 de AGENTS.md).
 
-*Cómo se añade una migración* (AGENTS.md, regla 18): subir `schemaVersion`, añadir un bloque `if (from < N)` al final de `onUpgrade`, añadir un caso en `test/data/migration_test.dart` y regenerar con `dart run build_runner build --delete-conflicting-outputs`. Nunca se edita un bloque ya publicado. El código generado (`app_database.g.dart`) no se edita a mano.
+*Cómo se añade una migración* (AGENTS.md, regla 18): subir `schemaVersion`, añadir un bloque `if (step(N))` al final de `onUpgrade` (las columnas, con `_addMissing`), añadir un caso en `test/data/migration_test.dart` y regenerar con `dart run build_runner build --delete-conflicting-outputs`. Nunca se edita un bloque ya publicado. El código generado (`app_database.g.dart`) no se edita a mano.
 
 ### 9.2. Pruebas de migración
 
-`test/data/migration_test.dart` tiene 10 pruebas (*Observado*; no se ejecutaron para este documento). Simula versiones antiguas quitando columnas y tablas del esquema actual (`atSchema`) y prueba la subida desde las versiones 9, 12, 13, 14, 16, 17 y 19, más el caso de una base ya en la versión actual. *La versión más antigua que se prueba es la 9*: no hay prueba que suba desde la 1 a la 8.
+`test/data/migration_test.dart` tiene 13 pruebas. Simula versiones antiguas quitando columnas y tablas del esquema actual (`atSchema`, que también vuelve a poner `engine` en las versiones 9 a 21) y prueba la subida desde las versiones 1, 9, 12, 13, 14, 16, 17, 19, 20 y 21, más el caso de una base ya en la versión actual.
 
-`onUpgrade` no mira el argumento `to`: siempre aplica todos los bloques hasta la versión actual. Por eso una prueba como `de v17 a v18` en realidad sube hasta la 21 (y comprueba `language`, que llega en la 19). En la app no cambia nada, porque `to` siempre es `schemaVersion`.
+Como cada bloque solo corre hasta `to`, una prueba como `de v17 a v18` sube exactamente un paso (y comprueba que `language`, de la 19, todavía no está). En la app `to` siempre es `schemaVersion`.
 
 ### 9.3. Particularidades y preguntas abiertas
 
 - **Nombres históricos.** `bookmarks.cfi` y `highlights.cfi` ya no guardan un CFI de EPUB sino el localizador de §6.7. La tabla `book_locations` existió hasta la versión 9 y la migración 10 la borra.
-- **`reader_prefs.engine` no se usa.** Su valor por defecto, `'webview'`, corresponde al lector antiguo. `ReaderSettings.fromRow` no lo lee y `toCompanion` no lo escribe, así que conserva lo que tuviera.
-  > **Pregunta abierta:** ¿se quiere retirar `engine` con una migración nueva (la 21), o se deja? El código sugiere que es un resto sin efecto que puede quedarse (responde: mantenedor).
-- **Subir desde la versión 1 probablemente falla.** El bloque `from < 2` crea `reader_prefs` con `m.createTable`, que en Drift usa la definición *actual* de la tabla, con todas sus columnas. Después, los bloques 3, 5, 9, 17, 18, 19 y 20 intentan añadir columnas que ya existen, y SQLite respondería `duplicate column name`. *En revisión*: no se ejecutó, y no hay prueba desde la versión 1.
-  > **Pregunta abierta:** ¿queda alguna base en versión 1 a 8 fuera del equipo de desarrollo? Como no hay versiones publicadas, el código sugiere que no y que el riesgo es solo teórico (responde: mantenedor).
-- **Versión 4 sin migración.** No hay bloque `from < 4`.
+- **Subir desde la versión 1.** El bloque de la 2 crea `reader_prefs` con `m.createTable`, que en Drift usa la definición *actual* de la tabla. Antes, los bloques siguientes volvían a añadir esas columnas y SQLite respondía `duplicate column name`. Corregido (2026-12-24): `_addMissing` salta las columnas que ya existen, y la prueba `de v1 a la actual` lo protege.
+- **Versión 4 sin migración.** No hay bloque `step(4)`.
   > **Pregunta abierta:** ¿la versión 4 no cambió el esquema? El código sugiere que no hubo cambio de tablas en esa versión (responde: mantenedor).
-- **Interlineado por defecto distinto.** La columna `line_height` tiene `1.6` por defecto; `ReaderSettings` usa `1.7`, y la interfaz solo ofrece `1.45`, `1.7` y `2.0`. En la práctica el valor de la columna no se usa: la fila de preferencias siempre se escribe con todos los valores desde `toCompanion`, y si no hay fila se usa `1.7`.
+- **`reader_prefs.engine` retirada** (2026-12-24, migración 22). Era del lector antiguo y nadie la leía. En la misma migración, el interlineado por defecto de la columna pasó de `1.6` a `1.7`, el de `ReaderSettings` (el de la columna no se usaba: la fila siempre se escribe entera desde `toCompanion`).
 - **Avisos al borrar.** Antes, los avisos de **Quitar carpeta**, **Eliminar** (libro importado) y **Eliminar del dispositivo** no nombraban todo lo que se borra en cascada. Corregido: los cuatro textos (`removeFolderBody`, `deleteBookBody`, `deleteFromDeviceBody`, `deleteFromFolderBody`) nombran progreso, marcadores, subrayados, tiempo de lectura (sesiones), favorito, serie y el lugar en las colecciones. El de **Quitar carpeta** dice además que incluye los libros archivados y que, al volver a añadir la carpeta, los libros empiezan de cero (regla 36).
 - **Sin índices secundarios.** Las búsquedas por `content_hash`, `folder_id` o `book_id` recorren la tabla entera. Con bibliotecas personales no se ha medido que sea un problema (*No verificable*).
 

@@ -1839,7 +1839,7 @@ class $ReaderPrefsTable extends ReaderPrefs
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1.6),
+    defaultValue: const Constant(1.7),
   );
   static const VerificationMeta _columnsMeta = const VerificationMeta(
     'columns',
@@ -1910,16 +1910,6 @@ class $ReaderPrefsTable extends ReaderPrefs
     ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _engineMeta = const VerificationMeta('engine');
-  @override
-  late final GeneratedColumn<String> engine = GeneratedColumn<String>(
-    'engine',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('webview'),
-  );
   static const VerificationMeta _dailyGoalMinutesMeta = const VerificationMeta(
     'dailyGoalMinutes',
   );
@@ -1968,7 +1958,6 @@ class $ReaderPrefsTable extends ReaderPrefs
     edgeTaps,
     keepAwake,
     pageNumbers,
-    engine,
     dailyGoalMinutes,
     language,
     statsView,
@@ -2048,12 +2037,6 @@ class $ReaderPrefsTable extends ReaderPrefs
         ),
       );
     }
-    if (data.containsKey('engine')) {
-      context.handle(
-        _engineMeta,
-        engine.isAcceptableOrUnknown(data['engine']!, _engineMeta),
-      );
-    }
     if (data.containsKey('daily_goal_minutes')) {
       context.handle(
         _dailyGoalMinutesMeta,
@@ -2124,10 +2107,6 @@ class $ReaderPrefsTable extends ReaderPrefs
         DriftSqlType.bool,
         data['${effectivePrefix}page_numbers'],
       )!,
-      engine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}engine'],
-      )!,
       dailyGoalMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}daily_goal_minutes'],
@@ -2160,7 +2139,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
   final bool edgeTaps;
   final bool keepAwake;
   final bool pageNumbers;
-  final String engine;
   final int dailyGoalMinutes;
   final String language;
   final String statsView;
@@ -2175,7 +2153,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
     required this.edgeTaps,
     required this.keepAwake,
     required this.pageNumbers,
-    required this.engine,
     required this.dailyGoalMinutes,
     required this.language,
     required this.statsView,
@@ -2193,7 +2170,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
     map['edge_taps'] = Variable<bool>(edgeTaps);
     map['keep_awake'] = Variable<bool>(keepAwake);
     map['page_numbers'] = Variable<bool>(pageNumbers);
-    map['engine'] = Variable<String>(engine);
     map['daily_goal_minutes'] = Variable<int>(dailyGoalMinutes);
     map['language'] = Variable<String>(language);
     map['stats_view'] = Variable<String>(statsView);
@@ -2212,7 +2188,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
       edgeTaps: Value(edgeTaps),
       keepAwake: Value(keepAwake),
       pageNumbers: Value(pageNumbers),
-      engine: Value(engine),
       dailyGoalMinutes: Value(dailyGoalMinutes),
       language: Value(language),
       statsView: Value(statsView),
@@ -2235,7 +2210,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
       edgeTaps: serializer.fromJson<bool>(json['edgeTaps']),
       keepAwake: serializer.fromJson<bool>(json['keepAwake']),
       pageNumbers: serializer.fromJson<bool>(json['pageNumbers']),
-      engine: serializer.fromJson<String>(json['engine']),
       dailyGoalMinutes: serializer.fromJson<int>(json['dailyGoalMinutes']),
       language: serializer.fromJson<String>(json['language']),
       statsView: serializer.fromJson<String>(json['statsView']),
@@ -2255,7 +2229,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
       'edgeTaps': serializer.toJson<bool>(edgeTaps),
       'keepAwake': serializer.toJson<bool>(keepAwake),
       'pageNumbers': serializer.toJson<bool>(pageNumbers),
-      'engine': serializer.toJson<String>(engine),
       'dailyGoalMinutes': serializer.toJson<int>(dailyGoalMinutes),
       'language': serializer.toJson<String>(language),
       'statsView': serializer.toJson<String>(statsView),
@@ -2273,7 +2246,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
     bool? edgeTaps,
     bool? keepAwake,
     bool? pageNumbers,
-    String? engine,
     int? dailyGoalMinutes,
     String? language,
     String? statsView,
@@ -2288,7 +2260,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
     edgeTaps: edgeTaps ?? this.edgeTaps,
     keepAwake: keepAwake ?? this.keepAwake,
     pageNumbers: pageNumbers ?? this.pageNumbers,
-    engine: engine ?? this.engine,
     dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
     language: language ?? this.language,
     statsView: statsView ?? this.statsView,
@@ -2313,7 +2284,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
       pageNumbers: data.pageNumbers.present
           ? data.pageNumbers.value
           : this.pageNumbers,
-      engine: data.engine.present ? data.engine.value : this.engine,
       dailyGoalMinutes: data.dailyGoalMinutes.present
           ? data.dailyGoalMinutes.value
           : this.dailyGoalMinutes,
@@ -2335,7 +2305,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
           ..write('edgeTaps: $edgeTaps, ')
           ..write('keepAwake: $keepAwake, ')
           ..write('pageNumbers: $pageNumbers, ')
-          ..write('engine: $engine, ')
           ..write('dailyGoalMinutes: $dailyGoalMinutes, ')
           ..write('language: $language, ')
           ..write('statsView: $statsView')
@@ -2355,7 +2324,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
     edgeTaps,
     keepAwake,
     pageNumbers,
-    engine,
     dailyGoalMinutes,
     language,
     statsView,
@@ -2374,7 +2342,6 @@ class ReaderPref extends DataClass implements Insertable<ReaderPref> {
           other.edgeTaps == this.edgeTaps &&
           other.keepAwake == this.keepAwake &&
           other.pageNumbers == this.pageNumbers &&
-          other.engine == this.engine &&
           other.dailyGoalMinutes == this.dailyGoalMinutes &&
           other.language == this.language &&
           other.statsView == this.statsView);
@@ -2391,7 +2358,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
   final Value<bool> edgeTaps;
   final Value<bool> keepAwake;
   final Value<bool> pageNumbers;
-  final Value<String> engine;
   final Value<int> dailyGoalMinutes;
   final Value<String> language;
   final Value<String> statsView;
@@ -2406,7 +2372,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
     this.edgeTaps = const Value.absent(),
     this.keepAwake = const Value.absent(),
     this.pageNumbers = const Value.absent(),
-    this.engine = const Value.absent(),
     this.dailyGoalMinutes = const Value.absent(),
     this.language = const Value.absent(),
     this.statsView = const Value.absent(),
@@ -2422,7 +2387,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
     this.edgeTaps = const Value.absent(),
     this.keepAwake = const Value.absent(),
     this.pageNumbers = const Value.absent(),
-    this.engine = const Value.absent(),
     this.dailyGoalMinutes = const Value.absent(),
     this.language = const Value.absent(),
     this.statsView = const Value.absent(),
@@ -2438,7 +2402,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
     Expression<bool>? edgeTaps,
     Expression<bool>? keepAwake,
     Expression<bool>? pageNumbers,
-    Expression<String>? engine,
     Expression<int>? dailyGoalMinutes,
     Expression<String>? language,
     Expression<String>? statsView,
@@ -2454,7 +2417,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
       if (edgeTaps != null) 'edge_taps': edgeTaps,
       if (keepAwake != null) 'keep_awake': keepAwake,
       if (pageNumbers != null) 'page_numbers': pageNumbers,
-      if (engine != null) 'engine': engine,
       if (dailyGoalMinutes != null) 'daily_goal_minutes': dailyGoalMinutes,
       if (language != null) 'language': language,
       if (statsView != null) 'stats_view': statsView,
@@ -2472,7 +2434,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
     Value<bool>? edgeTaps,
     Value<bool>? keepAwake,
     Value<bool>? pageNumbers,
-    Value<String>? engine,
     Value<int>? dailyGoalMinutes,
     Value<String>? language,
     Value<String>? statsView,
@@ -2488,7 +2449,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
       edgeTaps: edgeTaps ?? this.edgeTaps,
       keepAwake: keepAwake ?? this.keepAwake,
       pageNumbers: pageNumbers ?? this.pageNumbers,
-      engine: engine ?? this.engine,
       dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
       language: language ?? this.language,
       statsView: statsView ?? this.statsView,
@@ -2528,9 +2488,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
     if (pageNumbers.present) {
       map['page_numbers'] = Variable<bool>(pageNumbers.value);
     }
-    if (engine.present) {
-      map['engine'] = Variable<String>(engine.value);
-    }
     if (dailyGoalMinutes.present) {
       map['daily_goal_minutes'] = Variable<int>(dailyGoalMinutes.value);
     }
@@ -2556,7 +2513,6 @@ class ReaderPrefsCompanion extends UpdateCompanion<ReaderPref> {
           ..write('edgeTaps: $edgeTaps, ')
           ..write('keepAwake: $keepAwake, ')
           ..write('pageNumbers: $pageNumbers, ')
-          ..write('engine: $engine, ')
           ..write('dailyGoalMinutes: $dailyGoalMinutes, ')
           ..write('language: $language, ')
           ..write('statsView: $statsView')
@@ -6347,7 +6303,6 @@ typedef $$ReaderPrefsTableCreateCompanionBuilder =
       Value<bool> edgeTaps,
       Value<bool> keepAwake,
       Value<bool> pageNumbers,
-      Value<String> engine,
       Value<int> dailyGoalMinutes,
       Value<String> language,
       Value<String> statsView,
@@ -6364,7 +6319,6 @@ typedef $$ReaderPrefsTableUpdateCompanionBuilder =
       Value<bool> edgeTaps,
       Value<bool> keepAwake,
       Value<bool> pageNumbers,
-      Value<String> engine,
       Value<int> dailyGoalMinutes,
       Value<String> language,
       Value<String> statsView,
@@ -6426,11 +6380,6 @@ class $$ReaderPrefsTableFilterComposer
 
   ColumnFilters<bool> get pageNumbers => $composableBuilder(
     column: $table.pageNumbers,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get engine => $composableBuilder(
-    column: $table.engine,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6509,11 +6458,6 @@ class $$ReaderPrefsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get engine => $composableBuilder(
-    column: $table.engine,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get dailyGoalMinutes => $composableBuilder(
     column: $table.dailyGoalMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -6577,9 +6521,6 @@ class $$ReaderPrefsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get engine =>
-      $composableBuilder(column: $table.engine, builder: (column) => column);
-
   GeneratedColumn<int> get dailyGoalMinutes => $composableBuilder(
     column: $table.dailyGoalMinutes,
     builder: (column) => column,
@@ -6633,7 +6574,6 @@ class $$ReaderPrefsTableTableManager
                 Value<bool> edgeTaps = const Value.absent(),
                 Value<bool> keepAwake = const Value.absent(),
                 Value<bool> pageNumbers = const Value.absent(),
-                Value<String> engine = const Value.absent(),
                 Value<int> dailyGoalMinutes = const Value.absent(),
                 Value<String> language = const Value.absent(),
                 Value<String> statsView = const Value.absent(),
@@ -6648,7 +6588,6 @@ class $$ReaderPrefsTableTableManager
                 edgeTaps: edgeTaps,
                 keepAwake: keepAwake,
                 pageNumbers: pageNumbers,
-                engine: engine,
                 dailyGoalMinutes: dailyGoalMinutes,
                 language: language,
                 statsView: statsView,
@@ -6665,7 +6604,6 @@ class $$ReaderPrefsTableTableManager
                 Value<bool> edgeTaps = const Value.absent(),
                 Value<bool> keepAwake = const Value.absent(),
                 Value<bool> pageNumbers = const Value.absent(),
-                Value<String> engine = const Value.absent(),
                 Value<int> dailyGoalMinutes = const Value.absent(),
                 Value<String> language = const Value.absent(),
                 Value<String> statsView = const Value.absent(),
@@ -6680,7 +6618,6 @@ class $$ReaderPrefsTableTableManager
                 edgeTaps: edgeTaps,
                 keepAwake: keepAwake,
                 pageNumbers: pageNumbers,
-                engine: engine,
                 dailyGoalMinutes: dailyGoalMinutes,
                 language: language,
                 statsView: statsView,

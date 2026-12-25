@@ -39,77 +39,75 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
-      if (from < 2) {
-        await m.addColumn(readingProgress, readingProgress.chapterIndex);
+      bool step(int version) => from < version && version <= to;
+      if (step(2)) {
+        await _addMissing(m, readingProgress, readingProgress.chapterIndex);
         await m.createTable(readerPrefs);
       }
-      if (from < 3) {
-        await m.addColumn(readerPrefs, readerPrefs.columns);
+      if (step(3)) {
+        await _addMissing(m, readerPrefs, readerPrefs.columns);
       }
-      if (from < 5) {
-        await m.addColumn(readerPrefs, readerPrefs.pageAnimation);
-        await m.addColumn(readerPrefs, readerPrefs.edgeTaps);
-        await m.addColumn(readerPrefs, readerPrefs.keepAwake);
+      if (step(5)) {
+        await _addMissing(m, readerPrefs, readerPrefs.pageAnimation);
+        await _addMissing(m, readerPrefs, readerPrefs.edgeTaps);
+        await _addMissing(m, readerPrefs, readerPrefs.keepAwake);
       }
-      if (from < 6) {
+      if (step(6)) {
         await m.createTable(bookmarks);
       }
-      if (from < 7) {
+      if (step(7)) {
         await m.createTable(collections);
         await m.createTable(collectionEntries);
       }
-      if (from < 8) {
+      if (step(8)) {
         await m.createTable(highlights);
       }
-      if (from < 9) {
-        await m.addColumn(readerPrefs, readerPrefs.engine);
-      }
-      if (from < 10) {
+      if (step(10)) {
         await customStatement('DROP TABLE IF EXISTS book_locations');
       }
-      if (from < 11) {
-        await m.addColumn(books, books.contentHash);
+      if (step(11)) {
+        await _addMissing(m, books, books.contentHash);
       }
-      if (from < 12) {
+      if (step(12)) {
         await refreshFingerprints();
       }
-      if (from < 13) {
-        await m.addColumn(books, books.readingDirection);
+      if (step(13)) {
+        await _addMissing(m, books, books.readingDirection);
       }
-      if (from < 14) {
+      if (step(14)) {
         await m.createTable(libraryFolders);
-        await m.addColumn(books, books.folderId);
-        await m.addColumn(books, books.relativePath);
-        await m.addColumn(books, books.fileModified);
-        await m.addColumn(books, books.available);
-        await m.addColumn(books, books.hidden);
+        await _addMissing(m, books, books.folderId);
+        await _addMissing(m, books, books.relativePath);
+        await _addMissing(m, books, books.fileModified);
+        await _addMissing(m, books, books.available);
+        await _addMissing(m, books, books.hidden);
       }
-      if (from < 15) {
-        await m.addColumn(books, books.favoritedAt);
+      if (step(15)) {
+        await _addMissing(m, books, books.favoritedAt);
       }
-      if (from < 16) {
-        await m.addColumn(books, books.series);
+      if (step(16)) {
+        await _addMissing(m, books, books.series);
       }
-      if (from < 17) {
-        await m.addColumn(readerPrefs, readerPrefs.pageNumbers);
+      if (step(17)) {
+        await _addMissing(m, readerPrefs, readerPrefs.pageNumbers);
       }
-      if (from < 18) {
-        await m.addColumn(books, books.finishedAt);
-        await m.addColumn(readerPrefs, readerPrefs.dailyGoalMinutes);
+      if (step(18)) {
+        await _addMissing(m, books, books.finishedAt);
+        await _addMissing(m, readerPrefs, readerPrefs.dailyGoalMinutes);
         await m.createTable(readingSessions);
       }
-      if (from < 19) {
-        await m.addColumn(readerPrefs, readerPrefs.language);
+      if (step(19)) {
+        await _addMissing(m, readerPrefs, readerPrefs.language);
       }
-      if (from < 20) {
-        await m.addColumn(readerPrefs, readerPrefs.statsView);
+      if (step(20)) {
+        await _addMissing(m, readerPrefs, readerPrefs.statsView);
       }
-      if (from < 21) {
+      if (step(21)) {
         await customStatement(
           'UPDATE books SET finished_at = '
           '(SELECT updated_at FROM reading_progress WHERE book_id = books.id) '
@@ -117,11 +115,26 @@ class AppDatabase extends _$AppDatabase {
           '(SELECT book_id FROM reading_progress WHERE percent >= 0.99)',
         );
       }
+      if (step(22)) {
+        await m.alterTable(TableMigration(readerPrefs));
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addMissing(
+    Migrator m,
+    TableInfo<Table, Object?> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final existing = await customSelect(
+      'PRAGMA table_info(${table.actualTableName})',
+    ).get();
+    if (existing.any((row) => row.data['name'] == column.name)) return;
+    await m.addColumn(table, column);
+  }
 
   Stream<List<Book>> watchLibrary() {
     return (select(books)

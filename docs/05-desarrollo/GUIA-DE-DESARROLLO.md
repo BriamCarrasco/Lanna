@@ -300,7 +300,7 @@ Los textos tutean y son directos y breves, como el resto de la app. Si el texto 
 
 ### 6.4. Añadir una tabla o una columna
 
-La base de datos usa Drift. Hoy está en `schemaVersion` 21 (`lib/data/local/app_database.dart`), con migraciones incrementales desde la versión 1 en `onUpgrade`. Ejemplo real: el mismo commit `ea7ba75` pasó de la versión 19 a la 20 para añadir la columna `stats_view`:
+La base de datos usa Drift. Hoy está en `schemaVersion` 22 (`lib/data/local/app_database.dart`), con migraciones incrementales desde la versión 1 en `onUpgrade`. Ejemplo real: el mismo commit `ea7ba75` pasó de la versión 19 a la 20 para añadir la columna `stats_view`:
 
 1. **Tabla:** en `lib/data/local/tables.dart`, añade la columna o la clase de la tabla. Una columna nueva lleva un valor por defecto o es anulable, para que las filas que ya existen sigan siendo válidas:
 
@@ -313,12 +313,12 @@ La base de datos usa Drift. Hoy está en `schemaVersion` 21 (`lib/data/local/app
 2. **Versión y migración:** en `app_database.dart`, sube `schemaVersion` en uno y añade un bloque al final de `onUpgrade`:
 
    ```dart
-   if (from < 20) {
-     await m.addColumn(readerPrefs, readerPrefs.statsView);
+   if (step(20)) {
+     await _addMissing(m, readerPrefs, readerPrefs.statsView);
    }
    ```
 
-   Para una tabla nueva, `await m.createTable(<tabla>)`. **Nunca edites un bloque que ya existe:** una migración publicada no se cambia (regla 18).
+   `step(N)` solo corre el bloque si la subida pasa por la versión N, y `_addMissing` no hace nada si la columna ya existe. Para una tabla nueva, `await m.createTable(<tabla>)`. **Nunca edites un bloque que ya existe:** una migración publicada no se cambia (regla 18).
 
 3. Regenera el código de Drift:
 
@@ -337,7 +337,7 @@ La base de datos usa Drift. Hoy está en `schemaVersion` 21 (`lib/data/local/app
      final db = await atSchema(19);
      addTearDown(db.close);
      await db.customStatement('INSERT INTO reader_prefs (id) VALUES (0)');
-     await db.migration.onUpgrade(Migrator(db), 19, db.schemaVersion);
+     await db.migration.onUpgrade(Migrator(db), 19, 20);
      expect(await columns(db, 'reader_prefs'), contains('stats_view'));
    });
    ```
