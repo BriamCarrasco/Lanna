@@ -645,7 +645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importProgressHint =>
-      'Books are recognized by their content; the most recent reading is always kept';
+      'Books are recognized by their content; the most recent position is always kept';
 
   @override
   String get import => 'Import';
@@ -1419,7 +1419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String progressGained(int percent) {
-    return '$percent% further';
+    return '$percent% of the book';
   }
 
   @override

@@ -122,7 +122,13 @@ void main() {
     await db.close();
   }
 
-  for (final animacion in ['slide', 'fade', 'none']) {
+  tearDownAll(() async {
+    final dir = await getApplicationSupportDirectory();
+    final epub = File(p.join(dir.path, 'perf.epub'));
+    if (epub.existsSync()) epub.deleteSync();
+  });
+
+  for (final animacion in ['curl', 'slide', 'fade', 'none']) {
     testWidgets('pasar página · $animacion', (tester) async {
       await medir(tester, animacion);
     });

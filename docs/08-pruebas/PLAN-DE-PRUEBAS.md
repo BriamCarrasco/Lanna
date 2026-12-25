@@ -114,7 +114,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 508 declarados (319 unitarios, 188 de widget, 1 de integración) y 565 casos (320 unitarios, 242 de widget, 3 de integración). `flutter test` ejecuta los 562 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 510 declarados (321 unitarios, 188 de widget, 1 de integración) y 568 casos (322 unitarios, 242 de widget, 4 de integración). `flutter test` ejecuta los 564 casos de `test/`; los 4 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -123,6 +123,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 | Archivo | Nivel | Tests (declarados / casos) | Qué protege | Riesgo |
 |---|---|---|---|---|
 | `test/widget_test.dart` | Widget | 26 / 28 | La biblioteca de punta a punta con `LannaApp`: las carpetas se revisan al arrancar sin entrar en Biblioteca, arranque vacío, búsqueda (también por carpeta y archivo, series primero), menú de orden, menú del libro junto al cursor, filtros de formato y estado (panel lateral, flotante u hoja inferior según la ventana), series agrupadas en un modal, renombrar, fusionar y separar series, mover cómics a una serie, archivar con Deshacer y recuperar desde Ajustes, archivar desde Detalles con el botón **Archivar** y Deshacer, dos carpetas con el mismo nombre abren cada una sus libros, eliminar del dispositivo tras confirmar, eliminar una colección solo tras confirmar sin tocar sus libros, archivar una serie entera, favoritos, etiqueta de formato en portadas, Ctrl+F y `/` llevan al buscador y Esc lo limpia, `NavigationBar` en pantalla estrecha, grid sin desbordar a 980, 1280 y 1680 px. | M, A, W |
+| `test/architecture_test.dart` | Unitaria | 2 / 2 | Regla 17: lee las importaciones de `lib/` y comprueba que `lib/data/` no importa de `lib/features/` ni los widgets de Flutter, y que `lib/core/` no importa de `lib/data/` ni de `lib/features/`, salvo `lib/core/router/`. | — |
 | `test/accessibility_test.dart` | Widget | 1 / 2 | A 1400 y 400 px, todo lo que se puede tocar en Biblioteca, Colecciones, Autores, Estadísticas y Ajustes tiene nombre para el lector de pantalla, y ese nombre empieza por su texto visible (regla 20). | A, W |
 | `test/layout_test.dart` | Widget | 1 / 5 | A 400, 760, 1275, 1919 y 2560 px, cada sección llena el ancho (no queda más del 5 % vacío a la derecha) y nada desborda (regla 29). | W |
 | `test/narrow_window_test.dart` | Widget | 3 / 14 | De 320 a 600 px, la barra inferior no parte etiquetas en dos líneas y el calendario de estadísticas cabe sin desplazarse; de 1100 a 2200 px se ven los 12 meses y el resumen. | W |
@@ -208,7 +209,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 
 | Archivo | Nivel | Tests | Qué protege | Riesgo |
 |---|---|---|---|---|
-| `integration_test/page_turn_perf_test.dart` | Integración (rendimiento) | 1 / 3 | En un dispositivo real, abre un EPUB generado (6 capítulos de 1200 palabras), espera a que la página esté lista y hace 14 arrastres de página. Mide build, raster y tiempo total de cada frame con `addTimingsCallback` para las animaciones `slide`, `fade` y `none`, e imprime una línea `MEDIDA[<animación>]` con p50, p90, p99, máximo y frames fuera del presupuesto de 16,7 ms. No tiene umbrales: no falla por lentitud, sirve para comparar antes y después (regla 37). | R |
+| `integration_test/page_turn_perf_test.dart` | Integración (rendimiento) | 1 / 4 | En un dispositivo real, abre un EPUB generado (6 capítulos de 1200 palabras), espera a que la página esté lista y hace 14 arrastres de página. Mide build, raster y tiempo total de cada frame con `addTimingsCallback` para las animaciones `curl`, `slide`, `fade` y `none`, e imprime una línea `MEDIDA[<animación>]` con p50, p90, p99, máximo y frames fuera del presupuesto de 16,7 ms. No tiene umbrales: no falla por lentitud, sirve para comparar antes y después (regla 37). Al terminar borra `perf.epub` del directorio de soporte. | R |
 
 ### 4.8. Ayudantes y conductor
 
@@ -317,7 +318,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (562 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (564 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 
@@ -386,5 +387,4 @@ Todo lo de esta sección es *Propuesto*: son huecos vistos al leer las pruebas, 
 
 | Hueco | Por qué importa | Recomendación |
 |---|---|---|
-| La prueba de rendimiento mide `slide`, `fade` y `none`, pero no `curl` | El curl es el paso de página más costoso y el que más cambia (shader `shaders/page_curl.frag`). | Añadir `curl` al bucle de animaciones de `integration_test/page_turn_perf_test.dart`, o confirmar por qué se dejó fuera. |
 | Las migraciones se prueban sobre un esquema reconstruido desde el actual | Si una versión antigua tenía columnas con otro tipo o tablas que ya no existen, el test no lo vería. Desde la v1 solo hay un caso (`de v1 a la actual`). | Guardar un volcado SQL de cada esquema publicado (a partir del primer release) y migrar desde él en `test/data/migration_test.dart`. |

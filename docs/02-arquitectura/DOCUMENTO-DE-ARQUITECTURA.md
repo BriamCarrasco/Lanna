@@ -581,7 +581,7 @@ repositorio no registra el motivo, se dice.
 
 | Nº | Decisión | Estado | Fuente |
 |---|---|---|---|
-| 1 | Paginar EPUB con un motor propio en Dart en lugar de epub.js sobre WebView (`flutter_inappwebview` con un servidor local `shelf`). | Implementado (epub.js *Retirado*) | Commits `8510ead` (epub.js), `2024ae6` (paginador), `54d8ed2` (se retira epub.js, 2026-09-03). El motivo no está escrito en el repositorio. |
+| 1 | Paginar EPUB con un motor propio en Dart en lugar de epub.js sobre WebView (`flutter_inappwebview` con un servidor local `shelf`). | Implementado (epub.js *Retirado*) | Commits `8510ead` (epub.js), `2024ae6` (paginador), `54d8ed2` (se retira epub.js, 2026-09-03). Motivo, medido durante el desarrollo en una tablet Android (2026-09) y anotado por el mantenedor: con un WebView en pantalla, las animaciones de Flutter bajaban a unos 17 fps; con el motor propio, el curl hace unos 57 fps (26–31 fotogramas en 490 ms). Ningún lector basado en WebView ofrece curl. |
 | 2 | Una sola pantalla de lectura; motores con capacidades. | Implementado | `AGENTS.md` regla 40; commit `d48064b` |
 | 3 | Leer los libros en su sitio desde carpetas, con SAF en Android, sin copiarlos. | Implementado | Commit `d43f803`; `AGENTS.md` regla 35 |
 | 4 | Cómics leídos por página sin extraer; CBR con libarchive por FFI. | Implementado | Commit `d48064b`; `ATTRIBUTION.md` |
@@ -614,7 +614,6 @@ repositorio no registra el motivo, se dice.
 |---|---|---|---|
 | `epub_view_factory.dart` es un envoltorio de una línea que quedó de cuando había varios motores WebView. | Indirección sin función. | `lib/features/reader/epub_view_factory.dart` | *Propuesto:* evaluar si se conserva. |
 | Las columnas de posición de marcadores y subrayados se llaman `cfi`, pero guardan `spine:…` o `page:…`, no EPUB CFI. | Nombre engañoso. | `tables.dart` (`Bookmarks.cfi`, `Highlights.cfi`) | Documentado aquí (§13). |
-| La regla de capas no se comprueba de forma automática. | Una importación cruzada puede entrar sin que nada falle. | `AGENTS.md` regla 17 | *Propuesto:* un test que recorra los `import` de `lib/`. |
 | El CI solo corre en tags `v*` o a mano, y solo para Linux. | Un cambio puede llegar a `main` sin análisis ni tests automáticos. | `.github/workflows/linux.yml` | Los scripts de release corren `flutter analyze` y `flutter test`; `AGENTS.md` regla 28 pide correrlos antes de cada PR. |
 | `AppTheme.light()` no se usa: la interfaz va siempre en oscuro. | Código sin uso. | `lib/core/theme/app_theme.dart`, `lib/app.dart` | — |
 | `sqlite3_flutter_libs` llega como dependencia transitiva en versión `0.6.0+eol`, que ya no hace nada. | Ninguno; ruido en `pubspec.lock`. | `pubspec.lock` (vía `drift_flutter`) | Nada que hacer en Lanna: `drift_flutter` 0.3.1 ya es la última versión y es quien la trae. Desaparecerá cuando `drift_flutter` la quite (revisado 2026-12-24). |
@@ -640,7 +639,9 @@ repositorio no registra el motivo, se dice.
 ## 13. Piezas no obvias (y por qué son así)
 
 - **No hay WebView para EPUB.** Hubo una primera versión con epub.js (commits `11f1db8`, `8510ead`) y se retiró en
-  `54d8ed2`. Volver a un WebView rompería el curl sobre la página viva, la selección propia y el conteo de páginas.
+  `54d8ed2`, porque un WebView en pantalla limitaba las animaciones a unos 17 fps en Android, frente a unos 57 fps
+  con el motor propio (ver la decisión 1 de §9). Volver a un WebView rompería el curl sobre la página viva, la
+  selección propia y el conteo de páginas.
 - **El paginador usa `TextPainter` en el isolate principal a propósito.** Moverlo a otro isolate no está permitido
   (`AGENTS.md` regla 38); por eso todo el maquetado avanza en tramos con presupuesto de tiempo y se pausa al animar.
 - **Solo la página saliente es una imagen.** Capturar al pasar página es caro; la captura se prepara 250 ms después

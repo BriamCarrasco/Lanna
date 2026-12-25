@@ -67,7 +67,7 @@ En otras distribuciones busca los paquetes equivalentes. El ejecutable se llama 
 
 | Requisito | Detalle |
 |---|---|
-| Android SDK (por ejemplo, con Android Studio) | `compileSdk`, `minSdk`, `targetSdk` y la versión del NDK salen de Flutter (`flutter.compileSdkVersion`, etc., en `android/app/build.gradle.kts`) |
+| Android SDK (por ejemplo, con Android Studio) | `compileSdk`, `minSdk`, `targetSdk` y la versión del NDK salen de Flutter (`flutter.compileSdkVersion`, etc., en `android/app/build.gradle.kts`). Con Flutter 3.47.2, `minSdk` es 24 (Android 7.0): Lanna no fija uno propio |
 | JDK 17 o superior | El proyecto compila Java y Kotlin para la versión 17 (`JavaVersion.VERSION_17`, `JvmTarget.JVM_17`). `flutter doctor` dice qué JDK usa |
 | Gradle | Lo descarga el wrapper: `android/gradle/wrapper/gradle-wrapper.properties` apunta a Gradle 9.3.1. Android Gradle Plugin 9.1.0 y Kotlin 2.4.0 (`android/settings.gradle.kts`) |
 | Un dispositivo o emulador | Para ejecutar. Las mediciones de rendimiento se hacen en un dispositivo real (ver [§8](#8-rendimiento-del-paso-de-página)) |
@@ -207,7 +207,7 @@ Las reglas completas están en [`AGENTS.md`](../../AGENTS.md). Esta sección dic
 - Sin comentarios salvo esa cabecera y, como mucho, uno que explique un "por qué" que no se deduce del código (regla 19), como un límite de la plataforma o un error de una librería.
 - Sin `// ignore:` ni cambios en `analysis_options.yaml` para que pase el analizador (regla 13). Las únicas excepciones son los archivos generados.
 - Lints estrictos (`analysis_options.yaml`): `strict-casts`, `strict-inference` y `strict-raw-types`, más reglas como `prefer_single_quotes`, `prefer_relative_imports`, `require_trailing_commas`, `unawaited_futures`, `discarded_futures` y `avoid_dynamic_calls`. Dentro de `lib/` los imports son relativos.
-- Capas (regla 17): `lib/data/` no importa de `lib/features/` ni de `material`, `widgets` o `cupertino`. `lib/core/` no importa de `lib/data/` ni de `lib/features/`, salvo `lib/core/router/`.
+- Capas (regla 17): `lib/data/` no importa de `lib/features/` ni de `material`, `widgets` o `cupertino`. `lib/core/` no importa de `lib/data/` ni de `lib/features/`, salvo `lib/core/router/`. `test/architecture_test.dart` lo comprueba en cada `flutter test`.
 - **Estado y navegación:** Riverpod 2 (`flutter_riverpod`) para el estado y go_router para las rutas. Los providers de la biblioteca están en `lib/data/book_repository.dart`.
 - Archivos de entrada (regla 12): todo lo que lee un EPUB, PDF, CBZ o CBR se acota con `ReadLimits` (`lib/data/read_limits.dart`): 512 MB por archivo EPUB (`readAllWithin`), 20 000 entradas por archivo comprimido, 256 MB por entrada, 2 GB en total, 256 niveles de XML e imágenes de hasta 8192 × 8192 píxeles de área (ancho por alto, no por lado). Un archivo dañado devuelve un error que la interfaz muestra, nunca cierra la app.
 - Nada a medias (regla 16): si una función no está lista, no aparece. Ejemplo: la sincronización con Google Drive está apagada con `driveSyncEnabled = false` en `lib/core/features.dart` y no sale en la interfaz.
