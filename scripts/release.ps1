@@ -41,14 +41,6 @@ $build = $Matches[2]
 $dist = Join-Path $root "dist\$version"
 $symbols = Join-Path $root "build\symbols\$version"
 
-$settings = Get-Content (Join-Path $root 'lib\features\settings\settings_screen.dart') -Raw
-if ($settings -notmatch "(?m)^const _appVersion = '([^']+)';") {
-    throw 'No se encontró _appVersion en settings_screen.dart'
-}
-if ($Matches[1] -ne $version) {
-    throw "La versión de Ajustes ($($Matches[1])) no coincide con pubspec.yaml ($version)"
-}
-
 $pending = git -C $root status --porcelain
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo leer el estado de git' }
 if ($pending -and -not $AllowDirty) {
@@ -60,7 +52,9 @@ if (-not (Test-Path (Join-Path $root 'android\key.properties'))) {
 }
 
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
-$buildTools = Get-ChildItem (Join-Path $sdk 'build-tools') -Directory |
+$buildToolsDir = Join-Path $sdk 'build-tools'
+if (-not (Test-Path $buildToolsDir)) { throw "No hay build-tools en $sdk" }
+$buildTools = Get-ChildItem $buildToolsDir -Directory |
     Sort-Object { [version]($_.Name -replace '[^\d.].*$', '') } |
     Select-Object -Last 1
 if (-not $buildTools) { throw "No hay build-tools en $sdk" }
@@ -83,8 +77,14 @@ if (-not $SkipChecks) {
     Invoke-Checked 'flutter' @('test')
 }
 
-if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
+$apkName = "lanna-$version-android.apk"
+$zipName = "lanna-$version-windows-x64.zip"
+$setupBase = "lanna-$version-windows-x64-setup"
+$symbolsName = "lanna-$version-symbols.zip"
 New-Item -ItemType Directory -Force $dist | Out-Null
+foreach ($file in @($apkName, $zipName, "$setupBase.exe", $symbolsName, 'SHA256SUMS.txt')) {
+    Remove-Item (Join-Path $dist $file) -Force -ErrorAction SilentlyContinue
+}
 if (Test-Path $symbols) { Remove-Item $symbols -Recurse -Force }
 
 Step 'APK de Android'
@@ -105,7 +105,6 @@ if ($digest -ne $releaseCertificate) {
     throw "El APK no está firmado con la clave de release (huella: $digest)"
 }
 Write-Host "Firma correcta: $digest"
-$apkName = "lanna-$version-android.apk"
 Copy-Item $apk (Join-Path $dist $apkName)
 
 Step 'Build de Windows'
@@ -119,15 +118,14 @@ foreach ($dll in $vcRuntime) {
 }
 
 Step 'Zip portable de Windows'
-$zipName = "lanna-$version-windows-x64.zip"
 $staging = Join-Path $root "build\release-staging\Lanna"
 if (Test-Path (Split-Path $staging)) { Remove-Item (Split-Path $staging) -Recurse -Force }
 New-Item -ItemType Directory -Force $staging | Out-Null
 Copy-Item (Join-Path $bundle '*') $staging -Recurse
+Copy-Item (Join-Path $root 'LICENSE') $staging
 Compress-Archive -Path $staging -DestinationPath (Join-Path $dist $zipName) -CompressionLevel Optimal
 
 Step 'Instalador de Windows'
-$setupBase = "lanna-$version-windows-x64-setup"
 Invoke-Checked $iscc @(
     '/Q',
     "/DAppVersion=$version",
@@ -138,7 +136,6 @@ Invoke-Checked $iscc @(
 )
 
 Step 'Símbolos de depuración'
-$symbolsName = "lanna-$version-symbols.zip"
 Compress-Archive -Path (Join-Path $symbols '*') -DestinationPath (Join-Path $dist $symbolsName) -CompressionLevel Optimal
 
 Step 'Checksums'

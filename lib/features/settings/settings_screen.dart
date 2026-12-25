@@ -16,13 +16,13 @@ import '../library/widgets/scan_progress_dialog.dart';
 import '../library/widgets/section_scaffold.dart';
 import '../reader/reader_settings_provider.dart';
 import '../reader/reader_theme.dart';
+import 'app_version.dart';
 import 'archived_books_dialog.dart';
 import 'progress_backup.dart';
 
-const _appVersion = '0.1.0';
 const _license = 'GPL-3.0-or-later';
-const _sourceUrl = 'https://github.com/BriamCarrasco/lanna';
-const _releasesUrl = 'https://github.com/BriamCarrasco/lanna/releases';
+const _sourceUrl = 'https://github.com/BriamCarrasco/Lanna';
+const _releasesUrl = 'https://github.com/BriamCarrasco/Lanna/releases';
 
 Future<void> _openUrl(BuildContext context, String url) async {
   final ok = await launchUrl(
@@ -318,11 +318,13 @@ class _Folders extends ConsumerWidget {
   }
 }
 
-class _About extends StatelessWidget {
+class _About extends ConsumerWidget {
   const _About();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final version = ref.watch(appVersionProvider).valueOrNull;
+    final title = version == null ? 'Lanna' : 'Lanna $version';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -333,7 +335,7 @@ class _About extends StatelessWidget {
             onTap: () => showLicensePage(
               context: context,
               applicationName: 'Lanna',
-              applicationVersion: '$_appVersion · $_license',
+              applicationVersion: [?version, _license].join(' · '),
               applicationIcon: Padding(
                 padding: const EdgeInsets.all(LannaSpacing.s3),
                 child: Image.asset(
@@ -345,7 +347,7 @@ class _About extends StatelessWidget {
               applicationLegalese: context.l10n.legalNotice,
             ),
             child: Text(
-              'Lanna $_appVersion · $_license',
+              '$title · $_license',
               style: LannaType.sm.copyWith(color: LannaColors.text),
             ),
           ),

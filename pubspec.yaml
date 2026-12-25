@@ -26,6 +26,7 @@ dependencies:
   path: ^1.9.1
   mime: ^2.1.0
   wakelock_plus: ^1.2.8
+  package_info_plus: ^10.2.1
   pdfrx: ^2.1.4
   url_launcher: ^6.3.0
   crypto: ^3.0.7

@@ -154,6 +154,7 @@ repositorio salvo donde se cita la fuente.
 | `uuid` | 4.6.0 | MIT | Identificadores de libros, carpetas y colecciones. |
 | `wakelock_plus` | 1.8.0 | BSD-3-Clause | Mantener la pantalla encendida al leer (preferencia `keepAwake`). |
 | `url_launcher` | 6.3.2 | BSD-3-Clause | Abrir enlaces externos desde **Ajustes**. |
+| `package_info_plus` | 10.2.1 | BSD-3-Clause | Leer la versión de la app para **Ajustes**. Ya llegaba antes como dependencia de `wakelock_plus`. |
 | `mime`, `path`, `intl`, `flutter_localizations` | — | BSD-3-Clause | Tipos MIME, rutas, formato y traducciones. |
 
 Tipografías empaquetadas: Manrope (interfaz) y Newsreader (serif), ambas SIL OFL 1.1, con su licencia en

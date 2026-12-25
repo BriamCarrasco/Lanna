@@ -98,7 +98,7 @@ Acerca de** (por ejemplo, **Buscar actualizaciones**), y entonces lo abre tu nav
 ### 2.2. Dónde descargar Lanna
 
 Las versiones se publican en la página de versiones del proyecto en GitHub
-(`https://github.com/BriamCarrasco/lanna/releases`), la misma que abre **Buscar actualizaciones**.
+(`https://github.com/BriamCarrasco/Lanna/releases`), la misma que abre **Buscar actualizaciones**.
 
 > **Nota:** Lanna está en desarrollo y todavía no hay versiones publicadas. Cuando se publique una, la
 > página tendrá estos archivos (donde `<versión>` es, por ejemplo, `0.1.0`):
@@ -1242,7 +1242,7 @@ error).
 
 | Mensaje | Dónde aparece | Causa | Solución |
 |---|---|---|---|
-| "No se pudo abrir el enlace" | **Ajustes › Acerca de** | No hay navegador o el sistema no pudo abrirlo. | Abre la dirección a mano: `https://github.com/BriamCarrasco/lanna`. |
+| "No se pudo abrir el enlace" | **Ajustes › Acerca de** | No hay navegador o el sistema no pudo abrirlo. | Abre la dirección a mano: `https://github.com/BriamCarrasco/Lanna`. |
 
 ---
 

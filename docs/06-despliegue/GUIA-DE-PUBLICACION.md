@@ -71,18 +71,19 @@ El formato es `x.y.z+n` (SemVer más número de compilación). Los dos scripts l
 | Lugar | Qué guarda | Lo usa |
 |---|---|---|
 | `pubspec.yaml`, `version: 0.1.0+1` | `x.y.z` y el número de compilación `n` | Flutter: Android `versionName = x.y.z` y `versionCode = n` (`android/app/build.gradle.kts`); Windows `FileVersion` y `ProductVersion` (`windows/runner/Runner.rc`); los nombres de archivo de `dist/` |
-| `lib/features/settings/settings_screen.dart`, `const _appVersion = '0.1.0';` | `x.y.z`, escrito a mano | El texto `Lanna 0.1.0 · GPL-3.0-or-later` de **Ajustes** y la pantalla de licencias |
 | `windows/installer/lanna.iss`, `AppVersion` | `x.y.z` | Lo pasa `release.ps1` con `/DAppVersion`; si se compila el `.iss` a mano sin ese parámetro, el instalador sale como `0.0.0` |
 
-> **Importante:** `_appVersion` no sale de `pubspec.yaml`. Si no coinciden, los dos scripts paran
-> con `La versión de Ajustes (…) no coincide con pubspec.yaml (…)`. Cambia las dos a la vez.
+**Ajustes** no tiene la versión escrita: `appVersionProvider` (`lib/features/settings/app_version.dart`)
+la pide a la plataforma con `package_info_plus`, que en Android la lee de `versionName`, en Windows
+del `ProductVersion` del `.exe` y en Linux del `version.json` que Flutter deja en `flutter_assets`.
+Las tres salen de `pubspec.yaml`, así que solo se cambia allí.
 
 El paquete de Linux no lleva la versión dentro (`linux/packaging/com.lanna.reader.desktop` no tiene
 campo de versión): solo aparece en el nombre de los archivos.
 
 ### 2.2. Cómo se sube
 
-1. Cambia `version:` en `pubspec.yaml` y `_appVersion` en `settings_screen.dart`.
+1. Cambia `version:` en `pubspec.yaml`.
 2. Sube siempre el número de compilación `n` en cada versión que se publique. Android no instala
    una actualización con un `versionCode` menor o igual al instalado, así que `n` no puede repetirse
    ni bajar.
@@ -138,11 +139,11 @@ Windows; `release-linux.sh` corre en Linux (o en el CI) y genera Linux.
 | Requisito | Detalle | De dónde sale |
 |---|---|---|
 | Linux x86_64 con bash | El CI usa `ubuntu-22.04` | `.github/workflows/linux.yml` |
-| Paquetes del sistema | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev` | `.github/workflows/linux.yml` |
+| Paquetes del sistema | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libarchive13` (esta última, para que corran los tests de CBR) | `.github/workflows/linux.yml` |
 | Flutter 3.47.2 stable | El mismo que el CI | `.github/workflows/linux.yml` |
-| `appimagetool` | Si no está en el `PATH`, el script descarga la versión `continuous` desde GitHub a `build/tools/appimagetool-x86_64.AppImage` (necesita `curl`). Corre con `APPIMAGE_EXTRACT_AND_RUN=1`, así que no necesita FUSE | `scripts/release-linux.sh` |
+| `appimagetool` y el runtime del AppImage | El script descarga versiones fijas desde GitHub (appimagetool `1.9.1` y el runtime `type2-runtime` `20251108`) a `build/tools/`, comprueba su SHA-256 y para si no coincide (necesita `curl`). Si ya están en `build/tools/` con la huella correcta, no los vuelve a bajar. Corre con `APPIMAGE_EXTRACT_AND_RUN=1`, así que no necesita FUSE | `scripts/release-linux.sh` |
 | `git`, `tar`, `sha256sum` | Comprobación del árbol, tarball y checksums | `scripts/release-linux.sh` |
-| Internet | Descarga de PDFium al compilar y, si falta, de `appimagetool` | `scripts/release-linux.sh`, `pdfium_dart` |
+| Internet | Descarga de PDFium al compilar y, si faltan, de `appimagetool` y del runtime | `scripts/release-linux.sh`, `pdfium_dart` |
 
 > **Pregunta abierta (responde: mantenedor):** dónde se compila el Linux de un release: en el CI
 > (lo que sugiere el workflow, que se dispara con el tag) o en una máquina Linux propia.
@@ -209,10 +210,9 @@ Por ahora Windows y Linux se publican sin firmar. *Confirmado* (mantenedor, 2026
 
 ## 5. Generar los artefactos
 
-> **Nota:** los dos scripts escriben en `dist/<v>/`, pero `release.ps1` borra esa carpeta
-> entera al empezar, mientras que `release-linux.sh` solo borra sus propios archivos
-> (`lanna-<v>-linux-*` y `SHA256SUMS-linux.txt`). Si juntas los archivos de las dos plataformas en
-> la misma carpeta, corre primero `release.ps1`.
+> **Nota:** los dos scripts escriben en `dist/<v>/` y cada uno borra solo sus propios archivos
+> antes de empezar, así que los de las dos plataformas pueden juntarse en la misma carpeta en
+> cualquier orden.
 
 Antes de cualquiera de los dos, el árbol tiene que estar limpio y en el commit que se va a
 publicar, con la versión ya subida (§2.2).
@@ -225,18 +225,18 @@ publicar, con la versión ya subida (§2.2).
 
 Lo que hace, en orden:
 
-1. Lee la versión de `pubspec.yaml` y comprueba que `_appVersion` coincide.
+1. Lee la versión de `pubspec.yaml`.
 2. Comprueba que no hay cambios sin commit (`git status --porcelain`).
-3. Comprueba que existe `android/key.properties` y localiza `apksigner` e `ISCC.exe`.
+3. Comprueba que existe `android/key.properties` y localiza `apksigner` (para con `No hay build-tools en …` si falta la carpeta) e `ISCC.exe`.
 4. Corre `flutter analyze` y `flutter test`. Si fallan, para.
-5. Vacía `dist/<v>/` y `build/symbols/<v>/`.
+5. Borra de `dist/<v>/` sus propios archivos de una ejecución anterior (APK, zip, instalador, símbolos y `SHA256SUMS.txt`) y vacía `build/symbols/<v>/`.
 6. `flutter build apk --release --obfuscate --split-debug-info=build/symbols/<v>/android`, verifica
    la firma (§4.1) y copia `build/app/outputs/flutter-apk/app-release.apk` como
    `lanna-<v>-android.apk`.
 7. `flutter build windows --release --obfuscate --split-debug-info=build/symbols/<v>/windows` y
    copia las tres DLL del runtime de Visual C++ del sistema dentro de
    `build/windows/x64/runner/Release`.
-8. Comprime esa carpeta como `Lanna/` en `lanna-<v>-windows-x64.zip`.
+8. Comprime esa carpeta, con `LICENSE`, como `Lanna/` en `lanna-<v>-windows-x64.zip`.
 9. Compila el instalador con `ISCC.exe` (§5.3) a `lanna-<v>-windows-x64-setup.exe`.
 10. Comprime los símbolos en `lanna-<v>-symbols.zip`.
 11. Escribe `SHA256SUMS.txt` con el APK, el zip y el instalador (no los símbolos).
@@ -249,18 +249,18 @@ Opciones: `-SkipChecks` salta el paso 4 y `-AllowDirty` permite cambios sin comm
 bash scripts/release-linux.sh
 ```
 
-1. Lee y comprueba la versión igual que `release.ps1`, y que no haya cambios sin commit.
-2. Busca `appimagetool` o lo descarga (§3.2).
+1. Lee la versión igual que `release.ps1` y comprueba que no haya cambios sin commit.
+2. Descarga, si faltan, `appimagetool` y el runtime del AppImage, y comprueba su huella (§3.2).
 3. Corre `flutter analyze` y `flutter test`. Como el script usa `set -euo pipefail`, si fallan,
    para.
 4. `flutter build linux --release --obfuscate --split-debug-info=build/symbols/<v>/linux`.
-5. Empaqueta `build/linux/x64/release/bundle` como `Lanna/` en `lanna-<v>-linux-x64.tar.gz`.
+5. Empaqueta `build/linux/x64/release/bundle`, con `LICENSE`, como `Lanna/` en `lanna-<v>-linux-x64.tar.gz`.
 6. Arma el AppImage en `build/release-linux/Lanna.AppDir`:
-   - el bundle va a `usr/lib/lanna/`;
+   - el bundle va a `usr/lib/lanna/`, con `LICENSE`;
    - `linux/packaging/AppRun` lanza `usr/lib/lanna/lanna` con los argumentos recibidos;
    - `linux/packaging/com.lanna.reader.desktop` y `linux/packaging/com.lanna.reader.png` (icono de
      256×256, también como `.DirIcon`);
-   - `appimagetool --no-appstream` genera `lanna-<v>-linux-x86_64.AppImage`.
+   - `appimagetool --no-appstream --runtime-file <runtime fijo>` genera `lanna-<v>-linux-x86_64.AppImage`.
 7. Comprime los símbolos en `lanna-<v>-linux-symbols.tar.gz`.
 8. Escribe `SHA256SUMS-linux.txt` con el tarball y el AppImage.
 
@@ -332,16 +332,21 @@ con los símbolos de esa misma versión (`flutter symbolize`). Por eso
 ### 6.2. Workflow de Linux (`.github/workflows/linux.yml`)
 
 1. Corre en `ubuntu-22.04` al subir un tag `v*` o a mano.
-2. Instala los paquetes del sistema (§3.2) y Flutter 3.47.2 stable con caché.
+2. Instala los paquetes del sistema (§3.2, con `libarchive13`) y Flutter 3.47.2 stable con caché.
 3. Corre `bash scripts/release-linux.sh` sin opciones: pasan `flutter analyze` y `flutter test`
    antes de compilar.
-4. Sube toda la carpeta `dist/` como artefacto de Actions `lanna-linux` (falla si está vacía).
+4. Sube el tarball, el AppImage y `SHA256SUMS-linux.txt` como artefacto `lanna-linux`, y los símbolos aparte, como `lanna-linux-symbols`. Falla si falta alguno.
 
 No publica nada en Releases. Que una ejecución haya salido bien solo consta en el log de Actions:
 para esta documentación no se revisó ninguno (*No verificable*).
 
-> **Nota:** el artefacto `lanna-linux` incluye también `lanna-<v>-linux-symbols.tar.gz`. Al copiar
-> los archivos al release, no subas ese.
+El artefacto `lanna-linux` tiene justo lo que se publica: se puede subir entero al release.
+
+### 6.2.1. Comprobaciones en cada PR (`.github/workflows/ci.yml`)
+
+En cada pull request y en cada push a `main`, en `ubuntu-22.04` con `libarchive13` y Flutter
+3.47.2: `dart format --output=none --set-exit-if-changed lib test integration_test`,
+`flutter analyze` y `flutter test` (regla 28). No compila ni publica nada.
 
 Los cambios en `.github/workflows/` y en `scripts/release*` van en commits o PRs propios
 (regla 31).
@@ -415,7 +420,8 @@ plataformas. Las licencias de los paquetes de Dart las añade Flutter a la misma
 | Manrope y Newsreader | En la app | En la app y en el instalador (solo para el asistente) | En la app | SIL OFL 1.1; `assets/licenses/Manrope/OFL.txt`, `assets/licenses/Newsreader/OFL.txt` |
 | Runtime de Visual C++ (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) | — | Copiado del sistema de la máquina que compila al zip y al instalador | — | Ver pregunta abajo |
 | Logo de Lanna | En la app | En la app y en el instalador | En la app y en el AppImage | Marca del proyecto, fuera de la GPL (`ATTRIBUTION.md`) |
-| `LICENSE` (GPL-3.0-or-later) | — | El instalador lo muestra antes de instalar | — | Texto de la licencia de Lanna |
+| Runtime del AppImage (`type2-runtime` `20251108`, con squashfuse, zstd, zlib, libfuse3, mimalloc y musl enlazados de forma estática) | — | — | En el AppImage | MIT el runtime; BSD-2-Clause, BSD-3-Clause, zlib, LGPL-2.1 y MIT sus partes. Sin texto incluido: ver pregunta abajo |
+| `LICENSE` (GPL-3.0-or-later) | En `NOTICES`, dentro de la app (pantalla de licencias, entrada `lanna`) | El instalador lo muestra antes de instalar; el zip lo lleva en `Lanna/LICENSE`; también en `NOTICES` | En el tarball (`Lanna/LICENSE`) y en el AppImage (`usr/lib/lanna/LICENSE`); también en `NOTICES` | Texto de la licencia de Lanna |
 
 **PDFium se descarga al compilar.** El paquete `pdfium_dart` (dependencia de `pdfrx`) trae un *build
 hook* que descarga los binarios de PDFium de `github.com/bblanchon/pdfium-binaries` (release
@@ -427,13 +433,14 @@ que se incluye (regla 6).
 licencia y la de sus dependencias van a `assets/licenses/`, se declaran en `pubspec.yaml` y se
 anotan en `ATTRIBUTION.md` en el mismo cambio (regla 9).
 
-> **Pregunta abierta (responde: mantenedor):** si las DLL del runtime de Visual C++ que copia
-> `release.ps1` se anotan en `ATTRIBUTION.md` y con qué licencia se distribuyen. Hoy no aparecen
-> allí.
+> **Pregunta abierta (responde: mantenedor):** las DLL del runtime de Visual C++ están en
+> `ATTRIBUTION.md` con la licencia de Microsoft para el «código distribuible» de Visual Studio, que
+> no está en la lista de la regla 6. Falta que el mantenedor apruebe distribuirlas, o elegir otra vía
+> (pedir el Visual C++ Redistributable al instalar).
 
-> **Pregunta abierta (responde: mantenedor):** si el APK, el zip, el tarball y el AppImage deben
-> llevar el archivo `LICENSE`. Hoy solo el instalador de Windows lo muestra; la app tiene el aviso
-> legal (`legalNotice`) y las licencias de terceros, pero no el texto completo de la GPL.
+> **Pregunta abierta (responde: mantenedor):** el runtime del AppImage lleva código BSD y MIT cuyos
+> avisos de copyright no viajan con el AppImage. Falta decidir si se añaden sus textos dentro del
+> AppDir.
 
 ## 10. Pasos que necesitan permiso del mantenedor
 
@@ -457,13 +464,14 @@ Compilar un paquete sin firma de release (por ejemplo, `flutter build windows` o
 ## 11. Lista de verificación de una versión
 
 - [ ] El trabajo de la versión está en `main` y no hay nada pendiente que deba entrar.
-- [ ] `version:` de `pubspec.yaml` y `_appVersion` de `settings_screen.dart` dicen la misma
-      `x.y.z`, y el número de compilación `n` es mayor que el de la última versión publicada.
+- [ ] `version:` de `pubspec.yaml` tiene la `x.y.z` nueva y el número de compilación `n` es mayor
+      que el de la última versión publicada.
 - [ ] Los cambios de la versión están escritos donde se decida (§2.4).
 - [ ] El commit de versión está hecho y el árbol está limpio.
 - [ ] Corrieron, sin errores:
       `dart format --output=none --set-exit-if-changed lib test integration_test`,
-      `flutter analyze` y `flutter test` (regla 28; los dos scripts corren los dos últimos).
+      `flutter analyze` y `flutter test` (regla 28; los dos scripts corren los dos últimos y el CI
+      de PR los tres).
 - [ ] Si se añadió alguna dependencia o recurso desde la última versión: su licencia es compatible,
       está en `assets/licenses/` si hay que distribuirla y está en `ATTRIBUTION.md` (reglas 6 y 9).
 - [ ] Permiso del mantenedor para firmar, crear el tag y publicar (§10).
@@ -481,9 +489,6 @@ Todo lo de esta sección es *Propuesto*: no describe el sistema actual.
 
 | Riesgo | Por qué importa | Propuesta |
 |---|---|---|
-| `appimagetool` se descarga de la release `continuous`, sin versión fija ni comprobación de checksum | El AppImage puede cambiar entre dos builds del mismo commit, y no se verifica lo descargado | Fijar una versión de `appimagetool` y comprobar su SHA-256 en `release-linux.sh` (en un commit propio, regla 31) |
 | PDFium se descarga al compilar desde el *build hook* de `pdfium_dart`, sin checksum | Depende de la red y de un tercero en cada build limpio | Revisar la versión de PDFium al actualizar `pdfrx` y anotarla en el release |
-| El artefacto `lanna-linux` del CI incluye los símbolos | Se pueden subir al release por error | Separar los símbolos en otro artefacto, o dejarlos fuera de `dist/` |
-| `release.ps1` borra `dist/<v>/` entero | Borra los archivos de Linux si ya estaban en esa carpeta | Borrar solo los archivos propios, como hace `release-linux.sh` |
 | Windows sin firma de código | SmartScreen avisa al instalar | Decidir si se firma (§4.2) |
 | Sin `CHANGELOG.md` ni release creado por el CI | El paso de publicar depende de la memoria de una persona | Decidir el flujo de §6.3 y documentarlo aquí |

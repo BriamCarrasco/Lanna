@@ -33,7 +33,6 @@ UninstallDisplayName=Lanna
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern dynamic
-WizardResizable=no
 DisableWelcomePage=no
 WizardBackColor=#FBF7EE
 WizardBackColorDynamicDark=#121116

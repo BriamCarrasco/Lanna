@@ -274,14 +274,15 @@ añadido. Solo restaurar una copia de la base hecha antes la revierte
 - Versiones fijadas en `pubspec.lock`. No hay Dependabot, Renovate ni auditoría automática de
   dependencias en el CI.
 - `flutter analyze` y `flutter test` corren antes de cada release (`scripts/release.ps1`,
-  `scripts/release-linux.sh`) y en el CI de Linux. No hay análisis de seguridad específico.
+  `scripts/release-linux.sh`), en el CI de Linux y, con `dart format`, en el CI de cada PR
+  (`.github/workflows/ci.yml`). No hay análisis de seguridad específico.
 - Descargas durante la compilación:
   - PDFium: el hook de `pdfium_dart` lo baja por HTTPS desde GitHub; no se encontró verificación de
     huella del archivo descargado.
   - libarchive para Android: `android/app/src/main/cpp/CMakeLists.txt` la baja con `FetchContent` y
     comprueba su SHA-256 (`URL_HASH`).
-  - appimagetool: `scripts/release-linux.sh:55-56` lo baja de la release `continuous` (sin versión
-    fija ni huella) si no está instalado.
+  - appimagetool y el runtime del AppImage: `scripts/release-linux.sh` baja versiones fijas
+    (appimagetool `1.9.1`, `type2-runtime` `20251108`) y para si su SHA-256 no coincide.
 - Las licencias de las dependencias tienen que ser compatibles con GPL-3.0 (regla 6 de
   [`AGENTS.md`](../../AGENTS.md)); los créditos están en `ATTRIBUTION.md`.
 - No se afirma cumplimiento de ninguna norma (OWASP MASVS, ASVS u otra): no hubo revisión formal.
@@ -301,7 +302,7 @@ confirmado el mantenedor.
 | H-06 | `network_security_config.xml` permite tráfico sin cifrar a `localhost`, que ya no se usa | Observado | Quitar la excepción | Corregido |
 | H-11 | Las fuentes de un EPUB se registraban con el nombre del CSS, así que un libro podía sustituir la tipografía de la interfaz durante la sesión | Observado (`book_source.dart`) | Registrarlas con un nombre propio de cada libro | Corregido |
 | H-12 | Si una portada no se podía decodificar, se guardaba con sus bytes crudos y se mostraba sin comprobar sus dimensiones | Observado (`book_metadata.dart`) | No guardarla | Corregido: el libro queda sin portada |
-| H-07 | Descargas de compilación sin verificación de huella (PDFium, libarchive de Android, appimagetool) | Observado ([§10](#10-dependencias-y-cadena-de-suministro)) | Fijar versiones y verificar SHA-256 donde dependa de Lanna (appimagetool); pedirlo aguas arriba en el resto | Abierto |
+| H-07 | Descargas de compilación sin verificación de huella (PDFium) | Observado ([§10](#10-dependencias-y-cadena-de-suministro)) | appimagetool y el runtime del AppImage ya van fijos y con SHA-256; libarchive de Android ya comprobaba su `URL_HASH`. Queda PDFium: pedirlo aguas arriba | Corregido en parte (2026-12-24) |
 | H-08 | Los binarios de Windows no van firmados | Observado ([§9](#9-gestión-de-secretos)) | Valorar la firma de código | Abierto |
 | H-09 | Un fallo nativo en PDFium o libarchive cierra la app entera | Observado ([§6](#6-código-nativo-de-terceros)) | Valorar procesos separados para el parseo nativo en escritorio | Abierto |
 | H-10 | Sin auditoría automática de dependencias | Observado ([§10](#10-dependencias-y-cadena-de-suministro)) | Añadir un aviso de dependencias con vulnerabilidades conocidas | Abierto |

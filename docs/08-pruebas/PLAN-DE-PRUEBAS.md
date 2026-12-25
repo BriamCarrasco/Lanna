@@ -51,7 +51,7 @@ No se prueba de forma automática (ver [§5](#5-pruebas-manuales) y [§10](#10-h
 | Widget (interfaz) | Pantallas y componentes montados en un `WidgetTester`: navegación, lector completo, paneles, anchos de ventana, teclado, semántica. | `flutter_test` (`testWidgets()`, `readerTest()` de `test/support/reader_harness.dart`) | `test/**/<nombre>_test.dart` | Igual que las unitarias: corren juntas con `flutter test` |
 | Integración y rendimiento | Tiempos de build y raster de cada frame mientras se pasa página, en un dispositivo real. Imprime percentiles; no falla por lentitud. | `integration_test` + `flutter drive --profile` con `test_driver/perf_driver.dart` | `integration_test/page_turn_perf_test.dart` | A mano, cuando un cambio toca el paso de página (regla 37). No corre en cada cambio (regla 27) ni en CI |
 | Análisis estático | Lints de `flutter_lints` más `strict-casts`, `strict-inference` y `strict-raw-types`. | `flutter analyze` (`analysis_options.yaml`) | Todo `lib/`, `test/`, `integration_test/` | Antes de un PR (regla 28) y en los scripts de release |
-| Formato | Que el código esté formateado. | `dart format` | `lib`, `test`, `integration_test` | Antes de un PR (regla 28). Ningún script ni CI lo corre |
+| Formato | Que el código esté formateado. | `dart format` | `lib`, `test`, `integration_test` | Antes de un PR (regla 28) y en el CI de cada PR (`.github/workflows/ci.yml`) |
 | Manuales | Lo que no se automatiza: teclado y lector de pantalla reales, Android real, Linux real, instaladores, PDF. | A mano | [§5](#5-pruebas-manuales) | Antes de un release y en cambios que tocan esas áreas |
 
 Las reglas de `AGENTS.md` que deciden qué merece una prueba:
@@ -114,7 +114,7 @@ Para añadir un archivo hostil nuevo (regla 25), constrúyelo en código con est
 - Declarados: llamadas a `test()`, `testWidgets()` o `readerTest()` en el código.
 - Casos: pruebas que se ejecutan. Es mayor cuando una declaración está dentro de un bucle (por ejemplo, una por ancho de ventana).
 
-Total: 507 declarados (319 unitarios, 187 de widget, 1 de integración) y 564 casos (320 unitarios, 241 de widget, 3 de integración). `flutter test` ejecuta los 561 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
+Total: 508 declarados (319 unitarios, 188 de widget, 1 de integración) y 565 casos (320 unitarios, 242 de widget, 3 de integración). `flutter test` ejecuta los 562 casos de `test/`; los 3 de `integration_test/` solo corren con `flutter drive`.
 
 La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos del usuario, P paginación y posición, A accesibilidad, W anchos de ventana, R rendimiento del paso de página.
 
@@ -198,7 +198,7 @@ La columna `Riesgo` usa estas marcas: H archivos hostiles, M migraciones y datos
 |---|---|---|---|---|
 | `test/settings/about_licenses_test.dart` | Widget | 1 / 1 | Las licencias se abren desde la versión, sin enlace propio. | — |
 | `test/settings/origin_screen_test.dart` | Widget | 1 / 4 | A 400, 1275, 1919 y 2560 px la pantalla "De dónde viene Lanna" se ve completa. Puede guardar capturas. | W |
-| `test/settings/settings_screen_test.dart` | Widget | 3 / 6 | A 400, 1275, 1919 y 2560 px Ajustes agrupa sus opciones sin cajas. Puede guardar capturas. Importar progreso pregunta antes y cancelar no importa nada; un archivo de progreso de más de 32 MB se rechaza sin leerlo. | W |
+| `test/settings/settings_screen_test.dart` | Widget | 4 / 7 | Ajustes muestra la versión que da la plataforma. A 400, 1275, 1919 y 2560 px Ajustes agrupa sus opciones sin cajas. Puede guardar capturas. Importar progreso pregunta antes y cancelar no importa nada; un archivo de progreso de más de 32 MB se rechaza sin leerlo. | W |
 | `test/stats/reading_tracker_test.dart` | Unitaria | 6 / 6 | Medida del tiempo de lectura: suma entre actividades, tras 5 minutos sin actividad no cuenta el hueco, descarta sesiones de menos de 10 segundos, corta en la medianoche y pausar dos veces no duplica. | M |
 | `test/stats/reading_stats_test.dart` | Unitaria | 12 / 12 | Estadísticas: totales por mes (también al cambiar de año), racha y mejor racha según la meta, semana desde el lunes, cambio de hora, nivel del calendario, formato del tiempo y estimación que exige datos suficientes (regla 41). | — |
 | `test/stats/diary_view_test.dart` | Unitaria + widget | 5 / 8 | Diario: junta sesiones del mismo libro y día, respeta fecha y límite; a 400, 1275, 1919 y 2560 px es la vista por defecto; la elección se guarda; en pantalla ancha solo se desplaza la lista. Puede guardar capturas. | W |
@@ -245,7 +245,7 @@ Lo que las pruebas automáticas no cubren. La columna `Origen` dice de dónde sa
 | Criterio | Cómo se comprueba | Evidencia |
 |---|---|---|
 | El árbol de trabajo está limpio | Los scripts de release se niegan a seguir con cambios sin commit (salvo `--allow-dirty` o `-AllowDirty`, solo para builds de prueba). | Observado (`scripts/release-linux.sh`, `scripts/release.ps1`) |
-| La versión de `pubspec.yaml` coincide con `_appVersion` de Ajustes | `scripts/release.ps1` y `scripts/release-linux.sh` comparan `version:` de `pubspec.yaml` con `_appVersion` de `lib/features/settings/settings_screen.dart` y paran si difieren. Hoy ambos dicen `0.1.0`. | Observado |
+| Ajustes muestra la versión de `pubspec.yaml` | No hay versión escrita a mano: `appVersionProvider` la pide a la plataforma, y `settings_screen_test.dart` comprueba que Ajustes muestra la que esta le da. | Observado |
 | Código generado al día | Si se tocaron tablas o textos: `dart run build_runner build --delete-conflicting-outputs` y `flutter gen-l10n` (regla 18 y `AGENTS.md` § Comandos). | Observado (`AGENTS.md`) |
 
 ### 6.2. Criterios de salida (para publicar)
@@ -266,11 +266,12 @@ Lo que las pruebas automáticas no cubren. La columna `Origen` dice de dónde sa
 
 | Dónde | Cuándo | Qué corre | Qué no corre |
 |---|---|---|---|
-| `.github/workflows/linux.yml` | Al subir un tag `v*` o a mano (`workflow_dispatch`). No corre en PRs ni en pushes a `main`. | En `ubuntu-22.04`: instala `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev`, Flutter 3.47.2 y ejecuta `bash scripts/release-linux.sh` sin opciones, que corre `flutter analyze`, `flutter test`, compila y sube `dist/` como artefacto `lanna-linux`. | `dart format`, la prueba de rendimiento, Android y Windows. |
+| `.github/workflows/ci.yml` | En cada pull request y en cada push a `main`. | En `ubuntu-22.04` con `libarchive13` y Flutter 3.47.2: `dart format --output=none --set-exit-if-changed lib test integration_test`, `flutter analyze` y `flutter test`. | La prueba de rendimiento. |
+| `.github/workflows/linux.yml` | Al subir un tag `v*` o a mano (`workflow_dispatch`). No corre en PRs ni en pushes a `main`. | En `ubuntu-22.04`: instala `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libarchive13`, Flutter 3.47.2 y ejecuta `bash scripts/release-linux.sh` sin opciones, que corre `flutter analyze`, `flutter test`, compila y sube `dist/` como artefacto `lanna-linux`. | `dart format`, la prueba de rendimiento, Android y Windows. |
 | `scripts/release.ps1` (local, Windows) | Cuando el mantenedor prepara un release de Android y Windows. | `flutter analyze` y `flutter test` (salvo `-SkipChecks`), luego el APK y el instalador de Windows. | `dart format`, la prueba de rendimiento. |
 | `scripts/release-linux.sh` (local o CI) | Release de Linux. | `flutter analyze` y `flutter test` (salvo `--skip-checks`), luego tarball, AppImage, símbolos y checksums. | `dart format`, la prueba de rendimiento. |
 
-Como el CI no corre en los PRs, quien contribuye tiene que correr las tres comprobaciones de la regla 28 en su equipo y decir en el PR qué corrió y qué no.
+El CI de PR corre las tres comprobaciones de la regla 28; aun así, quien contribuye las corre en su equipo y dice en el PR qué corrió y qué no.
 
 ## 7. Cobertura
 
@@ -278,7 +279,7 @@ Como el CI no corre en los PRs, quien contribuye tiene que correr las tres compr
 - Cómo se mide: `flutter test --coverage` deja `coverage/lcov.info` (la carpeta `/coverage/` está en `.gitignore`). `scripts/sonar.ps1` lo hace con `flutter test --coverage --machine` y envía el resultado a un SonarQube local (`sonar-project.properties`: fuentes `lib`, pruebas `test,integration_test`, excluye `*.g.dart`, `*.freezed.dart` y `lib/l10n/app_localizations*.dart`).
 - Qué queda fuera de la medición: el código generado, la prueba de rendimiento (no corre con `flutter test`), el código nativo (Kotlin, C++, runners) y lo que solo se ejecuta en un dispositivo: el lector de PDF, el canal SAF de Android y la carga de libarchive en Android.
 - Casos que dependen del equipo: los dos casos CBR de `test/data/comic_book_test.dart` llevan `skip: LibArchive.instance == null ? 'sin libarchive' : false`. En un equipo donde libarchive no carga (por ejemplo, un Linux sin `libarchive.so.13`), `flutter test` pasa con esos casos saltados y la lectura de CBR queda sin probar.
-> **Pregunta abierta (responde: mantenedor):** ¿el runner `ubuntu-22.04` del CI tiene `libarchive.so.13`? El workflow no instala `libarchive13` de forma explícita, así que el código sugiere que los casos CBR podrían saltarse en CI sin que nadie lo note. Si se quiere asegurar, el workflow tendría que instalarla (cambio de CI, en un commit propio: regla 31).
+Los dos workflows instalan `libarchive13`, así que en el CI esos casos corren.
 
 ## 8. Trazabilidad por riesgo
 
@@ -316,7 +317,7 @@ flutter analyze
 flutter test
 ```
 
-`flutter test` sin argumentos ejecuta todo `test/` (561 casos); no ejecuta `integration_test/`.
+`flutter test` sin argumentos ejecuta todo `test/` (562 casos); no ejecuta `integration_test/`.
 
 ### 9.3. Un archivo o una prueba concreta
 
@@ -387,4 +388,3 @@ Todo lo de esta sección es *Propuesto*: son huecos vistos al leer las pruebas, 
 |---|---|---|
 | La prueba de rendimiento mide `slide`, `fade` y `none`, pero no `curl` | El curl es el paso de página más costoso y el que más cambia (shader `shaders/page_curl.frag`). | Añadir `curl` al bucle de animaciones de `integration_test/page_turn_perf_test.dart`, o confirmar por qué se dejó fuera. |
 | Las migraciones se prueban sobre un esquema reconstruido desde el actual | Si una versión antigua tenía columnas con otro tipo o tablas que ya no existen, el test no lo vería. Desde la v1 solo hay un caso (`de v1 a la actual`). | Guardar un volcado SQL de cada esquema publicado (a partir del primer release) y migrar desde él en `test/data/migration_test.dart`. |
-| El CI no corre en PRs ni ejecuta `dart format` | Un PR puede llegar sin las comprobaciones de la regla 28. | Un workflow de PR con las tres comprobaciones (cambio de CI en un commit propio: regla 31). |

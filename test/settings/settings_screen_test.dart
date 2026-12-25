@@ -13,6 +13,7 @@ import 'package:lanna/app.dart';
 import 'package:lanna/data/local/app_database.dart';
 import 'package:lanna/data/local/database_provider.dart';
 import 'package:lanna/data/transfer/progress_transfer.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 final class _HugeFile extends PlatformFile {
   bool read = false;
@@ -150,6 +151,35 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     });
   }
+
+  testWidgets('Ajustes muestra la versión con la que se compiló la app', (
+    tester,
+  ) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'Lanna',
+      packageName: 'com.lanna.reader',
+      version: '9.9.9',
+      buildNumber: '99',
+      buildSignature: '',
+    );
+    tester.platformDispatcher.localesTestValue = const [Locale('es')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const LannaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ajustes').last);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Lanna 9.9.9'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
 
   testWidgets('importar progreso avisa antes y cancelar no importa nada', (
     tester,
